@@ -1,0 +1,17 @@
+{
+  "name": "parish-finder",
+  "private": true,
+  "workspaces": ["packages/*", "workers/*", "apps/*"],
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset && npm run occurrences",
+    "db:test": "supabase test db",
+    "occurrences": "npm run -w @parish/ingest occurrences",
+    "test": "npm run -ws --if-present test"
+  },
+  "devDependencies": {
+    "supabase": "^2.121.0",
+    "typescript": "^5.6.0"
+  }
+}

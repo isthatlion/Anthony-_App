@@ -1,0 +1,107 @@
+/**
+ * Regenerates `service_occurrence` for a rolling window from `service` + `schedule_exception`.
+ * Run nightly and after any schedule edit:  npm run occurrences
+ *
+ * Each parish is regenerated in its own transaction, so one bad rule can't block the rest;
+ * failures are reported and the process exits non-zero.
+ */
+import { DateTime } from 'luxon';
+import {
+  expandParish,
+  type Occurrence,
+  type RecurringService,
+  type ScheduleException,
+  type ServiceType,
+  type ExceptionKind,
+} from '@parish/shared';
+import { connect, type Sql } from './db.js';
+
+export const WINDOW_PAST_DAYS = 1;
+export const WINDOW_FUTURE_DAYS = 60;
+
+interface ServiceRow {
+  id: string; parish_id: string; type: ServiceType; language: string | null; rrule: string | null;
+  start_local: string | null; duration_min: number; valid_from: string | null; valid_until: string | null;
+}
+interface ExceptionRow {
+  id: string; parish_id: string; service_id: string | null; kind: ExceptionKind; start_date: string; end_date: string;
+  start_local: string | null; duration_min: number | null; service_type: ServiceType | null; language: string | null; reason: string | null;
+}
+
+export function toService(r: ServiceRow): RecurringService {
+  return {
+    id: r.id, parishId: r.parish_id, type: r.type, language: r.language, rrule: r.rrule,
+    startLocal: r.start_local ?? '00:00', durationMin: r.duration_min,
+    validFrom: r.valid_from, validUntil: r.valid_until,
+  };
+}
+
+export function toException(r: ExceptionRow): ScheduleException {
+  return {
+    id: r.id, parishId: r.parish_id, serviceId: r.service_id, kind: r.kind,
+    startDate: r.start_date, endDate: r.end_date, startLocal: r.start_local, durationMin: r.duration_min,
+    serviceType: r.service_type, language: r.language, reason: r.reason,
+  };
+}
+
+export function windowFor(timezone: string, now: Date) {
+  const today = DateTime.fromJSDate(now).setZone(timezone).startOf('day');
+  return {
+    fromDate: today.minus({ days: WINDOW_PAST_DAYS }).toISODate()!,
+    toDate: today.plus({ days: WINDOW_FUTURE_DAYS }).toISODate()!,
+  };
+}
+
+export async function regenerateParish(sql: Sql, parishId: string, timezone: string, now = new Date()): Promise<number> {
+  const window = windowFor(timezone, now);
+  return sql.begin(async (tx) => {
+    const services = await tx<ServiceRow[]>`
+      select id, parish_id, type, language, rrule, start_local::text, duration_min,
+             valid_from::text, valid_until::text
+      from service where parish_id = ${parishId} and status = 'live' and rrule is not null`;
+    const exceptions = await tx<ExceptionRow[]>`
+      select id, parish_id, service_id, kind, start_date::text, end_date::text, start_local::text,
+             duration_min, service_type, language, reason
+      from schedule_exception
+      where parish_id = ${parishId} and end_date >= ${window.fromDate} and start_date <= ${window.toDate}`;
+
+    const occ: Occurrence[] = expandParish(services.map(toService), exceptions.map(toException), { timezone, ...window });
+
+    await tx`delete from service_occurrence where parish_id = ${parishId}`;
+    if (occ.length) {
+      const rows = occ.map((o) => ({
+        parish_id: o.parishId, service_id: o.serviceId, exception_id: o.exceptionId, type: o.type,
+        language: o.language, starts_at: o.startsAt, ends_at: o.endsAt, local_date: o.localDate, note: o.note,
+      }));
+      await tx`insert into service_occurrence ${tx(rows)}`;
+    }
+    return occ.length;
+  });
+}
+
+export async function regenerateAll(sql: Sql, now = new Date()) {
+  const parishes = await sql<{ id: string; name: string; timezone: string }[]>`
+    select id, name, timezone from parish where is_active order by name`;
+  let total = 0;
+  const failures: { parish: string; error: string }[] = [];
+  for (const p of parishes) {
+    try {
+      total += await regenerateParish(sql, p.id, p.timezone, now);
+    } catch (e) {
+      failures.push({ parish: p.name, error: (e as Error).message });
+    }
+  }
+  return { parishes: parishes.length, occurrences: total, failures };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const sql = connect();
+  try {
+    const r = await regenerateAll(sql);
+    console.log(`Generated ${r.occurrences} occurrences for ${r.parishes} parishes.`);
+    for (const f of r.failures) console.error(`  ✗ ${f.parish}: ${f.error}`);
+    process.exitCode = r.failures.length ? 1 : 0;
+  } finally {
+    await sql.end();
+  }
+}
