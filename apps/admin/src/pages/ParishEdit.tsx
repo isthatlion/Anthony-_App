@@ -442,6 +442,9 @@ export function ParishEdit() {
             {pastExceptions.length > 0 && <p className="small muted">{pastExceptions.length} past changes kept for records.</p>}
           </section>
 
+          {/* ---------------- Delete ---------------- */}
+          <DeleteParish id={id!} name={details.name} onDeleted={() => navigate('/', { replace: true })} />
+
           {/* ---------------- Preview ---------------- */}
           <section className="card">
             <h2>Preview</h2>
@@ -452,5 +455,52 @@ export function ParishEdit() {
 
       {toast && <div className={`banner toast ${toast.tone === 'ok' ? 'ok' : 'error'}`} role="status">{toast.text}</div>}
     </>
+  );
+}
+
+/** Permanent removal, guarded by typing the parish name. Hiding is usually the better choice. */
+function DeleteParish({ id, name, onDeleted }: { id: string; name: string; onDeleted: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="card" style={{ borderColor: 'var(--danger)' }}>
+      <h2>Delete this parish</h2>
+      <p className="muted small" style={{ margin: 0 }}>
+        Removes the parish and all its times, schedule changes, sources, check history and reports. This can’t be undone.
+        If the parish closed or merged, consider “Hide this parish from the app” in the details instead.
+      </p>
+      {!open ? (
+        <div className="row"><button className="danger" onClick={() => setOpen(true)}>Delete parish…</button></div>
+      ) : (
+        <div className="stack">
+          <label className="field">
+            Type the parish name to confirm: <strong>{name}</strong>
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          </label>
+          {error && <div className="banner error">{error}</div>}
+          <div className="row">
+            <button
+              className="danger"
+              disabled={typed.trim() !== name.trim() || busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  must(await supabase.from('parish').delete().eq('id', id));
+                  onDeleted();
+                } catch (e) {
+                  setError((e as Error).message);
+                  setBusy(false);
+                }
+              }}
+            >
+              {busy ? 'Deleting…' : 'Permanently delete'}
+            </button>
+            <button className="secondary" onClick={() => { setOpen(false); setTyped(''); }}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

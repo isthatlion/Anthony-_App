@@ -16,7 +16,11 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Nearby', tabBarIcon: ({ color, size }) => <Ionicons name="location-outline" color={color as string} size={size} /> }}
+        options={{ title: 'Find', tabBarIcon: ({ color, size }) => <Ionicons name="search-outline" color={color as string} size={size} /> }}
+      />
+      <Tabs.Screen
+        name="parishes"
+        options={{ title: 'Parishes', tabBarIcon: ({ color, size }) => <Ionicons name="location-outline" color={color as string} size={size} /> }}
       />
       <Tabs.Screen
         name="favourites"

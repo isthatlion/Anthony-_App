@@ -120,6 +120,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     const r = await regenerateAll(sql);
     console.log(`Generated ${r.occurrences} occurrences for ${r.parishes} parishes.`);
+    // Nightly housekeeping: reporters' emails are kept only 90 days after a report is resolved.
+    const [row] = await sql<{ purged: number }[]>`select purge_old_report_emails() as purged`;
+    if (row?.purged) console.log(`Removed ${row.purged} reporter email(s) past the 90-day retention.`);
     for (const f of r.failures) console.error(`  ✗ ${f.parish}: ${f.error}`);
     process.exitCode = r.failures.length ? 1 : 0;
   } finally {

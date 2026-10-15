@@ -1,7 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   SERVICE_LABELS,
   describeWhen,
+  serviceLabel,
+  serviceNoun,
   formatDistance,
   isStale,
   languageName,
@@ -14,6 +15,7 @@ import type { NearbyParish, UpcomingService } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { callParish, openDirections, openWebsite } from '@/lib/links';
 import { space, type, useColors } from '@/lib/theme';
+import { TrustBadge } from './TrustBadge';
 import { Button, Card, IconButton, Pill } from './ui';
 
 function openParish(slug: string) {
@@ -27,7 +29,7 @@ function nonEnglish(lang: string | null) {
 /** Shown when a parish publishes no times for the selected service. */
 function CallToConfirm({ parish, filterType }: { parish: NearbyParish; filterType: ServiceType | null }) {
   const c = useColors();
-  const what = filterType ? SERVICE_LABELS[filterType] : 'Service';
+  const what = filterType ? serviceLabel(filterType) : 'Service';
   const notEntered = parish.match_status === 'not_entered';
   const message = notEntered
     ? 'We haven’t added this parish’s times yet.'
@@ -45,7 +47,7 @@ function CallToConfirm({ parish, filterType }: { parish: NearbyParish; filterTyp
             variant="secondary"
             compact
             onPress={() => callParish(parish.phone!, parish.name)}
-            accessibilityLabel={`Call ${parish.name}${notEntered ? '' : ` to confirm ${what.toLowerCase()} times`}`}
+            accessibilityLabel={`Call ${parish.name}${notEntered ? '' : ` to confirm ${filterType ? serviceNoun(filterType) : 'service'} times`}`}
           />
         ) : null}
         {notEntered && parish.website ? (
@@ -155,11 +157,11 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
     now,
   );
   const lang = nonEnglish(item.language);
-  const stale = isStale(item.last_verified_at, now) || (item.confidence ?? 1) < 0.7;
+  const label = serviceLabel(item.type, item.rite, item.form);
   return (
     <Card
       onPress={() => openParish(item.parish_slug)}
-      accessibilityLabel={`${SERVICE_LABELS[item.type]} ${when.day} ${when.time}${when.status ? `, ${when.status}` : ''}, at ${item.parish_name}, ${formatDistance(item.distance_m)}`}
+      accessibilityLabel={`${label} ${when.day} ${when.time}${when.status ? `, ${when.status}` : ''}, at ${item.parish_name}, ${formatDistance(item.distance_m)}`}
       footer={
         <View style={styles.actions}>
           <Button
@@ -192,7 +194,7 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
             {when.day} · {when.time}
           </Text>
           <Text style={[type.body, { color: c.muted }]}>
-            {SERVICE_LABELS[item.type]}
+            {label}
             {lang ? ` · ${lang}` : ''}
           </Text>
         </View>
@@ -205,12 +207,14 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
       </View>
       {item.note ? <Text style={[type.small, { color: c.gold }]}>{item.note}</Text> : null}
       {item.service_notes ? <Text style={[type.small, { color: c.muted }]}>{item.service_notes}</Text> : null}
-      {stale ? (
-        <View style={styles.staleRow}>
-          <Ionicons name="alert-circle-outline" size={18} color={c.warningText} />
-          <Text style={[type.small, { color: c.warningText, flex: 1 }]}>Not verified recently, so please call to confirm.</Text>
-        </View>
-      ) : null}
+      <TrustBadge
+        state={item.verification_state}
+        sourceType={item.source_type}
+        sourceDate={item.source_date}
+        verifiedAt={item.last_verified_at}
+        sourceUrl={item.source_url}
+        now={now}
+      />
     </Card>
   );
 }
@@ -236,5 +240,4 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   confirm: { gap: space.sm },
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs },
-  staleRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
 });

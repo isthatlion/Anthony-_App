@@ -5,15 +5,17 @@ import {
   deviceLocalDate,
   formatDate,
   formatTime,
-  isStale,
   languageName,
+  serviceLabel,
   showsRange,
+  verificationStateOf,
   weeklySchedule,
 } from '@parish/shared/display';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SmallMap } from '@/components/MapPane';
+import { TrustBadge } from '@/components/TrustBadge';
 import { Banner, Button, Card, Pill } from '@/components/ui';
 import { fetchParish, type ParishDetail, type ParishException } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
@@ -214,8 +216,11 @@ export default function ParishScreen() {
       {(['MASS', 'CONFESSION', 'ADORATION', 'ROSARY'] as const).map((t) => {
         const section = sections.find((s) => s.type === t);
         const services = parish.service.filter((s) => s.type === t);
-        const oldest = services.map((s) => s.last_verified_at).filter(Boolean).sort()[0] ?? null;
-        const lowConfidence = services.some((s) => (s.confidence ?? 1) < 0.7);
+        // The badge describes the least recently checked time in the section.
+        const oldestService = services
+          .filter((s) => s.last_verified_at)
+          .sort((a, b) => a.last_verified_at!.localeCompare(b.last_verified_at!))[0];
+        const rites = [...new Set(services.map((s) => serviceLabel(s.type, s.rite ?? parish.rite, s.form)))];
         if (!section) {
           if (t === 'ROSARY' || t === 'ADORATION') return null;
           return (
@@ -231,7 +236,7 @@ export default function ParishScreen() {
         }
         return (
           <Card key={t}>
-            <Text style={[type.subheading, { color: c.text }]}>{section.title}</Text>
+            <Text style={[type.subheading, { color: c.text }]}>{t === 'MASS' ? rites.join(' & ') : section.title}</Text>
             {section.rows.map((row, i) => (
               <View key={i} style={styles.schedRow}>
                 <Text style={[type.body, styles.dayCol, { color: c.text, fontWeight: '600' }]}>{row.entries.length ? row.label : ''}</Text>
@@ -252,16 +257,14 @@ export default function ParishScreen() {
                 </View>
               </View>
             ))}
-            {oldest && (isStale(oldest, now) || lowConfidence) ? (
-              <View style={[styles.warn, { backgroundColor: c.warningBg }]}>
-                <Ionicons name="alert-circle-outline" size={18} color={c.warningText} />
-                <Text style={[type.small, { color: c.warningText, flex: 1 }]}>
-                  Last confirmed {formatDate(oldest)}. These times may have changed, so please call before you go.
-                </Text>
-              </View>
-            ) : oldest ? (
-              <Text style={[type.small, { color: c.muted }]}>Last verified {formatDate(oldest)}</Text>
-            ) : null}
+            <TrustBadge
+              state={verificationStateOf(oldestService?.last_verified_at, now)}
+              sourceType={oldestService?.source_type ?? null}
+              sourceDate={oldestService?.source_date ?? null}
+              verifiedAt={oldestService?.last_verified_at ?? null}
+              sourceUrl={oldestService?.source_url}
+              now={now}
+            />
           </Card>
         );
       })}

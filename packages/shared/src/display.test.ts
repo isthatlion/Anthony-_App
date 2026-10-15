@@ -6,6 +6,10 @@ import {
   formatTime,
   formatTimeRange,
   isStale,
+  trustBadge,
+  serviceLabel,
+  serviceNoun,
+  verificationStateOf,
   weeklySchedule,
   type ScheduleService,
 } from './display.js';
@@ -117,5 +121,59 @@ describe('weeklySchedule', () => {
     expect(s!.rows.map((r) => r.label)).toEqual(['Mon–Fri', 'Saturday', 'Sunday', 'Last Sunday']);
     expect(s!.rows[1]!.entries[1]!.note).toBe('Jul–Aug');
     expect(weeklySchedule([svc({ rrule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TH' })])[0]!.rows[0]!.entries[0]!.note).toBe('Every other week');
+  });
+});
+
+describe('trustBadge', () => {
+  const today = '2026-10-15';
+  it('says "this week’s bulletin" for a recent bulletin', () => {
+    expect(trustBadge({ state: 'fresh', sourceType: 'bulletin', sourceDate: '2026-10-11', verifiedAt: '2026-10-14T12:00:00Z' }, today))
+      .toEqual({ text: 'Verified from this week’s bulletin', tone: 'good' });
+    // next Sunday's bulletin, posted early
+    expect(trustBadge({ state: 'fresh', sourceType: 'bulletin', sourceDate: '2026-10-18', verifiedAt: '2026-10-15T12:00:00Z' }, today).text)
+      .toBe('Verified from this week’s bulletin');
+  });
+
+  it('names older bulletins by date', () => {
+    expect(trustBadge({ state: 'ok', sourceType: 'bulletin', sourceDate: '2026-09-27', verifiedAt: '2026-09-28T12:00:00Z' }, today))
+      .toEqual({ text: 'Verified from the Sep 27 bulletin', tone: 'neutral' });
+  });
+
+  it('describes other sources with the check date', () => {
+    expect(trustBadge({ state: 'fresh', sourceType: 'website', sourceDate: null, verifiedAt: '2026-10-15T09:00:00Z' }, today).text)
+      .toBe('Verified on the parish website, Oct 15');
+    expect(trustBadge({ state: 'fresh', sourceType: 'parish_dashboard', sourceDate: null, verifiedAt: '2026-10-12T09:00:00Z' }, today).text)
+      .toBe('Updated by the parish, Oct 12');
+  });
+
+  it('warns when stale or never verified', () => {
+    expect(trustBadge({ state: 'stale', sourceType: 'bulletin', sourceDate: '2026-08-30', verifiedAt: '2026-08-30T00:00:00Z' }, today))
+      .toEqual({ text: 'Last verified 6 weeks ago, so please call to confirm', tone: 'warning' });
+    expect(trustBadge({ state: 'never', sourceType: null, sourceDate: null, verifiedAt: null }, today).tone).toBe('warning');
+  });
+});
+
+describe('serviceLabel', () => {
+  it('names liturgies by rite and form', () => {
+    expect(serviceLabel('MASS')).toBe('Mass');
+    expect(serviceLabel('MASS', 'ROMAN', 'EXTRAORDINARY')).toBe('Traditional Latin Mass');
+    expect(serviceLabel('MASS', 'BYZANTINE')).toBe('Divine Liturgy');
+    expect(serviceLabel('MASS', 'SYRO_MALABAR')).toBe('Holy Qurbana');
+    expect(serviceLabel('CONFESSION', 'BYZANTINE')).toBe('Confession');
+  });
+
+  it('keeps Mass capitalised in running text', () => {
+    expect(serviceNoun('MASS')).toBe('Mass');
+    expect(serviceNoun('CONFESSION')).toBe('confession');
+  });
+});
+
+describe('verificationStateOf', () => {
+  it('matches the database thresholds', () => {
+    const now = new Date('2026-10-17T00:00:00Z');
+    expect(verificationStateOf('2026-10-10T00:00:00Z', now)).toBe('fresh');
+    expect(verificationStateOf('2026-09-26T00:00:00Z', now)).toBe('ok');
+    expect(verificationStateOf('2026-09-01T00:00:00Z', now)).toBe('stale');
+    expect(verificationStateOf(null, now)).toBe('never');
   });
 });

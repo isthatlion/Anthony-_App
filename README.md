@@ -161,7 +161,12 @@ schedule changes, seasons, and **Where to check**, the parish's sources).
 with a working source, by diocese and by area.
 
 **Reports from the app** need no account and send no location. The database limits each parish to
-10 open reports a day.
+10 open reports a day. A reporter's optional email is removed 90 days after the report is resolved
+(`purge_old_report_emails()`, run by the nightly job).
+
+**Deleting a parish** (bottom of its page, confirmed by typing its name) removes it with all its
+times, changes, sources, checks and reports. *Hide this parish from the app* is usually better for
+closed or merged parishes. Every admin can add dioceses and delete parishes (decided 2026-10-15).
 
 ## Adding parishes in new cities, towns and dioceses
 
@@ -193,17 +198,28 @@ forward. Locally, run it by hand. In production, schedule it (see PLAN.md, hosti
 
 ## App behaviour notes
 
-- **Parishes / Up next.** "Parishes" is sorted by distance (25 km). "Up next" lists occurrences in
-  the next 7 days within 15 km, soonest first, including ones in progress.
-- **Times not published.** With a service filter, parishes that don't publish that service still
-  appear, after the others, with the notes they do publish (e.g. "before Mass") or
-  "times aren't published online", plus a **Call to confirm** button.
-- **Trust.** Anything last verified more than 90 days ago, or with confidence below 0.7, is labelled
-  "not verified recently, please call to confirm". Parish pages list their sources.
-- **Offline.** Every successful result is saved on the device. If the network fails, the last
-  copy is shown with "You're offline. Showing results saved …".
-- **Times** come from the server as parish-local wall-clock values (`local_date`, `local_start`,
-  `local_end`), so the app never does timezone conversion.
+- **Home (Find tab)** asks the user's question directly: four large buttons (*Next Mass*,
+  *Next Confession*, *Adoration now or soon*, *Rosary*), each already showing the next one nearby
+  ("Today · 4:00 PM · St. Patrick's · 600 m", or "Happening now"). One request fills all four.
+- **Results** for each question: time windows *Now* (happening now or starting within 30 min),
+  *Next 2 hours*, *Today*, *This week*; *Soonest / Nearest* sort; language filter; and for Mass,
+  *Traditional Latin Mass* and *Eastern Catholic* filters. Eastern liturgies are named properly
+  (Divine Liturgy, Holy Qurbana).
+- **Trust badge on every listing:** "Verified from this week's bulletin", "Verified from the Oct 4
+  bulletin", "Updated by the parish", or, after 4 weeks, "Last verified 6 weeks ago, so please call to
+  confirm". Each has a link to its source. The wording lives in `trustBadge()` (shared); the
+  freshness rule in SQL `verification_state()`.
+- **Parishes tab:** parishes by distance as a list or map, with the earlier filters.
+- **Times not published or not entered:** with a service filter, parishes without matching times
+  appear after the others ("Also nearby") with Call / Website buttons, only for parishes of the
+  chosen rite.
+- **Search radius** widens automatically in sparse areas (25 → 60 → 150 km for parishes;
+  15 → 40 → 100 km for times) and says so.
+- **Offline:** every result is saved on the device; without a connection the last copy is shown
+  with "You're offline".
+- **Times** come from the server as parish-local wall-clock values, so the app never does
+  timezone conversion.
+- **Report a wrong time** on every parish page (see the weekly routine).
 
 ## Privacy
 

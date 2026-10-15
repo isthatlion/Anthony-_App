@@ -323,3 +323,95 @@ export function weeklySchedule(services: ScheduleService[]): ScheduleSection[] {
   }
   return sections;
 }
+
+// ---------------------------------------------------------------------------
+// Trust badges
+
+export type VerificationState = 'fresh' | 'ok' | 'stale' | 'never';
+export type SourceType = 'bulletin' | 'website' | 'parish_dashboard' | 'user_report' | 'manual' | 'diocesan_directory';
+
+export interface TrustInput {
+  /** From the server's verification_state(); the single rule for freshness. */
+  state: VerificationState;
+  sourceType: SourceType | null;
+  /** The source's own date, e.g. the bulletin's Sunday. */
+  sourceDate: LocalDate | null;
+  /** When someone last checked it. */
+  verifiedAt: string | null;
+}
+
+export interface TrustBadge {
+  text: string;
+  tone: 'good' | 'neutral' | 'warning';
+}
+
+function weeksAgo(fromIso: string, today: LocalDate): number {
+  return Math.max(0, Math.floor(dayDiff(fromIso.slice(0, 10), today) / 7));
+}
+
+function shortDate(d: LocalDate): string {
+  const [, m, day] = d.split('-').map(Number) as [number, number, number];
+  return `${MONTHS[m - 1]} ${day}`;
+}
+
+/**
+ * "Verified from this week's bulletin", "Verified from the Oct 4 bulletin",
+ * "Last verified 5 weeks ago, so please call to confirm"…
+ */
+export function trustBadge(t: TrustInput, today: LocalDate): TrustBadge {
+  if (t.state === 'never' || !t.verifiedAt) return { text: 'Not yet verified, so please call to confirm', tone: 'warning' };
+  if (t.state === 'stale') {
+    const w = weeksAgo(t.verifiedAt, today);
+    return { text: `Last verified ${w} week${w === 1 ? '' : 's'} ago, so please call to confirm`, tone: 'warning' };
+  }
+  const tone = t.state === 'fresh' ? 'good' : 'neutral';
+  const checked = shortDate(t.verifiedAt.slice(0, 10));
+  switch (t.sourceType) {
+    case 'bulletin': {
+      if (!t.sourceDate) return { text: `Verified from the parish bulletin, ${checked}`, tone };
+      const age = dayDiff(t.sourceDate, today);
+      // A bulletin dated within the last week (or next Sunday's, posted early) is "this week's".
+      const thisWeek = age >= -6 && age < 7;
+      return { text: thisWeek ? 'Verified from this week’s bulletin' : `Verified from the ${shortDate(t.sourceDate)} bulletin`, tone };
+    }
+    case 'website':
+      return { text: `Verified on the parish website, ${checked}`, tone };
+    case 'parish_dashboard':
+      return { text: `Updated by the parish, ${checked}`, tone };
+    case 'diocesan_directory':
+      return { text: `From the diocesan directory, ${checked}`, tone: 'neutral' };
+    default:
+      return { text: `Confirmed ${checked}`, tone };
+  }
+}
+
+/**
+ * What to call a service, respecting the rite: "Mass", "Traditional Latin Mass",
+ * "Divine Liturgy" (Byzantine and most Eastern rites), "Holy Qurbana" (Syro-Malabar,
+ * Syro-Malankara, Chaldean).
+ */
+export function serviceLabel(type: ServiceType, rite?: string | null, form?: string | null): string {
+  if (type !== 'MASS') return SERVICE_LABELS[type];
+  if (form === 'EXTRAORDINARY') return 'Traditional Latin Mass';
+  if (!rite || rite === 'ROMAN') return 'Mass';
+  if (rite === 'SYRO_MALABAR' || rite === 'SYRO_MALANKARA' || rite === 'CHALDEAN') return 'Holy Qurbana';
+  return 'Divine Liturgy';
+}
+
+/**
+ * Same rule as the database's verification_state(), for data read straight from tables.
+ * Keep in step with app_setting (fresh_days / stale_after_days).
+ */
+export function verificationStateOf(verifiedAt: string | null | undefined, now: Date): VerificationState {
+  if (!verifiedAt) return 'never';
+  const days = (now.getTime() - Date.parse(verifiedAt)) / 86_400_000;
+  if (days <= FRESH_DAYS) return 'fresh';
+  if (days <= STALE_AFTER_DAYS) return 'ok';
+  return 'stale';
+}
+
+/** The service's name inside a sentence: "confession", "adoration", but always "Mass". */
+export function serviceNoun(type: ServiceType, rite?: string | null, form?: string | null): string {
+  const label = serviceLabel(type, rite, form);
+  return type === 'MASS' ? label : label.toLowerCase();
+}

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(17);
+select plan(19);
 
 delete from parish;
 
@@ -76,6 +76,15 @@ select is((select confirmed from parish_source where id = '00000000-0000-0000-00
   'check: the source is marked as working');
 select is((select verified_by from verification order by id desc limit 1), '00000000-0000-0000-0000-0000000000a7'::uuid,
   'check: records who checked');
+
+reset role;
+insert into correction_report (parish_id, message, contact_email, status, reviewed_at) values
+  ('00000000-0000-0000-0000-000000000c01', 'old', 'old@example.test', 'accepted', now() - interval '100 days'),
+  ('00000000-0000-0000-0000-000000000c01', 'recent', 'recent@example.test', 'accepted', now() - interval '10 days'),
+  ('00000000-0000-0000-0000-000000000c01', 'open', 'open@example.test', 'new', null);
+select is(purge_old_report_emails(), 1, 'retention: only emails on reports resolved over 90 days ago are removed');
+select is(array(select contact_email from correction_report where contact_email like '%@example.test' order by 1),
+  array['open@example.test', 'recent@example.test'], 'retention: open and recent reports keep their email');
 
 select * from finish();
 rollback;

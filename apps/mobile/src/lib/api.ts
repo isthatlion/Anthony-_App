@@ -74,11 +74,15 @@ export interface UpcomingService {
 export interface Filters {
   type: ServiceType | null;
   language: string | null;
+  /** e.g. ['BYZANTINE', 'SYRO_MALABAR', …] for Eastern liturgies; null = any. */
+  rites?: string[] | null;
+  /** 'EXTRAORDINARY' = Traditional Latin Mass only. */
+  form?: 'EXTRAORDINARY' | null;
 }
 
 // Bump the version when a cached value's shape changes.
 const key = (o: Origin, f: Filters, view: string) =>
-  `v2:${view}:${o.lat.toFixed(3)},${o.lng.toFixed(3)}:${f.type ?? '*'}:${f.language ?? '*'}`;
+  `v3:${view}:${o.lat.toFixed(3)},${o.lng.toFixed(3)}:${f.type ?? '*'}:${f.language ?? '*'}:${(f.rites ?? []).join('+') || '*'}:${f.form ?? '*'}`;
 
 /**
  * Search radii, widened step by step until there are enough results. In a city the first
@@ -115,6 +119,8 @@ export function fetchNearby(origin: Origin, filters: Filters): Promise<Cached<Wi
         p_languages: filters.language ? [filters.language] : null,
         p_limit: 40,
         p_include_unlisted: true,
+        p_rites: filters.rites?.length ? filters.rites : null,
+        p_forms: filters.form ? [filters.form] : null,
       });
       if (error) throw error;
       return data as NearbyParish[];
@@ -122,8 +128,18 @@ export function fetchNearby(origin: Origin, filters: Filters): Promise<Cached<Wi
   );
 }
 
-export function fetchUpcoming(origin: Origin, filters: Filters): Promise<Cached<Widened<UpcomingService>>> {
-  return withOfflineCache(key(origin, filters, 'upcoming'), () =>
+export interface UpcomingOptions {
+  /** Postgres interval text, e.g. '30 minutes', '2 hours', '7 days'. */
+  horizon?: string;
+  limit?: number;
+}
+
+export function fetchUpcoming(
+  origin: Origin,
+  filters: Filters,
+  { horizon = '7 days', limit = 40 }: UpcomingOptions = {},
+): Promise<Cached<Widened<UpcomingService>>> {
+  return withOfflineCache(`${key(origin, filters, 'upcoming')}:${horizon}:${limit}`, () =>
     widen(UPCOMING_RADII_KM, ENOUGH_UPCOMING, async (radiusKm) => {
       const { data, error } = await supabase.rpc('upcoming_services', {
         p_lat: origin.lat,
@@ -131,8 +147,10 @@ export function fetchUpcoming(origin: Origin, filters: Filters): Promise<Cached<
         p_radius_km: radiusKm,
         p_types: filters.type ? [filters.type] : null,
         p_languages: filters.language ? [filters.language] : null,
-        p_limit: 40,
-        p_horizon: '7 days',
+        p_limit: limit,
+        p_horizon: horizon,
+        p_rites: filters.rites?.length ? filters.rites : null,
+        p_forms: filters.form ? [filters.form] : null,
       });
       if (error) throw error;
       return data as UpcomingService[];
@@ -170,8 +188,9 @@ export interface ParishService {
   source_type: string | null;
   source_date: string | null;
   last_verified_at: string | null;
-  verification_state: VerificationState;
   confidence: number | null;
+  rite: string | null;
+  form: 'ORDINARY' | 'EXTRAORDINARY' | null;
 }
 
 export interface ParishException {
@@ -210,6 +229,7 @@ export interface ParishDetail {
   website: string | null;
   languages: string[];
   notes: string | null;
+  rite: string;
   source_url: string | null;
   last_verified_at: string | null;
   service: ParishService[];
@@ -218,14 +238,14 @@ export interface ParishDetail {
 }
 
 export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
-  return withOfflineCache(`parish:${slug}`, async () => {
+  return withOfflineCache(`parish:v2:${slug}`, async () => {
     const { data, error } = await supabase
       .from('parish')
       .select(
         `id, slug, name, address_line, city, province, postal_code, lat, lng, phone, website, languages,
-         notes, source_url, last_verified_at,
+         notes, rite, source_url, last_verified_at,
          service ( id, type, rrule, start_local, duration_min, language, notes, is_vigil, by_appointment,
-                   source_url, last_verified_at, confidence ),
+                   source_url, source_type, source_date, last_verified_at, confidence, rite, form ),
          schedule_exception ( id, kind, start_date, end_date, start_local, service_type, reason, source_url )`,
       )
       .eq('slug', slug)
