@@ -89,7 +89,7 @@ export function searchPlaces(
   q: string,
   opts: { limit?: number; preferProvince?: string; near?: { lat: number; lng: number } } = {},
 ): Place[] {
-  const { limit = 6, preferProvince = 'ON', near } = opts;
+  const { limit = 6, preferProvince, near } = opts;
   const query = norm(q);
   if (query.length < 3) return [];
   const qWords = query.split(' ');

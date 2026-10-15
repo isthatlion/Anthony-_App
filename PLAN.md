@@ -1,7 +1,7 @@
 # Parish Schedule Finder — Plan
 
 Pilot: **Archdiocese of Toronto** (timezone `America/Toronto`, km, Canadian postal codes).
-Dev backend: local Supabase (Docker). Extraction LLM: Claude API. Test device: Expo Go.
+Dev backend: local Supabase (Docker). Data entry: **manual**, through the admin site (decided 2026-10-15; no crawler or LLM extraction). Test device: Expo Go.
 
 ## Architecture
 
@@ -22,11 +22,11 @@ Dev backend: local Supabase (Docker). Extraction LLM: Claude API. Test device: E
         │ service-role key               │ admin login (Supabase Auth)
  ┌──────┴──────────────────┐   ┌────────┴───────────────────────┐
  │ Worker (TypeScript, cron)│   │ Admin web (Vite + React)       │
- │ seed → crawl → extract   │   │ review queue: extractions,     │
- │ (Claude, strict JSON) →  │   │ diffs vs. live, user reports;  │
- │ review queue → publish → │   │ approve / edit / reject        │
- │ regenerate occurrences   │   └────────────────────────────────┘
- └──────────────────────────┘
+ │ nightly: roll the 60-day │   │ manual entry: dioceses,        │
+ │ occurrence window forward│   │ parishes, times, changes;      │
+ └──────────────────────────┘   │ recomputes occurrences on save │
+                                │ (+ user reports, Phase 4)      │
+                                └────────────────────────────────┘
 ```
 
 **Main design decision: how recurrence is expanded.** The RRULE plus the parish
@@ -59,20 +59,17 @@ nightly and whenever a service changes.
 Row-level security: the public (anon) role can read live data and insert reports
 through an RPC only. Anything else requires the admin or service role.
 
-## Ingestion approach (Phase 3)
+## Data entry (Phase 3, manual)
 
-1. **Seed** the parish list from the archdiocese's own parish directory (primary source).
-2. **Fetch** each parish website and bulletin: check robots.txt, send a crawler
-   User-Agent with a contact address, wait at least 5 s between requests to the same
-   host, send ETag/If-Modified-Since, and cache raw HTML/PDF content by hash.
-3. **Locate** schedule content (HTML sections, PDF text), then **extract** it with Claude
-   using tool use and a strict JSON schema mirroring `service`. Every item carries a
-   confidence score and the verbatim source snippet.
-4. **Diff** against live data. Unchanged items only get `last_verified_at` updated.
-   New, changed or low-confidence items (< 0.85) go to the review queue.
-5. **Re-crawl** weekly. If a page's content hash changes, flag that parish.
-
-No data from aggregator apps or sites; only parishes and the archdiocese.
+Decided 2026-10-15: schedules change rarely, so they're entered and maintained by hand in the
+admin site instead of being crawled.
+- Admins (Supabase Auth users listed in `app_admin`) add dioceses and parishes and edit times
+  through forms: day checkboxes, time pickers, monthly patterns, seasonal months or date ranges.
+- One-off changes (cancellations, moved times, extra services) are entered as schedule exceptions.
+- Saving recomputes that parish's upcoming dates in the browser, using the same `expandParish`
+  code as the worker, and stores them atomically with `replace_parish_occurrences`.
+- Each time records its source link, the source's wording, and when it was last checked. The
+  parish list puts unchecked (90+ days) parishes first.
 
 ## Screens (mobile)
 
@@ -94,8 +91,8 @@ No data from aggregator apps or sites; only parishes and the archdiocese.
 | 0 | Prerequisites, monorepo skeleton | `supabase start` works |
 | 1 | Schema + RLS, recurrence module, ~10 hand-verified Toronto parishes, `nearby_parishes` / `upcoming_services` RPCs | `npm test` (Vitest: recurrence and DST) + `supabase test db` (pgTAP: geo queries) |
 | 2 | Expo app: all screens above, offline cache, accessibility pass | Open in Expo Go on your phone |
-| 3 | Worker: directory seed, polite crawler, Claude extraction, review queue | Crawl 10–20 parishes end-to-end into the queue |
-| 4 | Correction reports + admin web app (review extractions and reports) | Submit a report on the phone → approve it in admin → see the change |
+| 3 | Admin web app for manual entry: dioceses, parishes (address lookup and map pin), times, schedule changes, preview, re-check workflow | Edit a time in admin → the app shows it |
+| 4 | Correction reports from the app, reviewed in the admin site | Submit a report on the phone → fix it in admin → see the change |
 
 Repo layout: `apps/mobile`, `apps/admin`, `workers/ingest`, `packages/shared`,
 `supabase/` (migrations, seed, tests). npm workspaces.

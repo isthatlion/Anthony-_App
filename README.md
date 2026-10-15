@@ -5,8 +5,8 @@ Pilot: **Archdiocese of Toronto**. See [PLAN.md](PLAN.md) for the architecture a
 
 ```
 apps/mobile        Expo app (Expo Router, SDK 58)
-apps/admin         review queue web app             (Phase 4)
-workers/ingest     occurrence generator; crawler + extraction (Phase 3)
+apps/admin         admin web app for entering and updating parishes and times
+workers/ingest     nightly occurrence generator
 packages/shared    types + recurrence expansion (used by worker, app, admin)
 supabase/          migrations, seed data, database tests
 ```
@@ -43,6 +43,16 @@ try a home network or a phone hotspot.
 `npm run db:start` prints the local API URL and keys. Studio (a database UI) runs at
 http://127.0.0.1:54323.
 
+### Run the admin site
+
+```bash
+npm run admin:create-user -- you@example.com   # once; you type the password in the terminal
+npm run admin                                   # then open http://localhost:5180
+```
+
+The admin site is where parishes and times are added and changed by hand. See
+[Entering and updating data](#entering-and-updating-data).
+
 ### Environment variables
 
 | Variable | Used by | Default / notes |
@@ -50,7 +60,7 @@ http://127.0.0.1:54323.
 | `DATABASE_URL` | worker | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` (local) |
 | `EXPO_PUBLIC_SUPABASE_URL` | mobile app | written by `npm run mobile` (`apps/mobile/.env`) |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | mobile app | written by `npm run mobile`; public, read-only by RLS |
-| `ANTHROPIC_API_KEY` | extraction (Phase 3) | never commit; put it in `.env` |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | admin site | written by `npm run admin` (`apps/admin/.env.local`) |
 
 Copy `.env.example` to `.env`. `.env` is git-ignored.
 
@@ -79,17 +89,56 @@ Each service stores `source_url`, a verbatim `source_snippet`, `last_verified_at
 (a bulletin's date, or the date an undated web page was read), not the date it was typed in.
 The app must show this date and link to the source.
 
-## Adding a new diocese
+## Entering and updating data
 
-1. Insert the diocese with its IANA timezone:
-   `insert into diocese (slug, name, timezone, directory_url) values ('hamilton', 'Diocese of Hamilton', 'America/Toronto', 'https://…');`
-2. Add parishes from the diocese's **own** directory (never from aggregator sites). Geocode the
-   church building, not the office if it's elsewhere. Set `timezone` on each parish.
-3. Add services, from bulletins or parish websites, with source, snippet and verification date.
-   (Phase 3 automates steps 2–3 through the crawler and review queue.)
-4. Run `npm run occurrences`.
+All data is entered by hand in the admin site, from each parish's own bulletin or website.
 
-Hand-entered seed data lives in `supabase/seed.sql`, which shows the conventions.
+**Change a time:** Parishes → choose the parish → *Edit* next to the time → change the days or
+times → tick *I checked this against the source today* → *Save time*. The app shows the change
+straight away (the admin site recomputes that parish's upcoming dates on save).
+
+**Holidays and one-offs:** on the parish page, *Schedule changes → Add a change*:
+- *Cancelled*: one time, or everything at the parish, on a date or a range (e.g. Christmas week)
+- *Different time*: a regular time moves on given dates
+- *Extra service*: e.g. Good Friday confessions
+
+**Re-checking:** the parish list sorts parishes that haven't been checked for 90 days to the
+top. After confirming a parish's bulletin hasn't changed, click *Mark all times checked today*.
+The app warns users about times that haven't been checked recently.
+
+**Seasonal schedules:** when adding a time, tick *Only part of the year* and choose the months
+(e.g. July and August), or give From/Until dates.
+
+**A time the form can't express** (e.g. every other Thursday) shows as an *Advanced rule*: the
+RRULE text, in parish-local time. See "How schedules work" below.
+
+## Adding parishes in new cities, towns and dioceses
+
+Nothing in the app or database is specific to Toronto. To grow:
+
+1. **Dioceses → Add a diocese:** the name and its time zone.
+2. **Parishes → Add parish:** pick the diocese, type the address, click *Find on map* and check
+   the pin is on the church (drag it if needed). Add phone, website and languages.
+3. Add its times, then check the *Preview*.
+
+That's all. Specifically:
+- **Search works anywhere.** The app looks for parishes around the user's location; it has no list
+  of supported cities. In rural areas it widens the search automatically (25 → 60 → 150 km for
+  the parish list; 15 → 40 → 100 km for "Up next") and says so.
+- **Address search covers all of Canada:** postal codes and neighbourhood or town names are
+  looked up on the phone, and street addresses go through the phone's geocoder.
+- **Time zones** are stored per parish, so a diocese in Winnipeg or Halifax works the same way.
+- **Capacity:** each parish produces about 100–200 rows of upcoming times. Thousands of parishes
+  are well within one Postgres database, and the nearby queries use spatial indexes.
+- **The About screen** lists the dioceses covered, read from the database.
+- **Outside Canada:** the postal-code table is Canadian. Other countries would need their own
+  postal data, but street-address search and everything else already works.
+
+### Nightly job
+
+`npm run occurrences` keeps a rolling 60-day window of upcoming dates. Edits in the admin site
+update a parish immediately, but the job must still run **once a day** so the window moves
+forward. Locally, run it by hand. In production, schedule it (see PLAN.md, hosting).
 
 ## App behaviour notes
 

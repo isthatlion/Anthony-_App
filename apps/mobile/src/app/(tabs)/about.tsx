@@ -1,5 +1,7 @@
 import { PLACES_ATTRIBUTION } from '@parish/shared/places';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { fetchCoverage, type Coverage } from '@/lib/api';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { space, type, useColors } from '@/lib/theme';
 
@@ -15,6 +17,13 @@ function Section({ title, children }: { title: string; children: string }) {
 
 export default function AboutScreen() {
   const c = useColors();
+  const [coverage, setCoverage] = useState<Coverage[] | null>(null);
+  useEffect(() => {
+    fetchCoverage().then((r) => setCoverage(r.data)).catch(() => {});
+  }, []);
+  const coverageText = coverage?.length
+    ? `Parish Finder currently covers ${coverage.map((d) => `${d.name} (${d.parishes} parishes)`).join(', ')}. More dioceses are being added.`
+    : 'Parish Finder is adding dioceses one at a time.';
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={[styles.pad, { gap: space.xl }]}>
@@ -31,9 +40,7 @@ export default function AboutScreen() {
           Your location is used only on your phone to find nearby parishes. It is rounded to about 100 metres and is
           never stored on our servers. Postal codes and neighbourhoods are looked up on your phone. Saved parishes are kept on this phone only. There is no account.
         </Section>
-        <Section title="Coverage">
-          This first version covers parishes in the Archdiocese of Toronto. More dioceses will follow.
-        </Section>
+        <Section title="Coverage">{coverageText}</Section>
         <Text style={[type.small, { color: c.muted }]}>{PLACES_ATTRIBUTION}</Text>
       </ScrollView>
     </SafeAreaView>

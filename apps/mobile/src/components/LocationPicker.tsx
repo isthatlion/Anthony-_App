@@ -12,9 +12,9 @@ import { Banner, Button } from './ui';
  */
 export function LocationPicker({ onDone }: { onDone?: () => void }) {
   const c = useColors();
-  const { locateMe, search, choosePlace, busy, error, clearError } = useOrigin();
+  const { origin, locateMe, search, choosePlace, busy, error, clearError } = useOrigin();
   const [query, setQuery] = useState('');
-  const suggestions = useMemo(() => (query.trim().length >= 3 ? suggestPlaces(query) : []), [query]);
+  const suggestions = useMemo(() => (query.trim().length >= 3 ? suggestPlaces(query, origin) : []), [query, origin]);
 
   const submit = async () => {
     if (await search(query)) onDone?.();

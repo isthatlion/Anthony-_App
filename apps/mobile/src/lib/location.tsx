@@ -38,8 +38,12 @@ export async function deviceOrigin(): Promise<Origin> {
   };
 }
 
-/** Centre of the pilot diocese; used to rank place-name suggestions. */
-const PILOT_CENTRE = { lat: 43.7, lng: -79.4 };
+/**
+ * Where to rank place-name suggestions from before the user has chosen any location.
+ * After that, suggestions are ranked from their last location, so this only matters on
+ * first use. Set to the first diocese served.
+ */
+const DEFAULT_CENTRE = { lat: 43.7, lng: -79.4 };
 
 function fromPlace(p: Place): Origin {
   return { lat: roundCoord(p.lat), lng: roundCoord(p.lng), label: p.label, source: 'search' };
@@ -60,7 +64,7 @@ async function deviceGeocoderAvailable(): Promise<boolean> {
  *     Text without digits that names a known neighbourhood or town skips this step.
  *  3. Neighbourhood / town → on-device table.
  */
-export async function searchOrigin(query: string): Promise<Origin> {
+export async function searchOrigin(query: string, near: { lat: number; lng: number } = DEFAULT_CENTRE): Promise<Origin> {
   const q = query.trim();
   if (!q) throw new LocationError('Type an address, postal code or neighbourhood.');
 
@@ -70,11 +74,11 @@ export async function searchOrigin(query: string): Promise<Origin> {
     throw new LocationError(`"${q}" isn't a complete postal code. Try something like M5B 1X5.`);
   }
 
-  const [place] = searchPlaces(q, { limit: 1, near: PILOT_CENTRE });
+  const [place] = searchPlaces(q, { limit: 1, near });
   if (place && !/\d/.test(q)) return fromPlace(place);
 
   if (await deviceGeocoderAvailable()) {
-    const lookup = /,/.test(q) ? q : `${q}, Ontario, Canada`;
+    const lookup = /,/.test(q) ? q : `${q}, Canada`;
     const results = await Location.geocodeAsync(lookup).catch(() => []);
     const first = results[0];
     if (first) return { lat: roundCoord(first.latitude), lng: roundCoord(first.longitude), label: q, source: 'search' };
@@ -90,10 +94,10 @@ export async function searchOrigin(query: string): Promise<Origin> {
 }
 
 /** Suggestions while typing: a postal area, or matching neighbourhoods and towns. */
-export function suggestPlaces(query: string): Place[] {
+export function suggestPlaces(query: string, near: { lat: number; lng: number } | null): Place[] {
   const postal = lookupPostal(query);
   if (postal) return [postal];
-  return searchPlaces(query, { limit: 5, near: PILOT_CENTRE });
+  return searchPlaces(query, { limit: 5, near: near ?? DEFAULT_CENTRE });
 }
 
 interface OriginState {
@@ -160,7 +164,7 @@ export function OriginProvider({ children }: { children: ReactNode }) {
       busy,
       error,
       locateMe: () => apply(deviceOrigin),
-      search: (q: string) => apply(() => searchOrigin(q)),
+      search: (q: string) => apply(() => searchOrigin(q, origin ?? DEFAULT_CENTRE)),
       choosePlace: (p: Place) => apply(async () => fromPlace(p)),
       clearError: () => setError(null),
     }),

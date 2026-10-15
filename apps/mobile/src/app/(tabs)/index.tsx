@@ -8,7 +8,14 @@ import { OccurrenceCard, ParishCard, UnlistedRow } from '@/components/cards';
 import { LocationPicker } from '@/components/LocationPicker';
 import { MapPane, type MapPin } from '@/components/MapPane';
 import { Banner, Button, Chip, Segmented } from '@/components/ui';
-import { fetchNearby, fetchUpcoming, type NearbyParish, type UpcomingService } from '@/lib/api';
+import {
+  NEARBY_RADII_KM,
+  UPCOMING_RADII_KM,
+  fetchNearby,
+  fetchUpcoming,
+  type NearbyParish,
+  type UpcomingService,
+} from '@/lib/api';
 import { useOrigin } from '@/lib/location';
 import { configError } from '@/lib/supabase';
 import { radius, serif, space, type, useColors } from '@/lib/theme';
@@ -19,6 +26,8 @@ interface Result {
   key: string;
   parishes: NearbyParish[] | null;
   upcoming: UpcomingService[] | null;
+  nearbyKm: number;
+  upcomingKm: number;
   savedAt: number | null;
   error: string | null;
 }
@@ -59,7 +68,15 @@ export default function NearbyScreen() {
     Promise.all([fetchNearby(origin, filters), fetchUpcoming(origin, filters)])
       .then(([n, u]) => {
         if (!live) return;
-        setResult({ key: requestKey, parishes: n.data, upcoming: u.data, savedAt: n.savedAt ?? u.savedAt, error: null });
+        setResult({
+          key: requestKey,
+          parishes: n.data.rows,
+          upcoming: u.data.rows,
+          nearbyKm: n.data.radiusKm,
+          upcomingKm: u.data.radiusKm,
+          savedAt: n.savedAt ?? u.savedAt,
+          error: null,
+        });
         setNow(new Date());
       })
       .catch(() => {
@@ -68,6 +85,8 @@ export default function NearbyScreen() {
           key: requestKey,
           parishes: r?.parishes ?? null,
           upcoming: r?.upcoming ?? null,
+          nearbyKm: r?.nearbyKm ?? NEARBY_RADII_KM[0]!,
+          upcomingKm: r?.upcomingKm ?? UPCOMING_RADII_KM[0]!,
           savedAt: null,
           error: "We couldn't load parishes. Check your internet connection and try again.",
         }));
@@ -222,11 +241,16 @@ export default function NearbyScreen() {
         ]}
       />
 
+      {view === 'parishes' && result && result.nearbyKm > NEARBY_RADII_KM[0]! && (
+        <Text style={[type.small, { color: c.muted }]}>
+          Few parishes nearby, so we searched up to {result.nearbyKm} km.
+        </Text>
+      )}
       {savedAt ? <Banner icon="cloud-offline-outline" text={`You're offline. Showing results saved ${timeAgo(savedAt)}.`} /> : null}
       {error ? <Banner icon="alert-circle" text={error} /> : null}
       {view === 'upcoming' && (
         <Text style={[type.small, { color: c.muted }]}>
-          {serviceType ? SERVICE_LABELS[serviceType] : 'Everything'} in the next 7 days within 15 km, soonest first.
+          {serviceType ? SERVICE_LABELS[serviceType] : 'Everything'} in the next 7 days within {result?.upcomingKm ?? UPCOMING_RADII_KM[0]} km, soonest first.
         </Text>
       )}
     </View>

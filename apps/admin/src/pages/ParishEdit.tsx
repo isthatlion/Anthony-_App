@@ -1,0 +1,449 @@
+import { SERVICE_LABELS, deviceLocalDate, formatDate, formatTime, isStale, languageName } from '@parish/shared/display';
+import { SERVICE_TYPES } from '@parish/shared/types';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ExceptionForm } from '../components/ExceptionForm';
+import { MapPicker } from '../components/MapPicker';
+import { geocodeAddress, type GeocodeHit } from '../lib/geocode';
+import { SchedulePreview } from '../components/SchedulePreview';
+import { describeService } from '../lib/describe';
+import { ServiceForm } from '../components/ServiceForm';
+import { draftFrom, emptyDraft } from '../lib/drafts';
+import {
+  PARISH_COLUMNS,
+  must,
+  point,
+  slugify,
+  supabase,
+  type Diocese,
+  type ExceptionRow,
+  type ParishRow,
+  type ServiceRow,
+} from '../lib/db';
+import { regenerateParish } from '../lib/regenerate';
+
+const LANGS = ['en', 'fr', 'pl', 'pt', 'it', 'es', 'tl', 'ko', 'zh', 'yue', 'vi', 'ta', 'ml', 'uk', 'hr', 'hu', 'sk', 'lt', 'ar'];
+const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'YT', 'NT', 'NU'];
+
+type Details = Omit<ParishRow, 'id' | 'lat' | 'lng'> & { lat: number | null; lng: number | null };
+
+interface EditorData {
+  dioceses: Diocese[];
+  details: Details;
+  services: ServiceRow[];
+  exceptions: ExceptionRow[];
+}
+
+async function fetchEditorData(id: string, isNew: boolean): Promise<EditorData> {
+  const dioceses = must(await supabase.from('diocese').select('*').order('name')) as Diocese[];
+  if (isNew) return { dioceses, details: blankDetails(dioceses[0]), services: [], exceptions: [] };
+  const [p, services, exceptions] = await Promise.all([
+    supabase.from('parish').select(PARISH_COLUMNS).eq('id', id).single(),
+    supabase.from('service').select('*').eq('parish_id', id).order('type').order('start_local'),
+    supabase.from('schedule_exception').select('*').eq('parish_id', id).order('start_date'),
+  ]);
+  return {
+    dioceses,
+    details: must(p) as unknown as ParishRow,
+    services: must(services) as ServiceRow[],
+    exceptions: must(exceptions) as ExceptionRow[],
+  };
+}
+
+function blankDetails(d: Diocese | undefined): Details {
+  return {
+    diocese_id: d?.id ?? '', slug: '', name: '', address_line: '', city: '', province: 'ON', postal_code: null,
+    country: 'CA', lat: null, lng: null, phone: null, website: null, email: null, timezone: d?.timezone ?? 'America/Toronto',
+    languages: ['en'], notes: null, is_active: true, source_url: null, last_verified_at: null,
+  };
+}
+
+export function ParishEdit() {
+  const { id } = useParams();
+  const isNew = id === 'new';
+  const navigate = useNavigate();
+
+  const [dioceses, setDioceses] = useState<Diocese[]>([]);
+  const [details, setDetails] = useState<Details | null>(null);
+  const [services, setServices] = useState<ServiceRow[]>([]);
+  const [exceptions, setExceptions] = useState<ExceptionRow[]>([]);
+  const [editing, setEditing] = useState<ServiceRow | 'new' | null>(null);
+  const [addingException, setAddingException] = useState(false);
+  const [toast, setToast] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null);
+  const [savingDetails, setSavingDetails] = useState(false);
+  const [hits, setHits] = useState<GeocodeHit[] | null>(null);
+  const [problems, setProblems] = useState<string[]>([]);
+  const [now, setNow] = useState(() => new Date());
+
+  const flash = (text: string, tone: 'ok' | 'error' = 'ok') => {
+    setToast({ text, tone });
+    window.setTimeout(() => setToast(null), 4000);
+  };
+
+  const apply = useCallback((d: EditorData) => {
+    setDioceses(d.dioceses);
+    setDetails(d.details);
+    setServices(d.services);
+    setExceptions(d.exceptions);
+    setNow(new Date());
+  }, []);
+
+  const load = useCallback(async () => apply(await fetchEditorData(id!, isNew)), [apply, id, isNew]);
+
+  useEffect(() => {
+    let live = true;
+    fetchEditorData(id!, isNew)
+      .then((d) => live && apply(d))
+      .catch((e: Error) => live && flash(e.message, 'error'));
+    return () => {
+      live = false;
+    };
+  }, [apply, id, isNew]);
+
+  /** After any schedule edit: recompute upcoming times so the app updates immediately. */
+  const afterScheduleChange = async (message: string) => {
+    await load();
+    const n = await regenerateParish(id!, details!.timezone);
+    flash(`${message} The app now shows ${n} upcoming times for this parish.`);
+  };
+
+  const set = <K extends keyof Details>(k: K, v: Details[K]) => setDetails((d) => (d ? { ...d, [k]: v } : d));
+
+  const saveDetails = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!details) return;
+    const issues: string[] = [];
+    if (!details.name.trim()) issues.push('Enter the parish name.');
+    if (!details.address_line.trim() || !details.city.trim()) issues.push('Enter the street address and city.');
+    if (details.lat == null || details.lng == null) issues.push('Find the church on the map (use “Find on map”).');
+    if (!details.diocese_id) issues.push('Choose a diocese. Add one first on the Dioceses page.');
+    setProblems(issues);
+    if (issues.length) return;
+
+    setSavingDetails(true);
+    try {
+      const { lat, lng, ...rest } = details;
+      const row = {
+        ...rest,
+        name: rest.name.trim(),
+        slug: rest.slug || slugify(`${rest.name} ${rest.city}`),
+        phone: rest.phone?.trim() || null,
+        website: rest.website?.trim() || null,
+        email: rest.email?.trim() || null,
+        postal_code: rest.postal_code?.trim().toUpperCase() || null,
+        notes: rest.notes?.trim() || null,
+        location: point(lat!, lng!),
+      };
+      if (isNew) {
+        const created = must(await supabase.from('parish').insert(row).select('id').single()) as { id: string };
+        navigate(`/parish/${created.id}`, { replace: true });
+        flash('Parish added. Now add its Mass and confession times below.');
+      } else {
+        must(await supabase.from('parish').update(row).eq('id', id!));
+        const n = await regenerateParish(id!, details.timezone);
+        flash(`Details saved. ${details.is_active ? `${n} upcoming times in the app.` : 'Parish is hidden from the app.'}`);
+        await load();
+      }
+    } catch (err) {
+      const msg = (err as Error).message;
+      setProblems([/duplicate key.*slug/.test(msg) ? 'Another parish already uses this web address name. Change the “Short name” field.' : msg]);
+    } finally {
+      setSavingDetails(false);
+    }
+  };
+
+  const findOnMap = async () => {
+    if (!details) return;
+    setHits(null);
+    try {
+      const q = [details.address_line, details.city, details.province, details.postal_code].filter(Boolean).join(', ');
+      const results = await geocodeAddress(q);
+      if (!results.length) flash('No match. Check the address, or click the map to place the pin.', 'error');
+      if (results.length === 1) {
+        set('lat', results[0]!.lat);
+        set('lng', results[0]!.lng);
+      } else setHits(results);
+    } catch (e) {
+      flash((e as Error).message, 'error');
+    }
+  };
+
+  const markAllVerified = async () => {
+    const nowIso = new Date().toISOString();
+    must(await supabase.from('service').update({ last_verified_at: nowIso }).eq('parish_id', id!).eq('status', 'live'));
+    must(await supabase.from('parish').update({ last_verified_at: nowIso }).eq('id', id!));
+    await load();
+    flash('All times marked as checked today.');
+  };
+
+  const grouped = useMemo(
+    () => SERVICE_TYPES.map((t) => ({ type: t, items: services.filter((s) => s.type === t) })).filter((g) => g.items.length),
+    [services],
+  );
+
+  if (!details) return <p className="muted">Loading…</p>;
+  const today = deviceLocalDate(now);
+  const upcomingExceptions = exceptions.filter((e) => e.end_date >= today);
+  const pastExceptions = exceptions.filter((e) => e.end_date < today);
+
+  return (
+    <>
+      <div className="card-head">
+        <div>
+          <Link to="/" className="small">← All parishes</Link>
+          <h1>{isNew ? 'Add a parish' : details.name}</h1>
+          {!isNew && <p className="muted" style={{ margin: 0 }}>{details.address_line}, {details.city}</p>}
+        </div>
+        {!isNew && (
+          <div className="row">
+            <button className="secondary" onClick={markAllVerified}>✓ Mark all times checked today</button>
+          </div>
+        )}
+      </div>
+
+      {/* ---------------- Details ---------------- */}
+      <form className="card" onSubmit={saveDetails}>
+        <h2>Parish details</h2>
+        <div className="grid2">
+          <label className="field">Name <input value={details.name} onChange={(e) => set('name', e.target.value)} placeholder="St. Mary's Parish" required /></label>
+          <label className="field">
+            Diocese
+            <select value={details.diocese_id} onChange={(e) => {
+              const d = dioceses.find((x) => x.id === e.target.value);
+              set('diocese_id', e.target.value);
+              if (d) set('timezone', d.timezone);
+            }}>
+              {dioceses.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="grid2">
+          <label className="field">Street address <input value={details.address_line} onChange={(e) => set('address_line', e.target.value)} placeholder="65 Bond Street" required /></label>
+          <label className="field">City or town <input value={details.city} onChange={(e) => set('city', e.target.value)} placeholder="Toronto" required /></label>
+        </div>
+        <div className="grid2">
+          <label className="field">
+            Province
+            <select value={details.province} onChange={(e) => set('province', e.target.value)}>
+              {PROVINCES.map((p) => <option key={p}>{p}</option>)}
+            </select>
+          </label>
+          <label className="field">Postal code <input value={details.postal_code ?? ''} onChange={(e) => set('postal_code', e.target.value)} placeholder="M5B 1X5" /></label>
+        </div>
+
+        <div className="stack">
+          <div className="row">
+            <button type="button" className="secondary" onClick={findOnMap} disabled={!details.address_line || !details.city}>📍 Find on map</button>
+            <span className="small muted">
+              {details.lat != null ? 'Check the pin is on the church. Drag it or click the map to adjust.' : 'Uses the address above (OpenStreetMap).'}
+            </span>
+          </div>
+          {hits && hits.length > 1 && (
+            <div className="banner">
+              <strong>Which one?</strong>
+              {hits.map((h) => (
+                <div key={`${h.lat},${h.lng}`}>
+                  <button type="button" className="quiet" onClick={() => { set('lat', h.lat); set('lng', h.lng); setHits(null); }}>{h.label}</button>
+                </div>
+              ))}
+            </div>
+          )}
+          {details.lat != null && details.lng != null && (
+            <MapPicker lat={details.lat} lng={details.lng} onChange={(la, ln) => { set('lat', Math.round(la * 1e6) / 1e6); set('lng', Math.round(ln * 1e6) / 1e6); }} />
+          )}
+        </div>
+
+        <div className="grid2">
+          <label className="field">Phone <input type="tel" value={details.phone ?? ''} onChange={(e) => set('phone', e.target.value)} placeholder="416-364-0234" /></label>
+          <label className="field">Website <input type="url" value={details.website ?? ''} onChange={(e) => set('website', e.target.value)} placeholder="https://…" /></label>
+        </div>
+
+        <div className="stack">
+          <span className="small" style={{ fontWeight: 600 }}>Languages of Mass</span>
+          <div className="days" role="group" aria-label="Languages">
+            {[...new Set([...LANGS, ...details.languages])].map((l) => {
+              const on = details.languages.includes(l);
+              return (
+                <label key={l} className={on ? 'on' : ''}>
+                  <input type="checkbox" checked={on} onChange={() => set('languages', on ? details.languages.filter((x) => x !== l) : [...details.languages, l])} />
+                  {languageName(l)}
+                </label>
+              );
+            })}
+          </div>
+        </div>
+
+        <label className="field">Note shown on the parish page <span className="hint">Optional</span>
+          <textarea value={details.notes ?? ''} onChange={(e) => set('notes', e.target.value)} placeholder="Confession times are not published online; call the parish office." />
+        </label>
+
+        <details>
+          <summary className="small muted" style={{ cursor: 'pointer' }}>More settings</summary>
+          <div className="grid2" style={{ marginTop: 12 }}>
+            <label className="field">Short name <span className="hint">Used in links. Leave blank to create it from the name.</span>
+              <input value={details.slug} onChange={(e) => set('slug', slugify(e.target.value))} placeholder={slugify(`${details.name} ${details.city}`)} />
+            </label>
+            <label className="field">Time zone
+              <select value={details.timezone} onChange={(e) => set('timezone', e.target.value)}>
+                {Intl.supportedValuesOf('timeZone').filter((z) => z.startsWith('America/')).map((z) => <option key={z}>{z}</option>)}
+              </select>
+            </label>
+            <label className="field">Email <input type="email" value={details.email ?? ''} onChange={(e) => set('email', e.target.value)} /></label>
+            <label className="field">Main source <span className="hint">Bulletin or schedule page</span>
+              <input type="url" value={details.source_url ?? ''} onChange={(e) => set('source_url', e.target.value)} />
+            </label>
+          </div>
+        </details>
+
+        <label className="check">
+          <input type="checkbox" checked={!details.is_active} onChange={(e) => set('is_active', !e.target.checked)} />
+          Hide this parish from the app (closed, merged, or not ready yet)
+        </label>
+
+        {problems.length ? <div className="banner error" role="alert">{problems.map((p) => <div key={p}>{p}</div>)}</div> : null}
+        <div className="row">
+          <button type="submit" disabled={savingDetails}>{savingDetails ? 'Saving…' : isNew ? 'Add parish' : 'Save details'}</button>
+        </div>
+      </form>
+
+      {!isNew && (
+        <>
+          {/* ---------------- Regular times ---------------- */}
+          <section className="card">
+            <div className="card-head">
+              <h2>Regular times</h2>
+              {editing === null && <button onClick={() => setEditing('new')}>+ Add a time</button>}
+            </div>
+
+            {editing === 'new' && (
+              <ServiceForm
+                title="Add a time"
+                initial={emptyDraft('MASS', details.languages[0] ?? 'en')}
+                onCancel={() => setEditing(null)}
+                onSave={async (row) => {
+                  must(await supabase.from('service').insert({ ...row, parish_id: id }));
+                  setEditing(null);
+                  await afterScheduleChange('Time added.');
+                }}
+              />
+            )}
+
+            {grouped.length === 0 && editing === null && <p className="muted">No times yet. Click “Add a time”.</p>}
+
+            {grouped.map((g) => (
+              <div key={g.type} className="stack">
+                <h3>{SERVICE_LABELS[g.type]}</h3>
+                <div>
+                  {g.items.map((s) =>
+                    editing !== 'new' && editing?.id === s.id ? (
+                      <ServiceForm
+                        key={s.id}
+                        title={`Change: ${describeService(s)}`}
+                        initial={draftFrom(s)}
+                        onCancel={() => setEditing(null)}
+                        onSave={async (row) => {
+                          must(await supabase.from('service').update(row).eq('id', s.id));
+                          setEditing(null);
+                          await afterScheduleChange('Time updated.');
+                        }}
+                      />
+                    ) : (
+                      <div key={s.id} className="service">
+                        <div style={{ flex: 1 }}>
+                          <div className="when">{describeService(s).replace(`${SERVICE_LABELS[s.type]} · `, '')}</div>
+                          <div className="small muted">
+                            {[s.language && languageName(s.language), s.is_vigil && 'Vigil', s.notes].filter(Boolean).join(' · ')}
+                          </div>
+                        </div>
+                        <div className="stack" style={{ justifyItems: 'end', gap: 4 }}>
+                          {s.status !== 'live' ? <span className="pill">Hidden</span> : null}
+                          <span className={isStale(s.last_verified_at, now) ? 'pill warn' : 'pill ok'}>
+                            {s.last_verified_at ? `Checked ${formatDate(s.last_verified_at)}` : 'Never checked'}
+                          </span>
+                        </div>
+                        <div className="row" style={{ gap: 4 }}>
+                          <button className="secondary" onClick={() => setEditing(s)} disabled={editing !== null}>Edit</button>
+                          <button
+                            className="danger"
+                            disabled={editing !== null}
+                            onClick={async () => {
+                              if (!window.confirm(`Delete “${describeService(s)}”? To keep a record instead, edit it and tick “Hide from the app”.`)) return;
+                              must(await supabase.from('service').delete().eq('id', s.id));
+                              await afterScheduleChange('Time deleted.');
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ),
+                  )}
+                </div>
+              </div>
+            ))}
+          </section>
+
+          {/* ---------------- One-off changes ---------------- */}
+          <section className="card">
+            <div className="card-head">
+              <div>
+                <h2>Schedule changes</h2>
+                <p className="muted small" style={{ margin: 0 }}>Holidays, Holy Week, a moved Mass, an extra confession time.</p>
+              </div>
+              {!addingException && <button onClick={() => setAddingException(true)}>+ Add a change</button>}
+            </div>
+            {addingException && (
+              <ExceptionForm
+                services={services}
+                onCancel={() => setAddingException(false)}
+                onSave={async (row) => {
+                  must(await supabase.from('schedule_exception').insert({ ...row, parish_id: id }));
+                  setAddingException(false);
+                  await afterScheduleChange('Change saved.');
+                }}
+              />
+            )}
+            {upcomingExceptions.length === 0 && !addingException && <p className="muted">No upcoming changes.</p>}
+            {upcomingExceptions.map((e) => {
+              const svc = services.find((s) => s.id === e.service_id);
+              const what =
+                e.kind === 'CANCELLED'
+                  ? `Cancelled: ${svc ? describeService(svc) : 'everything at this parish'}`
+                  : e.kind === 'REPLACED'
+                    ? `Moved to ${formatTime(e.start_local!)}: ${svc ? describeService(svc) : ''}`
+                    : `Extra ${SERVICE_LABELS[e.service_type ?? svc?.type ?? 'OTHER'].toLowerCase()} at ${formatTime(e.start_local!)}`;
+              return (
+                <div key={e.id} className="service">
+                  <div className="when">{formatDate(e.start_date)}{e.end_date !== e.start_date ? ` – ${formatDate(e.end_date)}` : ''}</div>
+                  <div style={{ flex: 1 }}>
+                    <div>{what}</div>
+                    {e.reason && <div className="small muted">{e.reason}</div>}
+                  </div>
+                  <button
+                    className="danger"
+                    onClick={async () => {
+                      if (!window.confirm('Remove this change?')) return;
+                      must(await supabase.from('schedule_exception').delete().eq('id', e.id));
+                      await afterScheduleChange('Change removed.');
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              );
+            })}
+            {pastExceptions.length > 0 && <p className="small muted">{pastExceptions.length} past changes kept for records.</p>}
+          </section>
+
+          {/* ---------------- Preview ---------------- */}
+          <section className="card">
+            <h2>Preview</h2>
+            <SchedulePreview services={services} exceptions={exceptions} timezone={details.timezone} />
+          </section>
+        </>
+      )}
+
+      {toast && <div className={`banner toast ${toast.tone === 'ok' ? 'ok' : 'error'}`} role="status">{toast.text}</div>}
+    </>
+  );
+}

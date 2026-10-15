@@ -21,6 +21,8 @@
     ".": "./src/index.ts",
     "./display": "./src/display.ts",
     "./types": "./src/types.ts",
-    "./places": "./src/places.ts"
+    "./places": "./src/places.ts",
+    "./recurrence": "./src/recurrence.ts",
+    "./schedule-form": "./src/schedule-form.ts"
   }
 }

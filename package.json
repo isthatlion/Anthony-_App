@@ -14,10 +14,13 @@
     "occurrences": "npm run -w @parish/ingest occurrences",
     "test": "npm run -ws --if-present test",
     "mobile": "node scripts/mobile-env.mjs && npm run -w @parish/mobile start",
-    "mobile:web": "node scripts/mobile-env.mjs && npm run -w @parish/mobile web"
+    "mobile:web": "node scripts/mobile-env.mjs && npm run -w @parish/mobile web",
+    "admin": "node scripts/admin-env.mjs && npm run -w @parish/admin dev",
+    "admin:create-user": "node scripts/create-admin.mjs"
   },
   "devDependencies": {
     "supabase": "^2.121.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "@supabase/supabase-js": "^2.118.0"
   }
 }

@@ -64,38 +64,83 @@ export interface Filters {
   language: string | null;
 }
 
+// Bump the version when a cached value's shape changes.
 const key = (o: Origin, f: Filters, view: string) =>
-  `${view}:${o.lat.toFixed(3)},${o.lng.toFixed(3)}:${f.type ?? '*'}:${f.language ?? '*'}`;
+  `v2:${view}:${o.lat.toFixed(3)},${o.lng.toFixed(3)}:${f.type ?? '*'}:${f.language ?? '*'}`;
 
-export function fetchNearby(origin: Origin, filters: Filters): Promise<Cached<NearbyParish[]>> {
-  return withOfflineCache(key(origin, filters, 'nearby'), async () => {
-    const { data, error } = await supabase.rpc('nearby_parishes', {
-      p_lat: origin.lat,
-      p_lng: origin.lng,
-      p_radius_km: 25,
-      p_types: filters.type ? [filters.type] : null,
-      p_languages: filters.language ? [filters.language] : null,
-      p_limit: 40,
-      p_include_unlisted: true,
-    });
-    if (error) throw error;
-    return data as NearbyParish[];
-  });
+/**
+ * Search radii, widened step by step until there are enough results. In a city the first
+ * step is plenty; in a small town the nearest parishes may be 30–80 km away.
+ */
+export const NEARBY_RADII_KM = [25, 60, 150];
+export const UPCOMING_RADII_KM = [15, 40, 100];
+const ENOUGH_PARISHES = 5;
+const ENOUGH_UPCOMING = 3;
+
+export interface Widened<T> {
+  rows: T[];
+  radiusKm: number;
 }
 
-export function fetchUpcoming(origin: Origin, filters: Filters): Promise<Cached<UpcomingService[]>> {
-  return withOfflineCache(key(origin, filters, 'upcoming'), async () => {
-    const { data, error } = await supabase.rpc('upcoming_services', {
-      p_lat: origin.lat,
-      p_lng: origin.lng,
-      p_radius_km: 15,
-      p_types: filters.type ? [filters.type] : null,
-      p_languages: filters.language ? [filters.language] : null,
-      p_limit: 40,
-      p_horizon: '7 days',
-    });
+async function widen<T>(radii: number[], enough: number, run: (radiusKm: number) => Promise<T[]>): Promise<Widened<T>> {
+  let rows: T[] = [];
+  let radiusKm = radii[0]!;
+  for (radiusKm of radii) {
+    rows = await run(radiusKm);
+    if (rows.length >= enough) break;
+  }
+  return { rows, radiusKm };
+}
+
+export function fetchNearby(origin: Origin, filters: Filters): Promise<Cached<Widened<NearbyParish>>> {
+  return withOfflineCache(key(origin, filters, 'nearby'), () =>
+    widen(NEARBY_RADII_KM, ENOUGH_PARISHES, async (radiusKm) => {
+      const { data, error } = await supabase.rpc('nearby_parishes', {
+        p_lat: origin.lat,
+        p_lng: origin.lng,
+        p_radius_km: radiusKm,
+        p_types: filters.type ? [filters.type] : null,
+        p_languages: filters.language ? [filters.language] : null,
+        p_limit: 40,
+        p_include_unlisted: true,
+      });
+      if (error) throw error;
+      return data as NearbyParish[];
+    }),
+  );
+}
+
+export function fetchUpcoming(origin: Origin, filters: Filters): Promise<Cached<Widened<UpcomingService>>> {
+  return withOfflineCache(key(origin, filters, 'upcoming'), () =>
+    widen(UPCOMING_RADII_KM, ENOUGH_UPCOMING, async (radiusKm) => {
+      const { data, error } = await supabase.rpc('upcoming_services', {
+        p_lat: origin.lat,
+        p_lng: origin.lng,
+        p_radius_km: radiusKm,
+        p_types: filters.type ? [filters.type] : null,
+        p_languages: filters.language ? [filters.language] : null,
+        p_limit: 40,
+        p_horizon: '7 days',
+      });
+      if (error) throw error;
+      return data as UpcomingService[];
+    }),
+  );
+}
+
+export interface Coverage {
+  name: string;
+  parishes: number;
+}
+
+/** Dioceses with live parishes, for the About screen. Grows automatically as data is added. */
+export function fetchCoverage(): Promise<Cached<Coverage[]>> {
+  return withOfflineCache('coverage', async () => {
+    const { data, error } = await supabase.from('diocese').select('name, parish(count)').order('name');
     if (error) throw error;
-    return data as UpcomingService[];
+    return (data as { name: string; parish: { count: number }[] }[])
+      .map((d) => ({ name: d.name, parishes: d.parish[0]?.count ?? 0 }))
+      .filter((d) => d.parishes > 0);
   });
 }
 

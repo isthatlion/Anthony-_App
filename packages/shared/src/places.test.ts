@@ -59,7 +59,7 @@ describe('place names', () => {
   });
 
   it('prefers Ontario', () => {
-    expect(searchPlaces('Richmond')[0]!.province).toBe('ON');
+    expect(searchPlaces('Richmond', { preferProvince: 'ON' })[0]!.province).toBe('ON');
   });
 
   it('ignores very short queries and nonsense', () => {

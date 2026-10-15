@@ -14,7 +14,7 @@
  * is deterministic and tested.
  */
 import { DateTime } from 'luxon';
-import rrulePkg from 'rrule';
+import * as rruleNs from 'rrule';
 import type {
   LocalDate,
   LocalTime,
@@ -23,8 +23,10 @@ import type {
   ScheduleException,
 } from './types.js';
 
-// rrule ships CommonJS; this keeps it working under both Node ESM and bundlers.
-const { RRule } = rrulePkg as unknown as typeof import('rrule');
+// rrule is CommonJS under Node and ESM under bundlers (Vite, Metro); accept either shape.
+type RRuleModule = typeof import('rrule');
+const RRule: RRuleModule['RRule'] =
+  (rruleNs as unknown as RRuleModule).RRule ?? (rruleNs as unknown as { default: RRuleModule }).default.RRule;
 
 /** Anchor used when a service has no valid_from. Only matters for INTERVAL > 1. */
 const DEFAULT_ANCHOR: LocalDate = '2000-01-03'; // a Monday
