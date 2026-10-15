@@ -58,5 +58,8 @@ export interface Occurrence {
   startsAt: string;
   endsAt: string;
   localDate: LocalDate;
+  /** Parish-local wall-clock start/end, `HH:mm`. */
+  localStart: LocalTime;
+  localEnd: LocalTime;
   note: string | null;
 }

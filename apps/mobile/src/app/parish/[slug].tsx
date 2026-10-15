@@ -1,0 +1,302 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import {
+  SERVICE_LABELS,
+  describeWhen,
+  deviceLocalDate,
+  formatDate,
+  formatTime,
+  isStale,
+  languageName,
+  showsRange,
+  weeklySchedule,
+} from '@parish/shared/display';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SmallMap } from '@/components/MapPane';
+import { Banner, Button, Card, Pill } from '@/components/ui';
+import { fetchParish, type ParishDetail, type ParishException } from '@/lib/api';
+import { useFavourites } from '@/lib/favourites';
+import { callParish, openDirections, openWebsite } from '@/lib/links';
+import { space, type, useColors } from '@/lib/theme';
+
+function hostOf(url: string) {
+  return url.replace(/^https?:\/\//, '').split('/')[0];
+}
+
+function exceptionText(e: ParishException): string {
+  const date = formatDate(e.start_date) + (e.end_date !== e.start_date ? ` – ${formatDate(e.end_date)}` : '');
+  const what = e.service_type ? SERVICE_LABELS[e.service_type] : null;
+  switch (e.kind) {
+    case 'CANCELLED':
+      return `${date}: ${e.reason ?? 'Cancelled'}`;
+    case 'REPLACED':
+      return `${date}: ${e.reason ?? `Time changed to ${formatTime(e.start_local!)}`}`;
+    case 'ADDED':
+      return `${date}: ${e.reason ?? `Extra ${what?.toLowerCase() ?? 'service'}`}${e.start_local ? ` at ${formatTime(e.start_local)}` : ''}`;
+  }
+}
+
+export default function ParishScreen() {
+  const c = useColors();
+  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { isFavourite, toggle } = useFavourites();
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [result, setResult] = useState<{
+    key: string;
+    parish: ParishDetail | null;
+    savedAt: number | null;
+    error: string | null;
+  } | null>(null);
+  const [now, setNow] = useState(() => new Date());
+
+  const requestKey = `${slug}:${refreshTick}`;
+  const loading = result?.key !== requestKey;
+
+  useEffect(() => {
+    let live = true;
+    fetchParish(slug)
+      .then((r) => {
+        if (!live) return;
+        setResult({ key: requestKey, parish: r.data, savedAt: r.savedAt, error: null });
+        setNow(new Date());
+      })
+      .catch(() => {
+        if (live) {
+          setResult((cur) => ({
+            key: requestKey,
+            parish: cur?.parish ?? null,
+            savedAt: null,
+            error: "We couldn't load this parish. Check your internet connection.",
+          }));
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [slug, requestKey]);
+
+  const load = useCallback(() => setRefreshTick((t) => t + 1), []);
+  const parish = result?.parish ?? null;
+  const savedAt = result?.savedAt ?? null;
+  const error = result?.error ?? null;
+
+  const sections = useMemo(
+    () =>
+      parish
+        ? weeklySchedule(
+            parish.service.map((s) => ({
+              type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
+              language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
+            })),
+          )
+        : [],
+    [parish],
+  );
+
+  const today = deviceLocalDate(now);
+  const upcomingExceptions = (parish?.schedule_exception ?? [])
+    .filter((e) => e.end_date >= today)
+    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+
+  const sources = useMemo(() => {
+    const urls = new Set<string>();
+    parish?.service.forEach((s) => s.source_url && urls.add(s.source_url));
+    parish?.schedule_exception.forEach((e) => e.source_url && urls.add(e.source_url));
+    if (parish?.source_url) urls.add(parish.source_url);
+    return [...urls];
+  }, [parish]);
+
+  if (!parish) {
+    return (
+      <View style={[styles.screen, styles.center, { backgroundColor: c.background }]}>
+        <Stack.Screen options={{ title: '' }} />
+        {loading ? <ActivityIndicator /> : <View style={styles.pad}><Banner icon="alert-circle" text={error ?? 'Not found'} /></View>}
+      </View>
+    );
+  }
+
+  const fav = isFavourite(parish.slug);
+  const multilingual = parish.languages.length > 1;
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: c.background }}
+      contentContainerStyle={[styles.pad, { gap: space.lg }]}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
+    >
+      <Stack.Screen options={{ title: parish.name }} />
+
+      <View style={{ gap: space.xs }}>
+        <Text style={[type.title, { color: c.text }]} accessibilityRole="header">
+          {parish.name}
+        </Text>
+        <Text style={[type.body, { color: c.muted }]}>
+          {parish.address_line}, {parish.city}
+          {parish.postal_code ? ` ${parish.postal_code}` : ''}
+        </Text>
+        {parish.languages.length ? (
+          <View style={styles.tags}>
+            {parish.languages.map((l) => <Pill key={l} label={languageName(l)} />)}
+          </View>
+        ) : null}
+      </View>
+
+      {savedAt ? <Banner icon="cloud-offline-outline" text="You're offline. Showing the last saved copy." /> : null}
+
+      <View style={styles.actions}>
+        {parish.phone ? (
+          <Button label="Call" icon="call" style={styles.action} onPress={() => callParish(parish.phone!, parish.name)}
+            accessibilityLabel={`Call ${parish.name}, ${parish.phone}`} />
+        ) : null}
+        <Button label="Directions" icon="navigate" style={styles.action} onPress={() => openDirections(parish.lat, parish.lng, parish.name)} />
+      </View>
+      <View style={styles.actions}>
+        {parish.website ? (
+          <Button label="Website" icon="globe-outline" variant="secondary" style={styles.action} onPress={() => openWebsite(parish.website!)} />
+        ) : null}
+        <Button
+          label={fav ? 'Saved' : 'Save'}
+          icon={fav ? 'star' : 'star-outline'}
+          variant="secondary"
+          style={styles.action}
+          onPress={() =>
+            toggle({
+              id: parish.id, slug: parish.slug, name: parish.name, address_line: parish.address_line,
+              city: parish.city, phone: parish.phone, lat: parish.lat, lng: parish.lng,
+            })
+          }
+          accessibilityLabel={fav ? `Remove ${parish.name} from saved` : `Save ${parish.name}`}
+        />
+      </View>
+
+      <SmallMap lat={parish.lat} lng={parish.lng} name={parish.name} />
+
+      {upcomingExceptions.length ? (
+        <Card>
+          <View style={styles.sectionTitle}>
+            <Ionicons name="calendar-outline" size={20} color={c.gold} />
+            <Text style={[type.subheading, { color: c.text }]}>Schedule changes</Text>
+          </View>
+          {upcomingExceptions.map((e) => (
+            <Text key={e.id} style={[type.body, { color: c.text }]}>{exceptionText(e)}</Text>
+          ))}
+        </Card>
+      ) : null}
+
+      {parish.upcoming.length ? (
+        <Card>
+          <Text style={[type.subheading, { color: c.text }]}>Coming up</Text>
+          {parish.upcoming.map((o, i) => {
+            const w = describeWhen(
+              { startsAt: o.starts_at, endsAt: o.ends_at, localDate: o.local_date, localStart: o.local_start, localEnd: o.local_end, showRange: showsRange(o.type) },
+              now,
+            );
+            return (
+              <View key={i} style={styles.upRow}>
+                <Text style={[type.body, { color: c.text, flex: 1 }]}>
+                  <Text style={{ fontWeight: '700' }}>{w.day} · {w.time}</Text>
+                  {'  '}
+                  <Text style={{ color: c.muted }}>
+                    {SERVICE_LABELS[o.type]}
+                    {o.language && o.language !== 'en' ? ` · ${languageName(o.language)}` : ''}
+                  </Text>
+                  {o.note ? <Text style={{ color: c.gold }}>{`\n${o.note}`}</Text> : null}
+                </Text>
+                {w.inProgress ? <Pill label="Now" tone="now" /> : null}
+              </View>
+            );
+          })}
+        </Card>
+      ) : null}
+
+      <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">Weekly schedule</Text>
+      {(['MASS', 'CONFESSION', 'ADORATION', 'ROSARY'] as const).map((t) => {
+        const section = sections.find((s) => s.type === t);
+        const services = parish.service.filter((s) => s.type === t);
+        const oldest = services.map((s) => s.last_verified_at).filter(Boolean).sort()[0] ?? null;
+        const lowConfidence = services.some((s) => (s.confidence ?? 1) < 0.7);
+        if (!section) {
+          if (t === 'ROSARY' || t === 'ADORATION') return null;
+          return (
+            <Card key={t}>
+              <Text style={[type.subheading, { color: c.text }]}>{SERVICE_LABELS[t]}</Text>
+              <Text style={[type.body, { color: c.muted }]}>Times aren’t published online.</Text>
+              {parish.phone ? (
+                <Button label="Call to confirm" icon="call" variant="secondary" compact style={{ alignSelf: 'flex-start' }}
+                  onPress={() => callParish(parish.phone!, parish.name)} accessibilityLabel={`Call ${parish.name} to confirm ${SERVICE_LABELS[t].toLowerCase()} times`} />
+              ) : null}
+            </Card>
+          );
+        }
+        return (
+          <Card key={t}>
+            <Text style={[type.subheading, { color: c.text }]}>{section.title}</Text>
+            {section.rows.map((row, i) => (
+              <View key={i} style={styles.schedRow}>
+                <Text style={[type.body, styles.dayCol, { color: c.text, fontWeight: '600' }]}>{row.entries.length ? row.label : ''}</Text>
+                <View style={{ flex: 1, gap: 2 }}>
+                  {row.entries.length ? (
+                    row.entries.map((e, j) => (
+                      <Text key={j} style={[type.body, { color: c.text }]}>
+                        {e.time}
+                        {e.language && (multilingual || e.language !== 'en') ? (
+                          <Text style={{ color: c.muted }}> · {languageName(e.language)}</Text>
+                        ) : null}
+                        {e.note ? <Text style={{ color: c.muted }}> · {e.note}</Text> : null}
+                      </Text>
+                    ))
+                  ) : (
+                    <Text style={[type.body, { color: c.text }]}>{row.label}</Text>
+                  )}
+                </View>
+              </View>
+            ))}
+            {oldest && (isStale(oldest, now) || lowConfidence) ? (
+              <View style={[styles.warn, { backgroundColor: c.warningBg }]}>
+                <Ionicons name="alert-circle-outline" size={18} color={c.warningText} />
+                <Text style={[type.small, { color: c.warningText, flex: 1 }]}>
+                  Last confirmed {formatDate(oldest)}. These times may have changed, so please call before you go.
+                </Text>
+              </View>
+            ) : oldest ? (
+              <Text style={[type.small, { color: c.muted }]}>Last verified {formatDate(oldest)}</Text>
+            ) : null}
+          </Card>
+        );
+      })}
+
+      {parish.notes ? <Text style={[type.body, { color: c.muted }]}>{parish.notes}</Text> : null}
+
+      <View style={{ gap: space.sm }}>
+        <Text style={[type.subheading, { color: c.text }]}>Sources</Text>
+        <Text style={[type.small, { color: c.muted }]}>
+          Times come from the parish’s own website and bulletins. Holy days and holidays can differ.
+        </Text>
+        {sources.map((u) => (
+          <Pressable key={u} onPress={() => openWebsite(u)} accessibilityRole="link" style={styles.sourceRow}>
+            <Ionicons name="document-text-outline" size={18} color={c.accent} />
+            <Text style={[type.small, { color: c.accent, flex: 1 }]} numberOfLines={1}>
+              {hostOf(u)} · {u.split('/').filter(Boolean).pop()}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  pad: { padding: 16, paddingBottom: 48 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  actions: { flexDirection: 'row', gap: space.sm },
+  action: { flex: 1 },
+  sectionTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  upRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 2 },
+  schedRow: { flexDirection: 'row', gap: space.md, paddingVertical: 4 },
+  dayCol: { width: 112 },
+  warn: { flexDirection: 'row', gap: 6, alignItems: 'center', padding: space.sm, borderRadius: 8, marginTop: 4 },
+  sourceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40 },
+});

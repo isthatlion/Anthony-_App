@@ -75,6 +75,7 @@ describe('weekly rules across DST', () => {
     const [o] = expandParish([vigil], [], { timezone: TZ, fromDate: '2026-10-31', toDate: '2026-10-31' });
     expect(o!.startsAt).toBe('2026-11-01T02:00:00.000Z'); // 22:00 EDT
     expect(o!.endsAt).toBe('2026-11-01T08:00:00.000Z'); // 03:00 EST, six real hours later
+    expect([o!.localStart, o!.localEnd]).toEqual(['22:00', '03:00']);
   });
 
   it('expands several weekdays from one rule', () => {

@@ -71,7 +71,8 @@ export async function regenerateParish(sql: Sql, parishId: string, timezone: str
     if (occ.length) {
       const rows = occ.map((o) => ({
         parish_id: o.parishId, service_id: o.serviceId, exception_id: o.exceptionId, type: o.type,
-        language: o.language, starts_at: o.startsAt, ends_at: o.endsAt, local_date: o.localDate, note: o.note,
+        language: o.language, starts_at: o.startsAt, ends_at: o.endsAt, local_date: o.localDate,
+        local_start: o.localStart, local_end: o.localEnd, note: o.note,
       }));
       await tx`insert into service_occurrence ${tx(rows)}`;
     }

@@ -4,9 +4,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(25);
 
 -- Fixtures --------------------------------------------------------------------
+-- Start from an empty catalogue (seed data included); everything rolls back at the end.
+delete from parish;
 -- Origin: Toronto City Hall (43.6534, -79.3841).
 -- At this latitude 0.01° of longitude ≈ 805 m, 0.01° of latitude ≈ 1112 m.
 insert into diocese (id, slug, name, timezone)
@@ -16,7 +18,9 @@ insert into parish (id, diocese_id, slug, name, address_line, city, province, ti
   ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000d1', 'near',     'Near (0.8 km E)',  '1 A St', 'Toronto', 'ON', 'America/Toronto', 'SRID=4326;POINT(-79.3741 43.6534)', '{en}',    true),
   ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000d1', 'mid',      'Mid (2.2 km N)',   '2 B St', 'Toronto', 'ON', 'America/Toronto', 'SRID=4326;POINT(-79.3841 43.6734)', '{en,pl}', true),
   ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000000d1', 'far',      'Far (~40 km)',     '3 C St', 'Oshawa',  'ON', 'America/Toronto', 'SRID=4326;POINT(-78.8650 43.8971)', '{en}',    true),
-  ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000000d1', 'closed',   'Closed (0.1 km)',  '4 D St', 'Toronto', 'ON', 'America/Toronto', 'SRID=4326;POINT(-79.3829 43.6534)', '{en}',    false);
+  ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000000d1', 'closed',   'Closed (0.1 km)',  '4 D St', 'Toronto', 'ON', 'America/Toronto', 'SRID=4326;POINT(-79.3829 43.6534)', '{en}',    false),
+  ('00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000000d1', 'quiet',    'Quiet (1.1 km N)', '5 E St', 'Toronto', 'ON', 'America/Toronto', 'SRID=4326;POINT(-79.3841 43.6634)', '{en}',    true),
+  ('00000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-0000000000d1', 'appt',     'Appt (1.6 km E)',  '6 F St', 'Toronto', 'ON', 'America/Toronto', 'SRID=4326;POINT(-79.3641 43.6534)', '{en}',    true);
 
 insert into service (id, parish_id, type, rrule, start_local, duration_min, language, status) values
   ('00000000-0000-0000-0000-0000000005a1', '00000000-0000-0000-0000-00000000000a', 'MASS',       'FREQ=WEEKLY;BYDAY=SU', '09:00', 60, 'en', 'live'),
@@ -24,7 +28,11 @@ insert into service (id, parish_id, type, rrule, start_local, duration_min, lang
   ('00000000-0000-0000-0000-0000000005b2', '00000000-0000-0000-0000-00000000000b', 'CONFESSION', 'FREQ=WEEKLY;BYDAY=SA', '15:30', 60, 'en', 'live'),
   ('00000000-0000-0000-0000-0000000005b3', '00000000-0000-0000-0000-00000000000b', 'CONFESSION', 'FREQ=WEEKLY;BYDAY=FR', '19:00', 60, 'en', 'retired'),
   ('00000000-0000-0000-0000-0000000005c1', '00000000-0000-0000-0000-00000000000c', 'CONFESSION', 'FREQ=WEEKLY;BYDAY=SA', '10:00', 60, 'en', 'live'),
-  ('00000000-0000-0000-0000-0000000005d1', '00000000-0000-0000-0000-00000000000d', 'CONFESSION', 'FREQ=WEEKLY;BYDAY=SA', '10:00', 60, 'en', 'live');
+  ('00000000-0000-0000-0000-0000000005d1', '00000000-0000-0000-0000-00000000000d', 'CONFESSION', 'FREQ=WEEKLY;BYDAY=SA', '10:00', 60, 'en', 'live'),
+  ('00000000-0000-0000-0000-0000000005e1', '00000000-0000-0000-0000-00000000000e', 'MASS',       'FREQ=WEEKLY;BYDAY=SU', '10:00', 60, 'en', 'live');
+-- A confession with no fixed time.
+insert into service (parish_id, type, rrule, start_local, by_appointment, notes, language)
+values ('00000000-0000-0000-0000-00000000000f', 'CONFESSION', null, null, true, 'By appointment', 'en');
 
 -- "Now" for the tests: Sat 2026-10-31 15:45 EDT (19:45Z).
 -- Occurrences as the worker would generate them.
@@ -50,12 +58,12 @@ set local role anon;
 -- nearby_parishes ---------------------------------------------------------------
 select is(
   array(select slug from nearby_parishes(43.6534, -79.3841, 25)),
-  array['near', 'mid'],
+  array['near', 'quiet', 'appt', 'mid'],
   'nearby: sorted by distance, far parish outside radius, inactive parish hidden');
 
 select is(
   array(select slug from nearby_parishes(43.6534, -79.3841, 100)),
-  array['near', 'mid', 'far'],
+  array['near', 'quiet', 'appt', 'mid', 'far'],
   'nearby: larger radius includes the far parish');
 
 select ok(
@@ -67,9 +75,25 @@ select ok(
   'nearby: north-south distance (~2224 m for 0.02° lat)');
 
 select is(
-  array(select slug from nearby_parishes(43.6534, -79.3841, 25, array['CONFESSION']::service_type[])),
-  array['mid'],
-  'nearby: type filter keeps only parishes offering that service');
+  array(select slug from nearby_parishes(43.6534, -79.3841, 25, array['CONFESSION']::service_type[], null, 50, '2026-10-31T19:45Z')),
+  array['near', 'appt', 'mid'],
+  'nearby: type filter keeps parishes offering that service (incl. untimed and one-off only)');
+
+select is(
+  array(select slug || ':' || match_status
+        from nearby_parishes(43.6534, -79.3841, 25, array['CONFESSION']::service_type[], null, 50, '2026-10-31T19:45Z', true)),
+  array['near:scheduled', 'quiet:unlisted', 'appt:unscheduled', 'mid:scheduled'],
+  'nearby: include_unlisted keeps every parish, labelled by match status');
+
+select is(
+  (select match_notes from nearby_parishes(43.6534, -79.3841, 25, array['CONFESSION']::service_type[], null, 50, '2026-10-31T19:45Z', true) where slug = 'appt'),
+  'By appointment',
+  'nearby: untimed service notes are returned');
+
+select is(
+  (select match_status from nearby_parishes(43.6534, -79.3841, 25, null, null, 50, '2026-10-31T19:45Z') where slug = 'quiet'),
+  'unscheduled',
+  'nearby: without filters, a parish with services but no upcoming occurrences is unscheduled');
 
 select is(
   (select next_starts_at from nearby_parishes(43.6534, -79.3841, 25, array['CONFESSION']::service_type[], null, 50, '2026-10-31T19:45Z') where slug = 'mid'),
@@ -139,7 +163,7 @@ select is(
   'upcoming: language filter');
 
 -- Row-level security ------------------------------------------------------------
-select is((select count(*)::int from parish), 3, 'rls: anon sees only active parishes');
+select is((select count(*)::int from parish), 5, 'rls: anon sees only active parishes');
 select is((select count(*)::int from service where status <> 'live'), 0, 'rls: anon cannot see non-live services');
 select is((select count(*)::int from correction_report), 0, 'rls: anon cannot read correction reports');
 select throws_ok(

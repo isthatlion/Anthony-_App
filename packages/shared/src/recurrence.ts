@@ -136,18 +136,21 @@ function eachDate(fromIso: LocalDate, toIso: LocalDate, clampFrom: DateTime, cla
 }
 
 function occurrence(
-  base: Omit<Occurrence, 'startsAt' | 'endsAt' | 'localDate'>,
+  base: Omit<Occurrence, 'startsAt' | 'endsAt' | 'localDate' | 'localStart' | 'localEnd'>,
   date: DateTime,
   startLocal: LocalTime,
   durationMin: number,
   zone: string,
 ): Occurrence {
   const start = toInstant(date, startLocal, zone);
+  const end = start.plus({ minutes: durationMin });
   return {
     ...base,
     startsAt: start.toUTC().toISO()!,
-    endsAt: start.plus({ minutes: durationMin }).toUTC().toISO()!,
+    endsAt: end.toUTC().toISO()!,
     localDate: date.toISODate()!,
+    localStart: start.toFormat('HH:mm'),
+    localEnd: end.toFormat('HH:mm'),
   };
 }
 

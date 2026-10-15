@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import {
+  describeWhen,
+  formatDay,
+  formatDistance,
+  formatTime,
+  formatTimeRange,
+  isStale,
+  weeklySchedule,
+  type ScheduleService,
+} from './display.js';
+
+const svc = (over: Partial<ScheduleService>): ScheduleService => ({
+  type: 'MASS', rrule: 'FREQ=WEEKLY;BYDAY=SU', startLocal: '10:00:00', durationMin: 60,
+  language: 'en', notes: null, isVigil: false, byAppointment: false, ...over,
+});
+
+describe('formatting', () => {
+  it('formats times and ranges', () => {
+    expect(formatTime('00:00')).toBe('12:00 AM');
+    expect(formatTime('12:10')).toBe('12:10 PM');
+    expect(formatTime('17:30:00')).toBe('5:30 PM');
+    expect(formatTimeRange('15:00', '16:45')).toBe('3:00–4:45 PM');
+    expect(formatTimeRange('11:30', '12:00')).toBe('11:30 AM–12:00 PM');
+  });
+
+  it('formats distances', () => {
+    expect(formatDistance(12)).toBe('50 m');
+    expect(formatDistance(592)).toBe('600 m');
+    expect(formatDistance(1495)).toBe('1.5 km');
+    expect(formatDistance(14_400)).toBe('14 km');
+  });
+
+  it('labels days relative to today', () => {
+    expect(formatDay('2026-10-17', '2026-10-17')).toBe('Today');
+    expect(formatDay('2026-10-18', '2026-10-17')).toBe('Tomorrow');
+    expect(formatDay('2026-10-21', '2026-10-17')).toBe('Wednesday');
+    expect(formatDay('2026-10-24', '2026-10-17')).toBe('Sat, Oct 24');
+    expect(formatDay('2027-01-01', '2026-12-31')).toBe('Tomorrow'); // across the year boundary
+  });
+
+  it('flags stale verification dates', () => {
+    const now = new Date('2026-10-15T12:00:00Z');
+    expect(isStale('2026-10-11T00:00:00Z', now)).toBe(false);
+    expect(isStale('2025-05-25T00:00:00Z', now)).toBe(true);
+    expect(isStale(null, now)).toBe(true);
+  });
+});
+
+describe('describeWhen', () => {
+  const o = {
+    startsAt: '2026-10-17T19:00:00Z', endsAt: '2026-10-17T20:45:00Z',
+    localDate: '2026-10-17', localStart: '15:00', localEnd: '16:45', showRange: true,
+  };
+
+  it('reports in-progress windows with their end time', () => {
+    expect(describeWhen(o, new Date('2026-10-17T19:30:00Z'), '2026-10-17')).toEqual({
+      day: 'Today', time: '3:00–4:45 PM', status: 'Happening now · until 4:45 PM', inProgress: true,
+    });
+  });
+
+  it('counts down the last hour', () => {
+    expect(describeWhen(o, new Date('2026-10-17T18:35:00Z'), '2026-10-17').status).toBe('Starts in 25 min');
+  });
+
+  it('has no status further out', () => {
+    expect(describeWhen({ ...o, showRange: false }, new Date('2026-10-16T12:00:00Z'), '2026-10-16')).toMatchObject({
+      day: 'Tomorrow', time: '3:00 PM', status: null, inProgress: false,
+    });
+  });
+});
+
+describe('weeklySchedule', () => {
+  it('merges consecutive identical days into ranges', () => {
+    const [mass] = weeklySchedule([
+      svc({ rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', startLocal: '12:10' }),
+      svc({ rrule: 'FREQ=WEEKLY;BYDAY=MO,FR', startLocal: '07:30' }),
+      svc({ rrule: 'FREQ=WEEKLY;BYDAY=SA', startLocal: '17:00', isVigil: true }),
+      svc({ rrule: 'FREQ=WEEKLY;BYDAY=SU', startLocal: '09:00' }),
+      svc({ rrule: 'FREQ=WEEKLY;BYDAY=SU', startLocal: '10:30', notes: 'Coffee hour follows' }),
+    ]);
+    expect(mass!.rows.map((r) => [r.label, r.entries.map((e) => e.time).join(', ')])).toEqual([
+      ['Monday', '7:30 AM, 12:10 PM'],
+      ['Tue–Thu', '12:10 PM'],
+      ['Friday', '7:30 AM, 12:10 PM'],
+      ['Saturday', '5:00 PM'],
+      ['Sunday', '9:00 AM, 10:30 AM'],
+    ]);
+    expect(mass!.rows[3]!.entries[0]!.note).toBe('Vigil');
+    expect(mass!.rows[4]!.entries[1]!.note).toBe('Coffee hour follows');
+  });
+
+  it('shows confession as windows, monthly and untimed rows after weekly ones', () => {
+    const sections = weeklySchedule([
+      svc({ type: 'ADORATION', rrule: 'FREQ=MONTHLY;BYDAY=1FR', startLocal: '08:30', durationMin: 510 }),
+      svc({ type: 'CONFESSION', rrule: 'FREQ=WEEKLY;BYDAY=SA', startLocal: '15:00', durationMin: 105 }),
+      svc({ type: 'CONFESSION', rrule: null, startLocal: null, notes: 'Monday to Friday, before Mass' }),
+      svc({ type: 'MASS', rrule: 'FREQ=WEEKLY;BYDAY=SA', startLocal: '10:00', language: 'pl' }),
+    ]);
+    expect(sections.map((s) => s.title)).toEqual(['Mass', 'Confession', 'Adoration']);
+    expect(sections[0]!.rows[0]!.entries[0]!.language).toBe('pl');
+    expect(sections[1]!.rows).toEqual([
+      { label: 'Saturday', entries: [{ time: '3:00–4:45 PM', language: 'en', note: null }] },
+      { label: 'Monday to Friday, before Mass', entries: [] },
+    ]);
+    expect(sections[2]!.rows).toEqual([
+      { label: 'First Friday', entries: [{ time: '8:30 AM–5:00 PM', language: 'en', note: null }] },
+    ]);
+  });
+
+  it('handles DAILY, seasonal and fortnightly qualifiers', () => {
+    const [s] = weeklySchedule([
+      svc({ type: 'ROSARY', rrule: 'FREQ=DAILY', startLocal: '11:45' }),
+      svc({ type: 'ROSARY', rrule: 'FREQ=WEEKLY;BYDAY=SA;BYMONTH=7,8', startLocal: '19:00' }),
+      svc({ type: 'ROSARY', rrule: 'FREQ=MONTHLY;BYDAY=-1SU', startLocal: '14:00' }),
+    ]);
+    expect(s!.rows.map((r) => r.label)).toEqual(['Mon–Fri', 'Saturday', 'Sunday', 'Last Sunday']);
+    expect(s!.rows[1]!.entries[1]!.note).toBe('Jul–Aug');
+    expect(weeklySchedule([svc({ rrule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TH' })])[0]!.rows[0]!.entries[0]!.note).toBe('Every other week');
+  });
+});

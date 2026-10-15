@@ -4,7 +4,7 @@ Find Mass, Confession, Adoration and Rosary times at Catholic parishes near you.
 Pilot: **Archdiocese of Toronto**. See [PLAN.md](PLAN.md) for the architecture and roadmap.
 
 ```
-apps/mobile        Expo app                         (Phase 2)
+apps/mobile        Expo app (Expo Router, SDK 58)
 apps/admin         review queue web app             (Phase 4)
 workers/ingest     occurrence generator; crawler + extraction (Phase 3)
 packages/shared    types + recurrence expansion (used by worker, app, admin)
@@ -24,6 +24,22 @@ npm test             # unit tests (recurrence, DST) + worker integration test
 npm run db:test      # pgTAP tests (geospatial queries, row-level security)
 ```
 
+### Run the app on your phone (Expo Go)
+
+1. Install **Expo Go** from the App Store / Play Store, and put the phone on the **same Wi-Fi** as this Mac.
+2. With Docker Desktop running and the database started (`npm run db:start`), run:
+   ```bash
+   npm run mobile
+   ```
+   This writes `apps/mobile/.env` with this Mac's Wi-Fi address and the local API key, then starts Expo.
+3. Scan the QR code: on iPhone with the Camera app, on Android from inside Expo Go.
+
+If macOS asks whether to allow incoming connections for `node` or Docker, choose **Allow**.
+If the phone can't connect (some office or guest Wi-Fi blocks devices from seeing each other),
+try a home network or a phone hotspot.
+
+`npm run mobile:web` runs a browser preview for quick layout checks (no maps or address search).
+
 `npm run db:start` prints the local API URL and keys. Studio (a database UI) runs at
 http://127.0.0.1:54323.
 
@@ -32,8 +48,8 @@ http://127.0.0.1:54323.
 | Variable | Used by | Default / notes |
 |---|---|---|
 | `DATABASE_URL` | worker | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` (local) |
-| `EXPO_PUBLIC_SUPABASE_URL` | mobile app (Phase 2) | from `supabase status` |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | mobile app (Phase 2) | from `supabase status`; public, read-only by RLS |
+| `EXPO_PUBLIC_SUPABASE_URL` | mobile app | written by `npm run mobile` (`apps/mobile/.env`) |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | mobile app | written by `npm run mobile`; public, read-only by RLS |
 | `ANTHROPIC_API_KEY` | extraction (Phase 3) | never commit; put it in `.env` |
 
 Copy `.env.example` to `.env`. `.env` is git-ignored.
@@ -74,6 +90,20 @@ The app must show this date and link to the source.
 4. Run `npm run occurrences`.
 
 Hand-entered seed data lives in `supabase/seed.sql`, which shows the conventions.
+
+## App behaviour notes
+
+- **Parishes / Up next.** "Parishes" is sorted by distance (25 km). "Up next" lists occurrences in
+  the next 7 days within 15 km, soonest first, including ones in progress.
+- **Times not published.** With a service filter, parishes that don't publish that service still
+  appear, after the others, with the notes they do publish (e.g. "before Mass") or
+  "times aren't published online", plus a **Call to confirm** button.
+- **Trust.** Anything last verified more than 90 days ago, or with confidence below 0.7, is labelled
+  "not verified recently, please call to confirm". Parish pages list their sources.
+- **Offline.** Every successful result is saved on the device. If the network fails, the last
+  copy is shown with "You're offline. Showing results saved …".
+- **Times** come from the server as parish-local wall-clock values (`local_date`, `local_start`,
+  `local_end`), so the app never does timezone conversion.
 
 ## Privacy
 

@@ -61,7 +61,7 @@ select pg_temp.svc('st-michaels-cathedral', 'ROSARY', 'FREQ=WEEKLY;BYDAY=MO,TU,W
 select pg_temp.svc('st-michaels-cathedral', 'ADORATION', null, null, 60, 'en', 'https://stmichaelscathedral.archtoronto.org/siteassets/bulletins/2025_05_25.pdf', '2025-05-25', 0.60, 'Exposition of the Blessed Sacrament: Monday to Friday: Following the 12:10 PM Mass',
   'Monday to Friday, following the 12:10 PM Mass');
 insert into schedule_exception (parish_id, service_id, kind, start_date, end_date, start_local, reason, source_url)
-select p.id, s.id, 'REPLACED', '2026-10-27', '2026-10-27', '17:00', '5:30 PM Mass begins at 5:00 PM today',
+select p.id, s.id, 'REPLACED', '2026-10-27', '2026-10-27', '17:00', 'The 5:30 PM Mass begins at 5:00 PM',
        'https://stmichaelscathedral.archtoronto.org/siteassets/bulletins/2026_10_11.pdf'
 from parish p join service s on s.parish_id = p.id
 where p.slug = 'st-michaels-cathedral' and s.type = 'MASS' and s.start_local = '17:30';

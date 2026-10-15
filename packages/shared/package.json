@@ -16,5 +16,10 @@
   "dependencies": {
     "luxon": "^3.7.2",
     "rrule": "^2.8.1"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./display": "./src/display.ts",
+    "./types": "./src/types.ts"
   }
 }

@@ -1,0 +1,214 @@
+import type { ServiceType } from '@parish/shared/types';
+import { supabase } from './supabase';
+import { withOfflineCache, type Cached } from './storage';
+import type { Origin } from './location';
+
+export type MatchStatus = 'scheduled' | 'unscheduled' | 'unlisted';
+
+export interface NearbyParish {
+  id: string;
+  slug: string;
+  name: string;
+  address_line: string;
+  city: string;
+  postal_code: string | null;
+  lat: number;
+  lng: number;
+  distance_m: number;
+  phone: string | null;
+  website: string | null;
+  languages: string[];
+  notes: string | null;
+  last_verified_at: string | null;
+  match_status: MatchStatus;
+  match_notes: string | null;
+  next_type: ServiceType | null;
+  next_starts_at: string | null;
+  next_ends_at: string | null;
+  next_language: string | null;
+  next_note: string | null;
+  next_local_date: string | null;
+  next_local_start: string | null;
+  next_local_end: string | null;
+}
+
+export interface UpcomingService {
+  occurrence_id: number;
+  service_id: string | null;
+  parish_id: string;
+  parish_slug: string;
+  parish_name: string;
+  address_line: string;
+  city: string;
+  phone: string | null;
+  lat: number;
+  lng: number;
+  distance_m: number;
+  type: ServiceType;
+  language: string | null;
+  starts_at: string;
+  ends_at: string;
+  local_date: string;
+  local_start: string;
+  local_end: string;
+  in_progress: boolean;
+  note: string | null;
+  service_notes: string | null;
+  source_url: string | null;
+  last_verified_at: string | null;
+  confidence: number | null;
+}
+
+export interface Filters {
+  type: ServiceType | null;
+  language: string | null;
+}
+
+const key = (o: Origin, f: Filters, view: string) =>
+  `${view}:${o.lat.toFixed(3)},${o.lng.toFixed(3)}:${f.type ?? '*'}:${f.language ?? '*'}`;
+
+export function fetchNearby(origin: Origin, filters: Filters): Promise<Cached<NearbyParish[]>> {
+  return withOfflineCache(key(origin, filters, 'nearby'), async () => {
+    const { data, error } = await supabase.rpc('nearby_parishes', {
+      p_lat: origin.lat,
+      p_lng: origin.lng,
+      p_radius_km: 25,
+      p_types: filters.type ? [filters.type] : null,
+      p_languages: filters.language ? [filters.language] : null,
+      p_limit: 40,
+      p_include_unlisted: true,
+    });
+    if (error) throw error;
+    return data as NearbyParish[];
+  });
+}
+
+export function fetchUpcoming(origin: Origin, filters: Filters): Promise<Cached<UpcomingService[]>> {
+  return withOfflineCache(key(origin, filters, 'upcoming'), async () => {
+    const { data, error } = await supabase.rpc('upcoming_services', {
+      p_lat: origin.lat,
+      p_lng: origin.lng,
+      p_radius_km: 15,
+      p_types: filters.type ? [filters.type] : null,
+      p_languages: filters.language ? [filters.language] : null,
+      p_limit: 40,
+      p_horizon: '7 days',
+    });
+    if (error) throw error;
+    return data as UpcomingService[];
+  });
+}
+
+export interface ParishService {
+  id: string;
+  type: ServiceType;
+  rrule: string | null;
+  start_local: string | null;
+  duration_min: number;
+  language: string | null;
+  notes: string | null;
+  is_vigil: boolean;
+  by_appointment: boolean;
+  source_url: string | null;
+  last_verified_at: string | null;
+  confidence: number | null;
+}
+
+export interface ParishException {
+  id: string;
+  kind: 'CANCELLED' | 'REPLACED' | 'ADDED';
+  start_date: string;
+  end_date: string;
+  start_local: string | null;
+  service_type: ServiceType | null;
+  reason: string | null;
+  source_url: string | null;
+}
+
+export interface ParishOccurrence {
+  type: ServiceType;
+  language: string | null;
+  starts_at: string;
+  ends_at: string;
+  local_date: string;
+  local_start: string;
+  local_end: string;
+  note: string | null;
+}
+
+export interface ParishDetail {
+  id: string;
+  slug: string;
+  name: string;
+  address_line: string;
+  city: string;
+  province: string;
+  postal_code: string | null;
+  lat: number;
+  lng: number;
+  phone: string | null;
+  website: string | null;
+  languages: string[];
+  notes: string | null;
+  source_url: string | null;
+  last_verified_at: string | null;
+  service: ParishService[];
+  schedule_exception: ParishException[];
+  upcoming: ParishOccurrence[];
+}
+
+export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
+  return withOfflineCache(`parish:${slug}`, async () => {
+    const { data, error } = await supabase
+      .from('parish')
+      .select(
+        `id, slug, name, address_line, city, province, postal_code, lat, lng, phone, website, languages,
+         notes, source_url, last_verified_at,
+         service ( id, type, rrule, start_local, duration_min, language, notes, is_vigil, by_appointment,
+                   source_url, last_verified_at, confidence ),
+         schedule_exception ( id, kind, start_date, end_date, start_local, service_type, reason, source_url )`,
+      )
+      .eq('slug', slug)
+      .single();
+    if (error) throw error;
+    const now = new Date().toISOString();
+    const occ = await supabase
+      .from('service_occurrence')
+      .select('type, language, starts_at, ends_at, local_date, local_start, local_end, note')
+      .eq('parish_id', data.id)
+      .gt('ends_at', now)
+      .order('starts_at')
+      .limit(6);
+    if (occ.error) throw occ.error;
+    return { ...(data as Omit<ParishDetail, 'upcoming'>), upcoming: occ.data as ParishOccurrence[] };
+  });
+}
+
+export interface FavouriteNext {
+  parish_id: string;
+  type: ServiceType;
+  starts_at: string;
+  ends_at: string;
+  local_date: string;
+  local_start: string;
+  local_end: string;
+}
+
+/** The next occurrence (of any type, or of `type`) for each of several parishes. */
+export function fetchNextForParishes(ids: string[], type: ServiceType | null): Promise<Cached<FavouriteNext[]>> {
+  return withOfflineCache(`next:${[...ids].sort().join(',')}:${type ?? '*'}`, async () => {
+    if (!ids.length) return [];
+    let q = supabase
+      .from('service_occurrence')
+      .select('parish_id, type, starts_at, ends_at, local_date, local_start, local_end')
+      .in('parish_id', ids)
+      .gt('ends_at', new Date().toISOString())
+      .order('starts_at')
+      .limit(300);
+    if (type) q = q.eq('type', type);
+    const { data, error } = await q;
+    if (error) throw error;
+    const seen = new Set<string>();
+    return (data as FavouriteNext[]).filter((r) => !seen.has(r.parish_id) && seen.add(r.parish_id));
+  });
+}
