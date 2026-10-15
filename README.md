@@ -132,28 +132,36 @@ an official source are listed in `docs/coverage-todo.md`.
 - `schedule_exception.occasion` tags one-offs (Holy Week, Christmas, holy days…) for the
   upcoming Holy Days view.
 
-## Entering and updating data
+## Entering and updating data: the weekly routine
 
-All data is entered by hand in the admin site, from each parish's own bulletin or website.
+All times are entered and checked by hand in the admin site, from each parish's own bulletin or
+website.
 
-**Change a time:** Parishes → choose the parish → *Edit* next to the time → change the days or
-times → tick *I checked this against the source today* → *Save time*. The app shows the change
-straight away (the admin site recomputes that parish's upcoming dates on save).
+**Checks** (the admin home for the routine) lists what to do next:
+1. *Due now*: parishes with user reports first, then unverified ones (over 4 weeks), then any not
+   checked in the last 7 days. Oldest first, filterable by area.
+2. *Times not entered*: parishes with no times yet.
+3. *User reports* from the app's "Report a wrong time".
 
-**Holidays and one-offs:** on the parish page, *Schedule changes → Add a change*:
-- *Cancelled*: one time, or everything at the parish, on a date or a range (e.g. Christmas week)
-- *Different time*: a regular time moves on given dates
-- *Extra service*: e.g. Good Friday confessions
+Opening a parish shows the **check screen**:
+- **Open the source:** one-click links to this coming Sunday's, last Sunday's and the previous
+  bulletin (built from the parish's dated pattern), its schedule page and its directory entry. The
+  archdiocesan directory's listed times are available as a collapsed reference.
+- **Compare** with what the app shows (weekly schedule, next dates, upcoming changes).
+- **Record the check:** *Nothing changed*, *I updated the times* (after editing), or *Couldn't open
+  the source*. The first two mark every time at the parish as verified today from that source
+  (e.g. "Oct 18 bulletin"); all three are logged with who checked. *Next parish →* moves down
+  the list.
+- **User reports** for the parish are shown at the top: *Fixed*, *Not a problem* or *Duplicate*.
 
-**Re-checking:** the parish list sorts parishes that haven't been checked for 90 days to the
-top. After confirming a parish's bulletin hasn't changed, click *Mark all times checked today*.
-The app warns users about times that haven't been checked recently.
+**Changing times:** *Edit times and details* opens the parish page (times with day checkboxes,
+schedule changes, seasons, and **Where to check**, the parish's sources).
 
-**Seasonal schedules:** when adding a time, tick *Only part of the year* and choose the months
-(e.g. July and August), or give From/Until dates.
+**Coverage** shows progress toward the goal: share of parishes with times, checked in 7 / 30 days,
+with a working source, by diocese and by area.
 
-**A time the form can't express** (e.g. every other Thursday) shows as an *Advanced rule*: the
-RRULE text, in parish-local time. See "How schedules work" below.
+**Reports from the app** need no account and send no location. The database limits each parish to
+10 open reports a day.
 
 ## Adding parishes in new cities, towns and dioceses
 

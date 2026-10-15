@@ -123,6 +123,9 @@ export interface OverviewRow {
   last_verified_at: string | null;
   verification_state: 'fresh' | 'ok' | 'stale' | 'never';
   location_verified: boolean;
+  region: string | null;
+  zone: string | null;
+  open_reports: number;
 }
 
 /** Throws a readable error from a Supabase response. */
@@ -147,4 +150,69 @@ export function slugify(s: string): string {
     .replace(/['’]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+export type SourceKind = 'bulletin_pdf' | 'bulletin_listing' | 'website_schedule' | 'website' | 'diocesan_directory' | 'social';
+
+export interface SourceRow {
+  id: string;
+  parish_id: string;
+  kind: SourceKind;
+  url: string | null;
+  url_pattern: string | null;
+  label: string | null;
+  is_primary: boolean;
+  confirmed: boolean;
+  notes: string | null;
+  last_checked_at: string | null;
+}
+
+export interface QueueRow {
+  id: string;
+  slug: string;
+  name: string;
+  city: string;
+  kind: string;
+  rite: Rite;
+  region: string | null;
+  zone: string | null;
+  diocese_name: string;
+  last_verified_at: string | null;
+  verification_state: 'fresh' | 'ok' | 'stale' | 'never';
+  has_times: boolean;
+  open_reports: number;
+  primary_source_id: string | null;
+  priority: number;
+  reason: string;
+}
+
+export interface ReportRow {
+  id: string;
+  parish_id: string;
+  service_id: string | null;
+  kind: 'wrong_time' | 'missing_time' | 'cancelled' | 'closed' | 'other';
+  message: string;
+  contact_email: string | null;
+  status: 'new' | 'accepted' | 'rejected' | 'duplicate';
+  moderator_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+}
+
+export interface CoverageRow {
+  diocese_id: string;
+  diocese_name: string;
+  diocese_rite: Rite;
+  parishes: number;
+  with_times: number;
+  with_confirmed_source: number;
+  verified_7d: number;
+  verified_30d: number;
+  unverified: number;
+  pin_unchecked: number;
+}
+
+/** Current time as ISO text, for timestamps written from event handlers. */
+export function nowIso(): string {
+  return new Date().toISOString();
 }

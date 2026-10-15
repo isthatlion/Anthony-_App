@@ -125,6 +125,7 @@ export function ParishList() {
                     )}
                   </td>
                   <td>
+                    {r.open_reports > 0 && <span className="pill warn">{r.open_reports} report{r.open_reports > 1 ? 's' : ''}</span>}
                     {!r.is_active && <span className="pill">Hidden</span>}
                     {!r.location_verified && <span className="pill" title="Map pin not checked yet">Pin?</span>}
                   </td>

@@ -8,6 +8,7 @@ import { geocodeAddress, type GeocodeHit } from '../lib/geocode';
 import { SchedulePreview } from '../components/SchedulePreview';
 import { describeService } from '../lib/describe';
 import { ServiceForm } from '../components/ServiceForm';
+import { SourcesEditor } from '../components/SourcesEditor';
 import { draftFrom, emptyDraft } from '../lib/drafts';
 import {
   PARISH_COLUMNS,
@@ -18,7 +19,9 @@ import {
   type Diocese,
   type ExceptionRow,
   type ParishRow,
+  type SeasonRow,
   type ServiceRow,
+  type SourceRow,
 } from '../lib/db';
 import { regenerateParish } from '../lib/regenerate';
 
@@ -32,21 +35,27 @@ interface EditorData {
   details: Details;
   services: ServiceRow[];
   exceptions: ExceptionRow[];
+  seasons: SeasonRow[];
+  sources: SourceRow[];
 }
 
 async function fetchEditorData(id: string, isNew: boolean): Promise<EditorData> {
   const dioceses = must(await supabase.from('diocese').select('*').order('name')) as Diocese[];
-  if (isNew) return { dioceses, details: blankDetails(dioceses[0]), services: [], exceptions: [] };
-  const [p, services, exceptions] = await Promise.all([
+  if (isNew) return { dioceses, details: blankDetails(dioceses[0]), services: [], exceptions: [], seasons: [], sources: [] };
+  const [p, services, exceptions, seasons, sources] = await Promise.all([
     supabase.from('parish').select(PARISH_COLUMNS).eq('id', id).single(),
     supabase.from('service').select('*').eq('parish_id', id).order('type').order('start_local'),
     supabase.from('schedule_exception').select('*').eq('parish_id', id).order('start_date'),
+    supabase.from('schedule_season').select('*').eq('parish_id', id).order('start_date'),
+    supabase.from('parish_source').select('*').eq('parish_id', id).order('is_primary', { ascending: false }).order('created_at'),
   ]);
   return {
     dioceses,
     details: must(p) as unknown as ParishRow,
     services: must(services) as ServiceRow[],
     exceptions: must(exceptions) as ExceptionRow[],
+    seasons: must(seasons) as SeasonRow[],
+    sources: must(sources) as SourceRow[],
   };
 }
 
@@ -67,6 +76,8 @@ export function ParishEdit() {
   const [details, setDetails] = useState<Details | null>(null);
   const [services, setServices] = useState<ServiceRow[]>([]);
   const [exceptions, setExceptions] = useState<ExceptionRow[]>([]);
+  const [seasons, setSeasons] = useState<SeasonRow[]>([]);
+  const [sources, setSources] = useState<SourceRow[]>([]);
   const [editing, setEditing] = useState<ServiceRow | 'new' | null>(null);
   const [addingException, setAddingException] = useState(false);
   const [toast, setToast] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null);
@@ -85,6 +96,8 @@ export function ParishEdit() {
     setDetails(d.details);
     setServices(d.services);
     setExceptions(d.exceptions);
+    setSeasons(d.seasons);
+    setSources(d.sources);
     setNow(new Date());
   }, []);
 
@@ -168,14 +181,6 @@ export function ParishEdit() {
     }
   };
 
-  const markAllVerified = async () => {
-    const nowIso = new Date().toISOString();
-    must(await supabase.from('service').update({ last_verified_at: nowIso }).eq('parish_id', id!).eq('status', 'live'));
-    must(await supabase.from('parish').update({ last_verified_at: nowIso }).eq('id', id!));
-    await load();
-    flash('All times marked as checked today.');
-  };
-
   const grouped = useMemo(
     () => SERVICE_TYPES.map((t) => ({ type: t, items: services.filter((s) => s.type === t) })).filter((g) => g.items.length),
     [services],
@@ -196,7 +201,7 @@ export function ParishEdit() {
         </div>
         {!isNew && (
           <div className="row">
-            <button className="secondary" onClick={markAllVerified}>✓ Mark all times checked today</button>
+            <Link className="button" to={`/check/${id}`}>Check against this week’s source</Link>
           </div>
         )}
       </div>
@@ -308,6 +313,8 @@ export function ParishEdit() {
 
       {!isNew && (
         <>
+          <SourcesEditor parishId={id!} sources={sources} onChange={() => void load()} />
+
           {/* ---------------- Regular times ---------------- */}
           <section className="card">
             <div className="card-head">
@@ -438,7 +445,7 @@ export function ParishEdit() {
           {/* ---------------- Preview ---------------- */}
           <section className="card">
             <h2>Preview</h2>
-            <SchedulePreview services={services} exceptions={exceptions} timezone={details.timezone} />
+            <SchedulePreview services={services} exceptions={exceptions} seasons={seasons} timezone={details.timezone} />
           </section>
         </>
       )}

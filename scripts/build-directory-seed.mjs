@@ -70,7 +70,7 @@ values ((select id from diocese where slug = ${q(p.diocese)}), ${q(p.ref)}, ${q(
   ${q(p.address_line)}, ${q(p.city)}, 'ON', ${q(p.postal_code)},
   extensions.st_setsrid(extensions.st_makepoint(${p.lng}, ${p.lat}), 4326)::extensions.geography,
   ${q(p.phone)}, ${q(p.website)}, ${q(p.email)}, 'America/Toronto', ${q(`{${p.languages.join(',')}}`)}, ${q(p.region)}, ${q(p.zone)},
-  ${q(p.masstimes)}, ${q(p.source_url)}, false, true)
+  ${q(p.masstimes)}, ${q(p.source_url)}, ${p.location_verified}, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;`;
@@ -87,7 +87,9 @@ function sources(p) {
   rows.push(['diocesan_directory', p.directory_url, null, p.directory_label, false]);
   return rows
     .map(([kind, url, pattern, label, primary]) => `insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, '${kind}', ${q(url)}, ${q(pattern)}, ${q(label)}, ${primary}, false from parish where directory_ref = ${q(p.ref)}
+select id, '${kind}', ${q(url)}, ${q(pattern)}, ${q(label)},
+  ${primary} and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = ${q(p.ref)}
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = '${kind}');`)
     .join('\n');
 }
@@ -105,6 +107,9 @@ for (const r of arch.parishes) {
     phone: r.phone, website: validUrl(r.website), email: r.email, region: r.region, zone: r.zone,
     languages: languagesFrom(r.directory_masstimes), masstimes: r.directory_masstimes || null,
     source_url: 'https://www.archtoronto.org/en/contact-us/find-a-parish/',
+    // The archdiocese publishes its own map coordinates for each parish; treat them as checked
+    // (decided 2026-10-15). Pins we geocoded ourselves stay unchecked until someone looks.
+    location_verified: true,
     directory_url: `https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=${encodeURIComponent(r.name)}`,
     directory_label: 'Archdiocese of Toronto directory entry',
   };
@@ -119,7 +124,7 @@ for (const r of eastern.parishes) {
     diocese: r.diocese, ref, name: r.name, kind: r.kind, rite: r.rite,
     slug: uniqueSlug(slugify(`${r.name} ${r.city}`)),
     address_line: r.address_line, city: r.city, postal_code: r.postal_code, lat: r.lat, lng: r.lng,
-    phone: r.phone, website: validUrl(r.website), email: null, region: null, zone: null,
+    phone: r.phone, website: validUrl(r.website), email: null, region: null, zone: null, location_verified: false,
     languages: [], masstimes: null, source_url: r.source_url,
     directory_url: r.source_url, directory_label: 'Eparchy parish list',
   };

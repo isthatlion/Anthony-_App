@@ -22,6 +22,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="parish/[slug]" options={{ title: '' }} />
+          <Stack.Screen name="report" options={{ title: 'Report a problem', presentation: 'modal' }} />
         </Stack>
       </FavouritesProvider>
     </OriginProvider>

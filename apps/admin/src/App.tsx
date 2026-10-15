@@ -2,6 +2,9 @@ import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './lib/auth';
 import { useAuth } from './lib/auth-context';
 import { configError } from './lib/db';
+import { CheckParish } from './pages/CheckParish';
+import { Checks } from './pages/Checks';
+import { Coverage } from './pages/Coverage';
 import { Dioceses } from './pages/Dioceses';
 import { Login } from './pages/Login';
 import { ParishEdit } from './pages/ParishEdit';
@@ -19,7 +22,9 @@ function Shell() {
       <header className="topbar">
         <NavLink to="/" className="brand">Parish Finder · Admin</NavLink>
         <nav>
+          <NavLink to="/checks">Checks</NavLink>
           <NavLink to="/" end>Parishes</NavLink>
+          <NavLink to="/coverage">Coverage</NavLink>
           <NavLink to="/dioceses">Dioceses</NavLink>
         </nav>
         <span className="small muted">{session.user.email}</span>
@@ -30,6 +35,9 @@ function Shell() {
           <Route path="/" element={<ParishList />} />
           <Route path="/parish/:id" element={<ParishEdit />} />
           <Route path="/dioceses" element={<Dioceses />} />
+          <Route path="/checks" element={<Checks />} />
+          <Route path="/check/:id" element={<CheckParish />} />
+          <Route path="/coverage" element={<Coverage />} />
         </Routes>
       </main>
     </>

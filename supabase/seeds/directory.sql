@@ -20,18 +20,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0360000001
   'Second Sunday
 2:00 PM (English)
 Fourth Sunday
-2:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+2:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://allsaintsnigerianos.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03600000011'
+select id, 'website', 'https://allsaintsnigerianos.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03600000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://allsaintsnigerianos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03600000011'
+select id, 'bulletin_pdf', null, 'https://allsaintsnigerianos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03600000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=All%20Saints%20Nigerian%20Catholic%20Community%20of%20Oshawa', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03600000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=All%20Saints%20Nigerian%20Catholic%20Community%20of%20Oshawa', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03600000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -57,18 +63,24 @@ Saturday Vigil
 Sunday
 8:00 AM (Italian)
 9:30 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://allsaintset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00200000006'
+select id, 'website', 'https://allsaintset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://allsaintset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00200000006'
+select id, 'bulletin_pdf', null, 'https://allsaintset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=All%20Saints%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=All%20Saints%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -110,18 +122,24 @@ Sunday
 8:00 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://annunciationto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00300000006'
+select id, 'website', 'https://annunciationto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://annunciationto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00300000006'
+select id, 'bulletin_pdf', null, 'https://annunciationto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Annunciation%20of%20the%20Blessed%20Virgin%20Mary%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Annunciation%20of%20the%20Blessed%20Virgin%20Mary%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -135,18 +153,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1630000000
 Saturday Vigil
 4:00 PM (French)
 Sunday
-11:00 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://assomptiondend.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16300000006'
+select id, 'website', 'https://assomptiondend.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://assomptiondend.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16300000006'
+select id, 'bulletin_pdf', null, 'https://assomptiondend.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Assomption%20de%20Notre-Dame', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Assomption%20de%20Notre-Dame', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -166,18 +190,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://blessedozanamma.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:20100000006'
+select id, 'website', 'https://blessedozanamma.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:20100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://blessedozanamma.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:20100000006'
+select id, 'bulletin_pdf', null, 'https://blessedozanamma.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:20100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Blessed%20Frederic%20Ozanam%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:20100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Blessed%20Frederic%20Ozanam%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:20100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -190,18 +220,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0370000001
 1:30 PM (Igbo)
 Third Sunday
 1:30 PM (Igbo)
-(Mass is celebrated on 2nd Sunday in May.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Mass is celebrated on 2nd Sunday in May.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://blessedigboet.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03700000011'
+select id, 'website', 'https://blessedigboet.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03700000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://blessedigboet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03700000011'
+select id, 'bulletin_pdf', null, 'https://blessedigboet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03700000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Blessed%20Iwene%20Tansi%20Igbo%20Catholic%20Community%20Chaplaincy', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03700000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Blessed%20Iwene%20Tansi%20Igbo%20Catholic%20Community%20Chaplaincy', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03700000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -225,18 +261,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:00 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://blessedsacrament.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00400000006'
+select id, 'website', 'https://blessedsacrament.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://blessedsacrament.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00400000006'
+select id, 'bulletin_pdf', null, 'https://blessedsacrament.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Blessed%20Sacrament%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Blessed%20Sacrament%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -263,18 +305,24 @@ Sunday
 8:00 AM (English)
 9:30 AM (English)
 11:15 AM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://blessedtrinityto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00500000006'
+select id, 'website', 'https://blessedtrinityto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://blessedtrinityto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00500000006'
+select id, 'bulletin_pdf', null, 'https://blessedtrinityto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Blessed%20Trinity%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Blessed%20Trinity%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -290,18 +338,24 @@ Thursday
 Saturday Vigil
 5:00 PM (English)
 Sunday
-12:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://canadianmartyrsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00600000006'
+select id, 'website', 'https://canadianmartyrsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://canadianmartyrsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00600000006'
+select id, 'bulletin_pdf', null, 'https://canadianmartyrsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Canadian%20Martyrs%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Canadian%20Martyrs%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -310,18 +364,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0030000001
   'Queen of Heaven Catholic Cemetery & Funeral Home', 'Woodbridge', 'ON', 'L4H 4Y8',
   extensions.st_setsrid(extensions.st_makepoint(-79.6244844600304, 43.7602348286867), 4326)::extensions.geography,
   '905-851-5822', 'https://olconsolationwo.archtoronto.org', 'chinesemartyrs@archtoronto.org', 'America/Toronto', '{}', 'North', 'York County',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olconsolationwo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00300000019'
+select id, 'website', 'https://olconsolationwo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olconsolationwo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00300000019'
+select id, 'bulletin_pdf', null, 'https://olconsolationwo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Chapel%20of%20Our%20Lady%20of%20Consolation', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00300000019'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Chapel%20of%20Our%20Lady%20of%20Consolation', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -330,18 +390,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0010000001
   'Holy Cross Cemetery', 'Thornhill', 'ON', 'L3T 2C7',
   extensions.st_setsrid(extensions.st_makepoint(-79.427755847, 43.83072706), 4326)::extensions.geography,
   '905-889-7467', 'https://chapelofstjosephth.archtoronto.org', 'chinesemartyrs@archtoronto.org', 'America/Toronto', '{}', 'North', 'York County',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://chapelofstjosephth.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00100000019'
+select id, 'website', 'https://chapelofstjosephth.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://chapelofstjosephth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00100000019'
+select id, 'bulletin_pdf', null, 'https://chapelofstjosephth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Chapel%20of%20St.%20Joseph', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00100000019'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Chapel%20of%20St.%20Joseph', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -359,18 +425,24 @@ Sunday
 12:40 PM (Mandarin)
 2:15 PM (English)
 4:00 PM (Mandarin)
-8:00 PM (Cantonese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 PM (Cantonese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://chinesemartyrs.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:11300000006'
+select id, 'website', 'https://chinesemartyrs.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://chinesemartyrs.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:11300000006'
+select id, 'bulletin_pdf', null, 'https://chinesemartyrs.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Chinese%20Martyrs%20Catholic%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:11300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Chinese%20Martyrs%20Catholic%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -394,18 +466,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 10:30 AM (English)
-12:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://christthekinget.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00700000006'
+select id, 'website', 'https://christthekinget.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://christthekinget.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00700000006'
+select id, 'bulletin_pdf', null, 'https://christthekinget.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Christ%20the%20King%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Christ%20the%20King%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -414,12 +492,14 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0290000001
   '249 Anne Street North', 'Barrie', 'ON', 'L4N 0B5',
   extensions.st_setsrid(extensions.st_makepoint(-79.7165050694, 44.3956267805), 4326)::extensions.geography,
   '416-694-0382', null, 'stantoinedanielba@archtoronto.org', 'America/Toronto', '{}', 'North', 'Simcoe',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Communaute-Saint-Antoine-Daniel', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02900000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Communaute-Saint-Antoine-Daniel', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02900000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -440,18 +520,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://corpuschristito.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00800000006'
+select id, 'website', 'https://corpuschristito.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://corpuschristito.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00800000006'
+select id, 'bulletin_pdf', null, 'https://corpuschristito.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Corpus%20Christi%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Corpus%20Christi%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -479,18 +565,24 @@ Sunday
 5:30 PM (English)
 First Friday
 8:30 AM (Portuguese)
-(This is a bilingual Mass, Portuguese and English. 1:00 p.m to 2:00 p.m. Holy Hour and Confession.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(This is a bilingual Mass, Portuguese and English. 1:00 p.m to 2:00 p.m. Holy Hour and Confession.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://cristoreimi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:19600000006'
+select id, 'website', 'https://cristoreimi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://cristoreimi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:19600000006'
+select id, 'bulletin_pdf', null, 'https://cristoreimi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Cristo%20Rei%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:19600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Cristo%20Rei%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -513,18 +605,24 @@ Saturday Vigil
 5:00 PM (Croatian)
 Sunday
 9:00 AM (Croatian)
-11:00 AM (Croatian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (Croatian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://croatianmartyrs.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14400000006'
+select id, 'website', 'https://croatianmartyrs.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://croatianmartyrs.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14400000006'
+select id, 'bulletin_pdf', null, 'https://croatianmartyrs.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Croatian%20Martyrs%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Croatian%20Martyrs%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -558,18 +656,24 @@ Sunday
 1:00 PM (English)
 7:00 PM (English)
 First Friday
-12:10 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:10 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://epiphanyofourlordsc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00900000006'
+select id, 'website', 'https://epiphanyofourlordsc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://epiphanyofourlordsc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00900000006'
+select id, 'bulletin_pdf', null, 'https://epiphanyofourlordsc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Epiphany%20of%20Our%20Lord%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Epiphany%20of%20Our%20Lord%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -590,18 +694,24 @@ Saturday Vigil
 4:30 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://goodshepherdth.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01000000006'
+select id, 'website', 'https://goodshepherdth.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://goodshepherdth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01000000006'
+select id, 'bulletin_pdf', null, 'https://goodshepherdth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Good%20Shepherd%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Good%20Shepherd%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -626,18 +736,24 @@ Sunday
 12:00 PM (English)
 First Friday
 7:30 PM (English)
-(Holy Hour at 6 pm.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Holy Hour at 6 pm.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://guardianangelsbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:19400000006'
+select id, 'website', 'https://guardianangelsbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://guardianangelsbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:19400000006'
+select id, 'bulletin_pdf', null, 'https://guardianangelsbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Guardian%20Angels%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:19400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Guardian%20Angels%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -662,18 +778,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://guardianangelsor.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16200000006'
+select id, 'website', 'https://guardianangelsor.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://guardianangelsor.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16200000006'
+select id, 'bulletin_pdf', null, 'https://guardianangelsor.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Guardian%20Angels%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Guardian%20Angels%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -694,18 +816,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:30 AM (Italian)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyangelset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01100000006'
+select id, 'website', 'https://holyangelset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyangelset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01100000006'
+select id, 'bulletin_pdf', null, 'https://holyangelset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Angels%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Angels%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -727,18 +855,24 @@ Second Sunday
 (Nigerian Catholic Community)
 Fourth Sunday
 2:00 PM (English)
-(Nigerian Catholic Community)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Nigerian Catholic Community)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holycrossos.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16400000006'
+select id, 'website', 'https://holycrossos.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holycrossos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16400000006'
+select id, 'bulletin_pdf', null, 'https://holycrossos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Cross%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Cross%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -757,18 +891,24 @@ Saturday
 9:00 AM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holycrossto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01200000006'
+select id, 'website', 'https://holycrossto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holycrossto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01200000006'
+select id, 'bulletin_pdf', null, 'https://holycrossto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Cross%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Cross%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -779,18 +919,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1200000000
   '416-255-4942', 'https://holyfamilycoptic.archtoronto.org', 'holyfamilycoptic@archtoronto.org', 'America/Toronto', '{en,ar}', 'West', 'Etobicoke',
   'Sunday
 10:00 AM (English)
-12:00 PM (Arabic)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (Arabic)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyfamilycoptic.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12000000006'
+select id, 'website', 'https://holyfamilycoptic.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyfamilycoptic.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12000000006'
+select id, 'bulletin_pdf', null, 'https://holyfamilycoptic.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Family%20Coptic%20Catholic%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Family%20Coptic%20Catholic%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -814,18 +960,24 @@ Sunday
 10:00 AM (English)
 12:00 PM (English)
 First Friday
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyfamilybo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13000000006'
+select id, 'website', 'https://holyfamilybo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyfamilybo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13000000006'
+select id, 'bulletin_pdf', null, 'https://holyfamilybo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Family%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Family%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -864,18 +1016,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (Latin)
 12:30 PM (English)
-8:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyfamilyto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01300000006'
+select id, 'website', 'https://holyfamilyto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyfamilyto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01300000006'
+select id, 'bulletin_pdf', null, 'https://holyfamilyto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Family%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Family%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -903,18 +1061,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (English)
 12:30 PM (English)
-3:00 PM (Hungarian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+3:00 PM (Hungarian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyfamilywh.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:19300000006'
+select id, 'website', 'https://holyfamilywh.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyfamilywh.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:19300000006'
+select id, 'bulletin_pdf', null, 'https://holyfamilywh.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Family%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:19300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Family%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -944,18 +1108,24 @@ Sunday
 (Mass is livestreamed.)
 12:00 PM (English)
 2:00 PM (Spanish)
-(St. Philip of Jesus Mission for Migrant Workers in Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(St. Philip of Jesus Mission for Migrant Workers in Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holymartyrsofjapan.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13100000006'
+select id, 'website', 'https://holymartyrsofjapan.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holymartyrsofjapan.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13100000006'
+select id, 'bulletin_pdf', null, 'https://holymartyrsofjapan.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Martyrs%20of%20Japan%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Martyrs%20of%20Japan%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -976,18 +1146,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holynameto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01400000006'
+select id, 'website', 'https://holynameto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holynameto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01400000006'
+select id, 'bulletin_pdf', null, 'https://holynameto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Name%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Name%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1018,18 +1194,24 @@ First Friday
 7:30 PM (English)
 (September - June. More information in the Sunday Bulletin.)
 First Saturday
-9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyredeemerpi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17300000006'
+select id, 'website', 'https://holyredeemerpi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyredeemerpi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17300000006'
+select id, 'bulletin_pdf', null, 'https://holyredeemerpi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Redeemer%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Redeemer%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1058,18 +1240,24 @@ Sunday
 8:00 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-(Family/Children''s Mass)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Family/Children''s Mass)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyrosaryto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01500000006'
+select id, 'website', 'https://holyrosaryto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyrosaryto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01500000006'
+select id, 'bulletin_pdf', null, 'https://holyrosaryto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Rosary%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Rosary%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1093,18 +1281,24 @@ Saturday Vigil
 Sunday
 8:00 AM (English)
 10:00 AM (English)
-12:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyspiritba.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:75900000006'
+select id, 'website', 'https://holyspiritba.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:75900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyspiritba.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:75900000006'
+select id, 'bulletin_pdf', null, 'https://holyspiritba.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:75900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Spirit%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:75900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Spirit%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:75900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1125,18 +1319,24 @@ Saturday Vigil
 4:30 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyspiritsc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01600000006'
+select id, 'website', 'https://holyspiritsc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://holyspiritsc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01600000006'
+select id, 'bulletin_pdf', null, 'https://holyspiritsc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Spirit%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Holy%20Spirit%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1150,18 +1350,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0080000001
 Saturday
 9:00 AM (English)
 Sunday
-9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://immaculateconceptional.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00800000011'
+select id, 'website', 'https://immaculateconceptional.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://immaculateconceptional.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00800000011'
+select id, 'bulletin_pdf', null, 'https://immaculateconceptional.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00800000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1188,18 +1394,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://immaculateconceptionpo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17600000006'
+select id, 'website', 'https://immaculateconceptionpo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://immaculateconceptionpo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17600000006'
+select id, 'bulletin_pdf', null, 'https://immaculateconceptionpo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1211,18 +1423,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1820000000
   'Saturday Vigil
 5:30 PM (English)
 Sunday
-8:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://immaculateconceptionsu.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18200000006'
+select id, 'website', 'https://immaculateconceptionsu.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://immaculateconceptionsu.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18200000006'
+select id, 'bulletin_pdf', null, 'https://immaculateconceptionsu.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1248,18 +1466,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:00 AM (Italian)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://immaculateconceptionto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01700000006'
+select id, 'website', 'https://immaculateconceptionto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://immaculateconceptionto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01700000006'
+select id, 'bulletin_pdf', null, 'https://immaculateconceptionto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1293,18 +1517,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (Italian)
 12:30 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://immaculateconceptionwo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:30200000006'
+select id, 'website', 'https://immaculateconceptionwo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://immaculateconceptionwo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:30200000006'
+select id, 'bulletin_pdf', null, 'https://immaculateconceptionwo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:30200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Conception%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1329,18 +1559,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://immaculateheartofmarysc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01800000006'
+select id, 'website', 'https://immaculateheartofmarysc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://immaculateheartofmarysc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01800000006'
+select id, 'bulletin_pdf', null, 'https://immaculateheartofmarysc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Heart%20of%20Mary%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Immaculate%20Heart%20of%20Mary%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1349,12 +1585,14 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0350000001
   'c/o St. Josephine Bakhita Parish', 'Mississauga', 'ON', 'L5M 0V6',
   extensions.st_setsrid(extensions.st_makepoint(-79.7381412359, 43.55948865), 4326)::extensions.geography,
   '905-826-1143', null, 'stjosephinebakhitami@archtoronto.org', 'America/Toronto', '{}', 'West', 'Mississauga',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Indonesian%20U.K.I.%20Catholic%20Chaplaincy', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03500000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Indonesian%20U.K.I.%20Catholic%20Chaplaincy', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03500000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1364,18 +1602,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1450000000
   extensions.st_setsrid(extensions.st_makepoint(-79.6174864907, 43.5624425346), 4326)::extensions.geography,
   '905-277-4320', 'https://lithuanianmartyrs.archtoronto.org', 'lithuanianmartyrs@archtoronto.org', 'America/Toronto', '{lt}', 'West', 'Mississauga',
   'Sunday
-10:30 AM (Lithuanian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:30 AM (Lithuanian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://lithuanianmartyrs.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14500000006'
+select id, 'website', 'https://lithuanianmartyrs.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://lithuanianmartyrs.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14500000006'
+select id, 'bulletin_pdf', null, 'https://lithuanianmartyrs.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Lithuanian%20Martyrs%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Lithuanian%20Martyrs%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1408,18 +1652,24 @@ Sunday
 8:30 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://mercifulredeemermi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:31000000006'
+select id, 'website', 'https://mercifulredeemermi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:31000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://mercifulredeemermi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:31000000006'
+select id, 'bulletin_pdf', null, 'https://mercifulredeemermi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:31000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Merciful%20Redeemer%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:31000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Merciful%20Redeemer%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:31000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1433,18 +1683,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0310000001
 (For July and August this Mass is held at 12 noon.)
 First Saturday
 5:00 PM (French)
-(This Mass is held from September to June.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(This Mass is held from September to June.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://saintfrereandreno.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03100000011'
+select id, 'website', 'https://saintfrereandreno.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://saintfrereandreno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03100000011'
+select id, 'bulletin_pdf', null, 'https://saintfrereandreno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Mission%20Saint-Frere-Andre', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03100000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Mission%20Saint-Frere-Andre', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1454,18 +1710,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0300000001
   extensions.st_setsrid(extensions.st_makepoint(-79.3478333714, 43.6656599634), 4326)::extensions.geography,
   '416-466-2127', 'https://nativepeoplesmission.archtoronto.org', 'nativepeoplesmission@archtoronto.org', 'America/Toronto', '{en}', 'Central', 'Downtown',
   'Sunday
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://nativepeoplesmission.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03000000011'
+select id, 'website', 'https://nativepeoplesmission.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03000000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://nativepeoplesmission.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03000000011'
+select id, 'bulletin_pdf', null, 'https://nativepeoplesmission.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03000000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Native%20Peoples''%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03000000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Native%20Peoples''%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03000000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1488,18 +1750,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://nativityofourlordet.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02000000006'
+select id, 'website', 'https://nativityofourlordet.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://nativityofourlordet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02000000006'
+select id, 'bulletin_pdf', null, 'https://nativityofourlordet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Nativity%20of%20Our%20Lord%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Nativity%20of%20Our%20Lord%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1522,18 +1790,24 @@ Saturday
 9:30 AM (English)
 Sunday
 11:00 AM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://newmancentreto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:11200000006'
+select id, 'website', 'https://newmancentreto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://newmancentreto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:11200000006'
+select id, 'bulletin_pdf', null, 'https://newmancentreto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Newman%20Centre%20Catholic%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:11200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Newman%20Centre%20Catholic%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1545,18 +1819,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0230000000
   'Friday
 10:00 AM (Slovenian)
 Sunday
-10:00 AM (Slovenian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:00 AM (Slovenian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olhelpofchristiansto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02300000006'
+select id, 'website', 'https://olhelpofchristiansto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olhelpofchristiansto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02300000006'
+select id, 'bulletin_pdf', null, 'https://olhelpofchristiansto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20Help%20of%20Christians%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20Help%20of%20Christians%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1586,18 +1866,24 @@ Sunday
 10:30 AM (English)
 (Confessions 30 minutes before each Mass.)
 12:15 PM (Portuguese)
-(Confessions 30 minutes before each Mass.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Confessions 30 minutes before each Mass.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olfatimabr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:23300000006'
+select id, 'website', 'https://olfatimabr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olfatimabr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:23300000006'
+select id, 'bulletin_pdf', null, 'https://olfatimabr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Fatima%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:23300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Fatima%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1627,18 +1913,24 @@ Second Friday
 Third Friday
 8:00 AM (English)
 Fourth Friday
-8:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olfatimasc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02200000006'
+select id, 'website', 'https://olfatimasc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olfatimasc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02200000006'
+select id, 'bulletin_pdf', null, 'https://olfatimasc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Fatima%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Fatima%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1647,18 +1939,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0330000001
   'c/o Our Lady of the Airways Parish', 'Mississauga', 'ON', 'L4T 2X5',
   extensions.st_setsrid(extensions.st_makepoint(-79.6378248994, 43.7250846492), 4326)::extensions.geography,
   '647-283-1972', 'https://olfatimatamilmi.archtoronto.org', 'olftamilchaplaincy@gmail.com', 'America/Toronto', '{}', 'West', 'Mississauga',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olfatimatamilmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03300000011'
+select id, 'website', 'https://olfatimatamilmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olfatimatamilmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03300000011'
+select id, 'bulletin_pdf', null, 'https://olfatimatamilmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Fatima%20Tamil%20Chaplaincy', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03300000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Fatima%20Tamil%20Chaplaincy', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1673,18 +1971,24 @@ Friday
 7:00 PM (English)
 Sunday
 12:00 PM (English)
-(At church site.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(At church site.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olgoodcounselto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:23900000006'
+select id, 'website', 'https://olgoodcounselto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olgoodcounselto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:23900000006'
+select id, 'bulletin_pdf', null, 'https://olgoodcounselto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Good%20Counsel%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:23900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Good%20Counsel%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1716,18 +2020,24 @@ First Friday
 11:30 AM (English)
 (Exposition.)
 7:00 PM (Tamil)
-(Exposition.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Exposition.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olgoodhealthsc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:11900000006'
+select id, 'website', 'https://olgoodhealthsc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olgoodhealthsc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:11900000006'
+select id, 'bulletin_pdf', null, 'https://olgoodhealthsc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Good%20Health%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:11900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Good%20Health%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1750,18 +2060,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olgracean.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12500000006'
+select id, 'website', 'https://olgracean.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olgracean.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12500000006'
+select id, 'bulletin_pdf', null, 'https://olgracean.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Grace%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Grace%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1793,18 +2109,24 @@ Sunday
 8:00 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olgraceau.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12600000006'
+select id, 'website', 'https://olgraceau.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olgraceau.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12600000006'
+select id, 'bulletin_pdf', null, 'https://olgraceau.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Grace%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Grace%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1824,18 +2146,24 @@ Sunday
 10:00 AM (Spanish)
 12:00 PM (Spanish)
 1:45 PM (Spanish)
-5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olguadalupeto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:27100000006'
+select id, 'website', 'https://olguadalupeto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olguadalupeto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:27100000006'
+select id, 'bulletin_pdf', null, 'https://olguadalupeto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Guadalupe%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:27100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Guadalupe%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1862,18 +2190,24 @@ Sunday
 9:00 AM (Vietnamese)
 11:00 AM (Vietnamese)
 1:00 PM (Vietnamese)
-(This is a Vietnamese and English Mass.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(This is a Vietnamese and English Mass.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://ourladyoflavang.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01800000011'
+select id, 'website', 'https://ourladyoflavang.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://ourladyoflavang.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01800000011'
+select id, 'bulletin_pdf', null, 'https://ourladyoflavang.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20La%20Vang%20Vietnamese%20Community', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01800000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20La%20Vang%20Vietnamese%20Community', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1889,18 +2223,24 @@ Saturday Vigil
 Sunday
 11:00 AM (English)
 First Sunday
-1:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+1:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://ollourdesph.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00300000011'
+select id, 'website', 'https://ollourdesph.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://ollourdesph.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00300000011'
+select id, 'bulletin_pdf', null, 'https://ollourdesph.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Lourdes%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00300000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Lourdes%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1948,18 +2288,24 @@ Sunday
 1:30 PM (English)
 5:00 PM (Tamil)
 (English & Tamil. )
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://ollourdesto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02400000006'
+select id, 'website', 'https://ollourdesto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://ollourdesto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02400000006'
+select id, 'bulletin_pdf', null, 'https://ollourdesto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Lourdes%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Lourdes%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -1982,18 +2328,24 @@ First Sunday
 (Mass held in the main church.)
 Third Sunday
 12:45 PM (English)
-(Mass held in the main church.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Mass held in the main church.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olmountcarmel.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02600000006'
+select id, 'website', 'https://olmountcarmel.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olmountcarmel.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02600000006'
+select id, 'bulletin_pdf', null, 'https://olmountcarmel.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Mount%20Carmel%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Mount%20Carmel%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2006,18 +2358,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0270000000
 5:00 PM (English)
 Sunday
 10:00 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olpeace.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02700000006'
+select id, 'website', 'https://olpeace.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olpeace.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02700000006'
+select id, 'bulletin_pdf', null, 'https://olpeace.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Peace%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Peace%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2042,18 +2400,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (English)
 12:30 PM (Romanian Byzantine)
-4:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olphtoronto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02800000006'
+select id, 'website', 'https://olphtoronto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olphtoronto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02800000006'
+select id, 'bulletin_pdf', null, 'https://olphtoronto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Perpetual%20Help%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Perpetual%20Help%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2080,18 +2444,24 @@ Sunday
 8:00 AM (English)
 9:30 AM (English)
 11:00 AM (English)
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olsorrowset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03000000006'
+select id, 'website', 'https://olsorrowset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olsorrowset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03000000006'
+select id, 'bulletin_pdf', null, 'https://olsorrowset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Sorrows%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Sorrows%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2116,18 +2486,24 @@ Sunday
 12:00 PM (English)
 4:00 PM (Tamil)
 First Friday
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://oltheairwaysmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14600000006'
+select id, 'website', 'https://oltheairwaysmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://oltheairwaysmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14600000006'
+select id, 'bulletin_pdf', null, 'https://oltheairwaysmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Airways%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Airways%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2155,18 +2531,24 @@ Sunday
 9:00 AM (English)
 (With Senior Choir.)
 11:00 AM (English)
-(Guitar Mass.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Guitar Mass.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olannunciation.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:29700000006'
+select id, 'website', 'https://olannunciation.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olannunciation.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:29700000006'
+select id, 'bulletin_pdf', null, 'https://olannunciation.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Annunciation%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:29700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Annunciation%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2175,18 +2557,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0140000001
   '9877 County Road 10', 'Brentwood', 'ON', null,
   extensions.st_setsrid(extensions.st_makepoint(-79.9360950647, 44.3440929965), 4326)::extensions.geography,
   '416-787-4547', 'https://olassumptionan.archtoronto.org', 'olgracean@archtoronto.org', 'America/Toronto', '{}', 'North', 'Simcoe',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olassumptionan.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01400000011'
+select id, 'website', 'https://olassumptionan.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olassumptionan.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01400000011'
+select id, 'bulletin_pdf', null, 'https://olassumptionan.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Assumption%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01400000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Assumption%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2209,18 +2597,24 @@ Sunday
 10:00 AM (English)
 12:00 PM (English)
 5:00 PM (Tagalog)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olassumptionto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02100000006'
+select id, 'website', 'https://olassumptionto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olassumptionto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02100000006'
+select id, 'bulletin_pdf', null, 'https://olassumptionto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Assumption%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Assumption%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2232,18 +2626,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0060000001
   'Saturday Vigil
 4:00 PM (English)
 Sunday
-10:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://ollakeke.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00600000011'
+select id, 'website', 'https://ollakeke.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00600000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://ollakeke.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00600000011'
+select id, 'bulletin_pdf', null, 'https://ollakeke.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00600000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Lake%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00600000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Lake%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00600000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2268,18 +2668,24 @@ Saturday Vigil
 5:00 PM (Slovenian)
 Sunday
 8:30 AM (Slovenian)
-10:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olmiraculousmedalet.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02500000006'
+select id, 'website', 'https://olmiraculousmedalet.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olmiraculousmedalet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02500000006'
+select id, 'bulletin_pdf', null, 'https://olmiraculousmedalet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Miraculous%20Medal%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Miraculous%20Medal%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2289,18 +2695,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0130000001
   extensions.st_setsrid(extensions.st_makepoint(-79.9451950694, 44.7846205476), 4326)::extensions.geography,
   '416-298-6500', 'https://olrosarype.archtoronto.org', 'stannsPE@archtoronto.org', 'America/Toronto', '{en}', 'North', 'Simcoe',
   'Sunday
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olrosarype.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01300000011'
+select id, 'website', 'https://olrosarype.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olrosarype.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01300000011'
+select id, 'bulletin_pdf', null, 'https://olrosarype.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Rosary%20Mission%2C%20Highland%20Point', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01300000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Rosary%20Mission%2C%20Highland%20Point', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01300000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2317,18 +2729,24 @@ Sunday
 9:30 AM (English)
 11:30 AM (Portuguese)
 Second Saturday
-6:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olrosarysc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:23500000006'
+select id, 'website', 'https://olrosarysc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olrosarysc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:23500000006'
+select id, 'bulletin_pdf', null, 'https://olrosarysc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Rosary%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:23500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20the%20Rosary%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:23500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2349,18 +2767,24 @@ Saturday
 8:30 AM (English)
 Sunday
 8:30 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olvictoryto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03100000006'
+select id, 'website', 'https://olvictoryto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olvictoryto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03100000006'
+select id, 'bulletin_pdf', null, 'https://olvictoryto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Victory%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20of%20Victory%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2383,18 +2807,24 @@ Saturday Vigil
 6:00 PM (Croatian)
 Sunday
 8:30 AM (Croatian)
-10:30 AM (Croatian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:30 AM (Croatian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olqueenofcroatiato.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02900000006'
+select id, 'website', 'https://olqueenofcroatiato.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olqueenofcroatiato.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02900000006'
+select id, 'bulletin_pdf', null, 'https://olqueenofcroatiato.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20Queen%20of%20Croatia%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20Queen%20of%20Croatia%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2425,18 +2855,24 @@ First Friday
 (No Mass in July & August.)
 First Saturday
 9:00 AM (Polish)
-(No Mass in July & August.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(No Mass in July & August.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olqueenofpolandsc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:28600000006'
+select id, 'website', 'https://olqueenofpolandsc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olqueenofpolandsc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:28600000006'
+select id, 'bulletin_pdf', null, 'https://olqueenofpolandsc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20Queen%20of%20Poland%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:28600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20Queen%20of%20Poland%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2460,18 +2896,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://olqueenoftheworld.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17700000006'
+select id, 'website', 'https://olqueenoftheworld.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://olqueenoftheworld.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17700000006'
+select id, 'bulletin_pdf', null, 'https://olqueenoftheworld.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20Queen%20of%20the%20World%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Our%20Lady%20Queen%20of%20the%20World%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2484,18 +2926,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:2910000000
 5:00 PM (French)
 Sunday
 10:00 AM (French)
-11:30 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://paroissesaintefamille.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:29100000006'
+select id, 'website', 'https://paroissesaintefamille.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://paroissesaintefamille.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:29100000006'
+select id, 'bulletin_pdf', null, 'https://paroissesaintefamille.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Paroisse%20de%20la%20Sainte-Famille', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:29100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Paroisse%20de%20la%20Sainte-Famille', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2529,18 +2977,24 @@ First Friday
 8:00 AM (English)
 (8:30 am Exposition of the Blessed Sacrament.)
 7:00 PM (English)
-(6:00 pm Exposition of the Blessed Sacrament with prayers to the Sacred Heart and Precious Blood of Jesus. 6:45 pm Benediction.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(6:00 pm Exposition of the Blessed Sacrament with prayers to the Sacred Heart and Precious Blood of Jesus. 6:45 pm Benediction.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://preciousblood.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03200000006'
+select id, 'website', 'https://preciousblood.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://preciousblood.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03200000006'
+select id, 'bulletin_pdf', null, 'https://preciousblood.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Precious%20Blood%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Precious%20Blood%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2574,18 +3028,24 @@ Second Wednesday
 12:00 PM (English)
 (Mass of Anointing)
 First Friday
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://princeofpeacesc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:27300000006'
+select id, 'website', 'https://princeofpeacesc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://princeofpeacesc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:27300000006'
+select id, 'bulletin_pdf', null, 'https://princeofpeacesc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Prince%20of%20Peace%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:27300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Prince%20of%20Peace%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2608,18 +3068,24 @@ Saturday
 9:00 AM (Lithuanian)
 Sunday
 9:00 AM (English)
-11:00 AM (Lithuanian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (Lithuanian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://resurrectionto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03300000006'
+select id, 'website', 'https://resurrectionto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://resurrectionto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03300000006'
+select id, 'bulletin_pdf', null, 'https://resurrectionto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Resurrection%20of%20Our%20Lord%20Jesus%20Christ%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Resurrection%20of%20Our%20Lord%20Jesus%20Christ%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2633,18 +3099,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0340000000
 (Mass held at Centre d''Accueil Héritage.)
 Sunday
 10:00 AM (French)
-(Except on Christmas and Easter held at 11:00 a.m.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Except on Christmas and Easter held at 11:00 a.m.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sacre-coeurto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03400000006'
+select id, 'website', 'https://sacre-coeurto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sacre-coeurto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03400000006'
+select id, 'bulletin_pdf', null, 'https://sacre-coeurto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacre-Coeur%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacre-Coeur%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2658,18 +3130,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0190000001
 (Bilingual Mass, Cantonese & English.)
 Sunday
 2:30 PM (Cantonese)
-4:30 PM (Cantonese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:30 PM (Cantonese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sacredheartchinesesc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01900000011'
+select id, 'website', 'https://sacredheartchinesesc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01900000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sacredheartchinesesc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01900000011'
+select id, 'bulletin_pdf', null, 'https://sacredheartchinesesc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01900000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Chinese%20Catholic%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01900000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Chinese%20Catholic%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01900000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2680,18 +3158,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0280000001
   '416-241-6738', 'https://sacredheartkeralato.archtoronto.org', 'latinchurchtoronto@gmail.com', 'America/Toronto', '{ml}', 'West', 'North West Metro',
   'Sunday
 3:45 PM (Malayalam)
-(Celebrated at St. Bernard de Clairvaux Parish.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Celebrated at St. Bernard de Clairvaux Parish.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sacredheartkeralato.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02800000011'
+select id, 'website', 'https://sacredheartkeralato.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sacredheartkeralato.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02800000011'
+select id, 'bulletin_pdf', null, 'https://sacredheartkeralato.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Kerala%20Roman%20Catholic%20Community', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02800000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Kerala%20Roman%20Catholic%20Community', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2701,18 +3185,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0090000001
   extensions.st_setsrid(extensions.st_makepoint(-79.5468701769, 44.639151433), 4326)::extensions.geography,
   '705-326-2849', 'https://sacredheartwa.archtoronto.org', 'guardianangelsor@archtoronto.org', 'America/Toronto', '{en}', 'North', 'Simcoe',
   'Sunday
-8:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sacredheartwa.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00900000011'
+select id, 'website', 'https://sacredheartwa.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00900000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sacredheartwa.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00900000011'
+select id, 'bulletin_pdf', null, 'https://sacredheartwa.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00900000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00900000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00900000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2737,18 +3227,24 @@ Saturday Vigil
 Sunday
 8:00 AM (Korean)
 9:30 AM (English)
-11:00 AM (Korean)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (Korean)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sacredheartofjesus.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:137300000006'
+select id, 'website', 'https://sacredheartofjesus.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:137300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sacredheartofjesus.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:137300000006'
+select id, 'bulletin_pdf', null, 'https://sacredheartofjesus.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:137300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20of%20Jesus%20Parish%20-%20Ye%20Su%20Sung%20Shim%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:137300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20of%20Jesus%20Parish%20-%20Ye%20Su%20Sung%20Shim%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:137300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2765,18 +3261,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 8:30 AM (English)
-10:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sacredheartki.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13900000006'
+select id, 'website', 'https://sacredheartki.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sacredheartki.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13900000006'
+select id, 'bulletin_pdf', null, 'https://sacredheartki.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2785,18 +3287,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1750000000
   '396 Assiniboia Street', 'Port McNicoll', 'ON', 'L0K 1R0',
   extensions.st_setsrid(extensions.st_makepoint(-79.8095225284, 44.7485452864), 4326)::extensions.geography,
   '705-538-2353', 'https://sacredheartpo.archtoronto.org', 'stjohntheevangelistwa@archtoronto.org', 'America/Toronto', '{}', 'North', 'Simcoe',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sacredheartpo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17500000006'
+select id, 'website', 'https://sacredheartpo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sacredheartpo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17500000006'
+select id, 'bulletin_pdf', null, 'https://sacredheartpo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2817,18 +3325,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sacredheartux.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18500000006'
+select id, 'website', 'https://sacredheartux.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sacredheartux.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18500000006'
+select id, 'bulletin_pdf', null, 'https://sacredheartux.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sacred%20Heart%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2839,18 +3353,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0340000001
   '905-294-1377', 'https://stjohnthebaptistnccm.archtoronto.org', 'chinesemartyrs@archtoronto.org', 'America/Toronto', '{zh}', 'North', 'York County',
   'Sunday
 6:30 PM (Mandarin)
-(Mass is celebrated in Mandarin and Cantonese at St. John Chrysostom Parish, Newmarket.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Mass is celebrated in Mandarin and Cantonese at St. John Chrysostom Parish, Newmarket.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohnthebaptistnccm.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03400000011'
+select id, 'website', 'https://stjohnthebaptistnccm.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohnthebaptistnccm.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03400000011'
+select id, 'bulletin_pdf', null, 'https://stjohnthebaptistnccm.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Saint%20John%20the%20Baptist%20Northern%20Chinese%20Catholic%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03400000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Saint%20John%20the%20Baptist%20Northern%20Chinese%20Catholic%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2860,12 +3380,14 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0320000001
   extensions.st_setsrid(extensions.st_makepoint(-78.9532685459, 43.8788331999), 4326)::extensions.geography,
   '905-668-3676', null, 'stjohntheevangelistwh@archtoronto.org', 'America/Toronto', '{es}', 'East', 'Durham',
   'Sunday
-2:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+2:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=San%20Juan%20Diego%20Spanish%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03200000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=San%20Juan%20Diego%20Spanish%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03200000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2880,18 +3402,24 @@ Friday
 9:00 AM (Portuguese)
 Sunday
 10:30 AM (English)
-12:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://santacruzto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05700000006'
+select id, 'website', 'https://santacruzto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://santacruzto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05700000006'
+select id, 'bulletin_pdf', null, 'https://santacruzto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Santa%20Cruz%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Santa%20Cruz%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2915,18 +3443,24 @@ Saturday Vigil
 Sunday
 8:45 AM (Cantonese)
 10:30 AM (Cantonese)
-12:15 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:15 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://saviouroftheworldmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:31100000006'
+select id, 'website', 'https://saviouroftheworldmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:31100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://saviouroftheworldmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:31100000006'
+select id, 'bulletin_pdf', null, 'https://saviouroftheworldmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:31100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Saviour%20of%20the%20World%20Chinese%20Catholic%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:31100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Saviour%20of%20the%20World%20Chinese%20Catholic%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:31100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2942,18 +3476,24 @@ Friday
 Saturday Vigil
 6:30 PM (Portuguese)
 Sunday
-11:00 AM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sssalvadordomundosmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15800000006'
+select id, 'website', 'https://sssalvadordomundosmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sssalvadordomundosmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15800000006'
+select id, 'bulletin_pdf', null, 'https://sssalvadordomundosmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Ss.%20Salvador%20do%20Mundo''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Ss.%20Salvador%20do%20Mundo''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -2985,18 +3525,24 @@ Sunday
 12:00 PM (Cantonese)
 2:00 PM (English)
 First Friday
-7:30 PM (Cantonese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:30 PM (Cantonese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stagneskouyingtsao.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:30800000006'
+select id, 'website', 'https://stagneskouyingtsao.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stagneskouyingtsao.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:30800000006'
+select id, 'bulletin_pdf', null, 'https://stagneskouyingtsao.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Agnes%20Kouying%20Tsao%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:30800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Agnes%20Kouying%20Tsao%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3012,18 +3558,24 @@ Friday
 Saturday Vigil
 6:00 PM (Portuguese)
 Sunday
-8:30 AM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:30 AM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stagnesto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03500000006'
+select id, 'website', 'https://stagnesto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stagnesto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03500000006'
+select id, 'bulletin_pdf', null, 'https://stagnesto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Agnes''%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Agnes''%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3050,18 +3602,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:30 AM (English)
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://staidanssc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:11400000006'
+select id, 'website', 'https://staidanssc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://staidanssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:11400000006'
+select id, 'bulletin_pdf', null, 'https://staidanssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Aidan''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:11400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Aidan''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3085,18 +3643,24 @@ Saturday
 Sunday
 9:30 AM (English)
 11:30 AM (English)
-7:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stalphonsusto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03600000006'
+select id, 'website', 'https://stalphonsusto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stalphonsusto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03600000006'
+select id, 'bulletin_pdf', null, 'https://stalphonsusto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Alphonsus%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Alphonsus%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3118,18 +3682,24 @@ Saturday Vigil
 (Confession 3:45pm-4:15pm)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stambroseet.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03700000006'
+select id, 'website', 'https://stambroseet.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stambroseet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03700000006'
+select id, 'bulletin_pdf', null, 'https://stambroseet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Ambrose%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Ambrose%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3157,18 +3727,24 @@ Sunday
 10:00 AM (English)
 (Held at St. Cecilia Catholic Elementary School (300 Peter Rupert Ave).)
 11:30 AM (English)
-(Held at St. Cecilia Catholic Elementary School (300 Peter Rupert Ave).)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Held at St. Cecilia Catholic Elementary School (300 Peter Rupert Ave).)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://standrebessetteva.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:20200000006'
+select id, 'website', 'https://standrebessetteva.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:20200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://standrebessetteva.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:20200000006'
+select id, 'bulletin_pdf', null, 'https://standrebessetteva.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:20200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Andre%20Bessette%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:20200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Andre%20Bessette%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:20200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3199,18 +3775,24 @@ Sunday
 12:00 PM (English)
 1:30 PM (English)
 3:00 PM (Korean)
-6:00 PM (Korean)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:00 PM (Korean)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://standrewkim.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:28400000006'
+select id, 'website', 'https://standrewkim.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://standrewkim.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:28400000006'
+select id, 'bulletin_pdf', null, 'https://standrewkim.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Andrew%20Kim''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:28400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Andrew%20Kim''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3220,18 +3802,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1360000000
   extensions.st_setsrid(extensions.st_makepoint(-79.174946, 44.547384), 4326)::extensions.geography,
   '705-326-2849', 'https://standrewsbr.archtoronto.org', 'guardianangelsor@archtoronto.org', 'America/Toronto', '{en}', 'North', 'Simcoe',
   'Sunday
-9:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://standrewsbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13600000006'
+select id, 'website', 'https://standrewsbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://standrewsbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13600000006'
+select id, 'bulletin_pdf', null, 'https://standrewsbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Andrew''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Andrew''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3265,18 +3853,24 @@ Sunday
 11:00 AM (English)
 12:30 PM (English)
 2:00 PM (Twi)
-5:30 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+5:30 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://standrewset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03800000006'
+select id, 'website', 'https://standrewset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://standrewset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03800000006'
+select id, 'bulletin_pdf', null, 'https://standrewset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Andrew''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Andrew''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3304,18 +3898,24 @@ Saturday Vigil
 Sunday
 8:00 AM (English)
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stannesbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13400000006'
+select id, 'website', 'https://stannesbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stannesbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13400000006'
+select id, 'bulletin_pdf', null, 'https://stannesbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anne''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anne''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3340,18 +3940,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (French)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stannspe.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17000000006'
+select id, 'website', 'https://stannspe.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stannspe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17000000006'
+select id, 'bulletin_pdf', null, 'https://stannspe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Ann''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Ann''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3373,18 +3979,24 @@ Saturday Vigil
 Sunday
 10:30 AM (English)
 12:30 PM (English)
-(Native People''s Mass)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Native People''s Mass)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stannsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:03900000006'
+select id, 'website', 'https://stannsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stannsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:03900000006'
+select id, 'bulletin_pdf', null, 'https://stannsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Ann''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:03900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Ann''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:03900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3405,18 +4017,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stanselmsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04000000006'
+select id, 'website', 'https://stanselmsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stanselmsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04000000006'
+select id, 'bulletin_pdf', null, 'https://stanselmsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anselm''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anselm''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3426,18 +4044,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0040000001
   extensions.st_setsrid(extensions.st_makepoint(-79.2850929234, 44.3149064086), 4326)::extensions.geography,
   '905-793-8030', 'https://stanthonybe.archtoronto.org', 'stjosephsbe@archtoronto.org', 'America/Toronto', '{en}', 'East', 'Durham',
   'Sunday
-9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stanthonybe.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00400000011'
+select id, 'website', 'https://stanthonybe.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stanthonybe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00400000011'
+select id, 'bulletin_pdf', null, 'https://stanthonybe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anthony%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00400000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anthony%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3467,18 +4091,24 @@ Sunday
 11:00 AM (English)
 12:30 PM (English)
 First Friday
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stanthonyofpaduabr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13200000006'
+select id, 'website', 'https://stanthonyofpaduabr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stanthonyofpaduabr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13200000006'
+select id, 'bulletin_pdf', null, 'https://stanthonyofpaduabr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anthony%20of%20Padua%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anthony%20of%20Padua%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3503,18 +4133,24 @@ Sunday
 9:00 AM (Portuguese)
 10:30 AM (English)
 12:00 PM (Spanish)
-6:30 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:30 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stanthonysto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04100000006'
+select id, 'website', 'https://stanthonysto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stanthonysto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04100000006'
+select id, 'bulletin_pdf', null, 'https://stanthonysto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anthony''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Anthony''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3545,18 +4181,24 @@ Sunday
 9:30 AM (Italian)
 11:00 AM (English)
 12:30 PM (Spanish)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://staugustineofcanterbury.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04200000006'
+select id, 'website', 'https://staugustineofcanterbury.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://staugustineofcanterbury.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04200000006'
+select id, 'bulletin_pdf', null, 'https://staugustineofcanterbury.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Augustine%20of%20Canterbury%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Augustine%20of%20Canterbury%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3583,18 +4225,24 @@ Sunday
 8:30 AM (English)
 10:30 AM (English)
 12:30 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbarnabassc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04300000006'
+select id, 'website', 'https://stbarnabassc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbarnabassc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04300000006'
+select id, 'bulletin_pdf', null, 'https://stbarnabassc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Barnabas%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Barnabas%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3609,18 +4257,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:30 AM (English)
-11:15 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:15 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbartholomewssc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04400000006'
+select id, 'website', 'https://stbartholomewssc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbartholomewssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04400000006'
+select id, 'bulletin_pdf', null, 'https://stbartholomewssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Bartholomew''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Bartholomew''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3650,18 +4304,24 @@ Sunday
 9:00 AM (English)
 10:30 AM (English)
 12:00 PM (English)
-4:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbasilsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04500000006'
+select id, 'website', 'https://stbasilsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbasilsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04500000006'
+select id, 'bulletin_pdf', null, 'https://stbasilsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Basil''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Basil''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3690,18 +4350,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (English)
 (In Parish Hall.)
-12:45 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:45 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbenedictset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04600000006'
+select id, 'website', 'https://stbenedictset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbenedictset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04600000006'
+select id, 'bulletin_pdf', null, 'https://stbenedictset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Benedict''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Benedict''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3733,18 +4399,24 @@ Sunday
 10:15 AM (English)
 12:00 PM (English)
 5:00 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbernadettesaj.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12200000006'
+select id, 'website', 'https://stbernadettesaj.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbernadettesaj.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12200000006'
+select id, 'bulletin_pdf', null, 'https://stbernadettesaj.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Bernadette''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Bernadette''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3775,18 +4447,24 @@ Sunday
 Second Sunday
 2:00 PM (Spanish)
 Fourth Sunday
-2:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+2:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbernarddeclairvauxto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04700000006'
+select id, 'website', 'https://stbernarddeclairvauxto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbernarddeclairvauxto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04700000006'
+select id, 'bulletin_pdf', null, 'https://stbernarddeclairvauxto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Bernard%20de%20Clairvaux%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Bernard%20de%20Clairvaux%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3810,18 +4488,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbonaventuresdo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04800000006'
+select id, 'website', 'https://stbonaventuresdo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbonaventuresdo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04800000006'
+select id, 'bulletin_pdf', null, 'https://stbonaventuresdo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Bonaventure''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Bonaventure''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3848,18 +4532,24 @@ Sunday
 7:30 AM (English)
 9:00 AM (English)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbonifacesc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:04900000006'
+select id, 'website', 'https://stbonifacesc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbonifacesc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:04900000006'
+select id, 'bulletin_pdf', null, 'https://stbonifacesc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Boniface%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:04900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Boniface%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:04900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3886,18 +4576,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:00 AM (Italian)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stbrigids.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05000000006'
+select id, 'website', 'https://stbrigids.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stbrigids.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05000000006'
+select id, 'bulletin_pdf', null, 'https://stbrigids.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Brigid''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Brigid''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3930,18 +4626,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (Polish)
 1:00 PM (Polish)
-7:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stcasimirsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05100000006'
+select id, 'website', 'https://stcasimirsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stcasimirsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05100000006'
+select id, 'bulletin_pdf', null, 'https://stcasimirsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Casimir''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Casimir''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -3977,18 +4679,24 @@ Sunday
 4:00 PM (English)
 6:00 PM (Spanish)
 Third Sunday
-2:30 PM (Tagalog)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+2:30 PM (Tagalog)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stcatherineofsienami.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14700000006'
+select id, 'website', 'https://stcatherineofsienami.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stcatherineofsienami.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14700000006'
+select id, 'bulletin_pdf', null, 'https://stcatherineofsienami.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Catherine%20of%20Siena%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Catherine%20of%20Siena%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4013,18 +4721,24 @@ Saturday Vigil
 7:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stceciliasto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05300000006'
+select id, 'website', 'https://stceciliasto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stceciliasto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05300000006'
+select id, 'bulletin_pdf', null, 'https://stceciliasto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Cecilia''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Cecilia''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4059,18 +4773,24 @@ Sunday
 8:00 AM (Italian)
 9:30 AM (English)
 11:00 AM (Italian)
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stcharlesborromeoto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05400000006'
+select id, 'website', 'https://stcharlesborromeoto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stcharlesborromeoto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05400000006'
+select id, 'bulletin_pdf', null, 'https://stcharlesborromeoto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Charles%20Borromeo%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Charles%20Borromeo%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4094,18 +4814,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stchristophersmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14800000006'
+select id, 'website', 'https://stchristophersmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stchristophersmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14800000006'
+select id, 'bulletin_pdf', null, 'https://stchristophersmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Christopher''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Christopher''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4133,18 +4859,24 @@ Saturday Vigil
 Sunday
 9:00 AM (Italian)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stclareofassisiwo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12100000006'
+select id, 'website', 'https://stclareofassisiwo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stclareofassisiwo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12100000006'
+select id, 'bulletin_pdf', null, 'https://stclareofassisiwo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Clare%20of%20Assisi%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Clare%20of%20Assisi%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4173,18 +4905,24 @@ Saturday Vigil
 Sunday
 10:00 AM (Italian)
 (This is a bilingual Mass, Italian & English. )
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stclaresto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05500000006'
+select id, 'website', 'https://stclaresto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stclaresto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05500000006'
+select id, 'bulletin_pdf', null, 'https://stclaresto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Clare''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Clare''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4207,18 +4945,24 @@ Saturday Vigil
 4:45 PM (English)
 Sunday
 9:30 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stclementset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05600000006'
+select id, 'website', 'https://stclementset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stclementset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05600000006'
+select id, 'bulletin_pdf', null, 'https://stclementset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Clement''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Clement''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4230,18 +4974,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1840000000
   'Saturday Vigil
 7:00 PM (English)
 Sunday
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stcolumbkillesor.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18400000006'
+select id, 'website', 'https://stcolumbkillesor.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stcolumbkillesor.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18400000006'
+select id, 'bulletin_pdf', null, 'https://stcolumbkillesor.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Columbkille''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Columbkille''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4251,18 +5001,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0150000001
   extensions.st_setsrid(extensions.st_makepoint(-79.9377538614, 43.8349308604), 4326)::extensions.geography,
   '905-832-5595', 'https://stcorneliusca.archtoronto.org', 'stjohntheevangelistca@archtoronto.org', 'America/Toronto', '{en}', 'West', 'Dufferin-Peel',
   'Sunday
-7:45 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:45 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stcorneliusca.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01500000011'
+select id, 'website', 'https://stcorneliusca.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01500000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stcorneliusca.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01500000011'
+select id, 'bulletin_pdf', null, 'https://stcorneliusca.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01500000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Cornelius%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01500000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Cornelius%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01500000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4299,18 +5055,24 @@ Sunday
 12:00 PM (English)
 5:30 PM (English)
 First Friday
-7:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stdavidsma.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:30500000006'
+select id, 'website', 'https://stdavidsma.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stdavidsma.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:30500000006'
+select id, 'bulletin_pdf', null, 'https://stdavidsma.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20David''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:30500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20David''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4333,18 +5095,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:30 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stdominicsmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14900000006'
+select id, 'website', 'https://stdominicsmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stdominicsmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14900000006'
+select id, 'bulletin_pdf', null, 'https://stdominicsmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Dominic''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Dominic''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4367,18 +5135,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stdunstanssc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05900000006'
+select id, 'website', 'https://stdunstanssc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stdunstanssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05900000006'
+select id, 'bulletin_pdf', null, 'https://stdunstanssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Dunstan''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Dunstan''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4395,18 +5169,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 8:30 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stedithsteinto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:28800000011'
+select id, 'website', 'https://stedithsteinto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stedithsteinto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:28800000011'
+select id, 'bulletin_pdf', null, 'https://stedithsteinto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Edith%20Stein%20Church', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:28800000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Edith%20Stein%20Church', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:28800000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4433,18 +5213,24 @@ Saturday Vigil
 Sunday
 8:00 AM (English)
 9:30 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stedwardtheconfessorno.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06000000006'
+select id, 'website', 'https://stedwardtheconfessorno.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stedwardtheconfessorno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06000000006'
+select id, 'bulletin_pdf', null, 'https://stedwardtheconfessorno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Edward%20the%20Confessor%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Edward%20the%20Confessor%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4470,18 +5256,24 @@ First Friday
 7:00 PM (Hungarian)
 (There are no First Friday Hungarian masses during the summer.)
 Third Sunday
-3:00 PM (Creole)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+3:00 PM (Creole)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stelizabethofhungary.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06100000006'
+select id, 'website', 'https://stelizabethofhungary.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stelizabethofhungary.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06100000006'
+select id, 'bulletin_pdf', null, 'https://stelizabethofhungary.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Elizabeth%20of%20Hungary%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Elizabeth%20of%20Hungary%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4505,18 +5297,24 @@ Sunday
 11:00 AM (English)
 Last Sunday
 5:00 PM (Polish)
-(May be celebrated on a different Sunday for Christmas and Easter.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(May be celebrated on a different Sunday for Christmas and Easter.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stelizabethsetonne.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:21700000006'
+select id, 'website', 'https://stelizabethsetonne.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:21700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stelizabethsetonne.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:21700000006'
+select id, 'bulletin_pdf', null, 'https://stelizabethsetonne.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:21700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Elizabeth%20Seton%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:21700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Elizabeth%20Seton%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:21700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4550,18 +5348,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (Polish)
 12:30 PM (Polish)
-6:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://steugenedemazenodbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:11700000006'
+select id, 'website', 'https://steugenedemazenodbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://steugenedemazenodbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:11700000006'
+select id, 'bulletin_pdf', null, 'https://steugenedemazenodbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Eugene%20de%20Mazenod%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:11700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Eugene%20de%20Mazenod%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4582,18 +5386,24 @@ Saturday Vigil
 4:30 PM (English)
 Sunday
 10:00 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://steugeneschapelto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:19400000011'
+select id, 'website', 'https://steugeneschapelto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://steugeneschapelto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:19400000011'
+select id, 'bulletin_pdf', null, 'https://steugeneschapelto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Eugene''s%20Chapel', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:19400000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Eugene''s%20Chapel', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19400000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4614,18 +5424,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (Italian)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stfidelisto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06200000006'
+select id, 'website', 'https://stfidelisto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stfidelisto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06200000006'
+select id, 'bulletin_pdf', null, 'https://stfidelisto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Fidelis%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Fidelis%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4637,18 +5453,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0050000001
   'Sunday
 9:00 AM (English)
 (Held from May 24 weekend to October Thanksgiving weekend.)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stflorenceti.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00500000011'
+select id, 'website', 'https://stflorenceti.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00500000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stflorenceti.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00500000011'
+select id, 'bulletin_pdf', null, 'https://stflorenceti.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00500000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Florence%20Mission%2C%20Thunder%20Bay%20Beach', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00500000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Florence%20Mission%2C%20Thunder%20Bay%20Beach', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00500000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4675,18 +5497,24 @@ Sunday
 8:30 AM (English)
 10:15 AM (English)
 12:00 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stfrancisdesales.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17400000006'
+select id, 'website', 'https://stfrancisdesales.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stfrancisdesales.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17400000006'
+select id, 'bulletin_pdf', null, 'https://stfrancisdesales.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20de%20Sales%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20de%20Sales%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4710,18 +5538,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stfrancisofassisimi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15000000006'
+select id, 'website', 'https://stfrancisofassisimi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stfrancisofassisimi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15000000006'
+select id, 'bulletin_pdf', null, 'https://stfrancisofassisimi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20of%20Assisi%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20of%20Assisi%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4745,18 +5579,24 @@ Saturday Vigil
 Sunday
 9:00 AM (Italian)
 11:30 AM (English)
-1:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+1:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stfrancisofassisito.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06300000006'
+select id, 'website', 'https://stfrancisofassisito.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stfrancisofassisito.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06300000006'
+select id, 'bulletin_pdf', null, 'https://stfrancisofassisito.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20of%20Assisi%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20of%20Assisi%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4769,18 +5609,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1870000000
 5:00 PM (English)
 (This Mass is held from Victoria Day weekend to Thanksgiving weekend.)
 Sunday
-10:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stfrancisofassisior.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18700000006'
+select id, 'website', 'https://stfrancisofassisior.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stfrancisofassisior.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18700000006'
+select id, 'bulletin_pdf', null, 'https://stfrancisofassisior.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20of%20Assisi%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20of%20Assisi%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4790,18 +5636,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0120000001
   extensions.st_setsrid(extensions.st_makepoint(-80.1700118531, 44.8229989535), 4326)::extensions.geography,
   '905-890-5290', 'https://stfrancisxaviermid.archtoronto.org', 'director@martyrs-shrine.com', 'America/Toronto', '{en}', 'North', 'Simcoe',
   'Sunday
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stfrancisxaviermid.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01200000011'
+select id, 'website', 'https://stfrancisxaviermid.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01200000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stfrancisxaviermid.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01200000011'
+select id, 'bulletin_pdf', null, 'https://stfrancisxaviermid.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01200000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20Xavier%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01200000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20Xavier%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01200000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4815,18 +5667,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0010000001
 Wednesday
 9:30 AM (English)
 Sunday
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stfrancisxavierco.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00100000011'
+select id, 'website', 'https://stfrancisxavierco.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stfrancisxavierco.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00100000011'
+select id, 'bulletin_pdf', null, 'https://stfrancisxavierco.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20Xavier%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00100000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20Xavier%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4858,18 +5716,24 @@ Sunday
 10:30 AM (English)
 12:00 PM (English)
 1:30 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stfrancisxaviermi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:30300000006'
+select id, 'website', 'https://stfrancisxaviermi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stfrancisxaviermi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:30300000006'
+select id, 'bulletin_pdf', null, 'https://stfrancisxaviermi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20Xavier%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:30300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Francis%20Xavier%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4893,18 +5757,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:30 AM (English)
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stgabrielswi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06400000006'
+select id, 'website', 'https://stgabrielswi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stgabrielswi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06400000006'
+select id, 'bulletin_pdf', null, 'https://stgabrielswi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Gabriel''s%20Catholic%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Gabriel''s%20Catholic%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4926,18 +5796,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 11:00 AM (English)
-6:15 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:15 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stgertrudesos.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16500000006'
+select id, 'website', 'https://stgertrudesos.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stgertrudesos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16500000006'
+select id, 'bulletin_pdf', null, 'https://stgertrudesos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Gertrude''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Gertrude''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4952,18 +5828,24 @@ Friday
 7:00 PM (English)
 Sunday
 8:00 AM (English)
-9:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stgregorythegreat.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16600000006'
+select id, 'website', 'https://stgregorythegreat.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stgregorythegreat.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16600000006'
+select id, 'bulletin_pdf', null, 'https://stgregorythegreat.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Gregory%20the%20Great%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Gregory%20the%20Great%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -4984,18 +5866,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stgregoryset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06500000006'
+select id, 'website', 'https://stgregoryset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stgregoryset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06500000006'
+select id, 'bulletin_pdf', null, 'https://stgregoryset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Gregory''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Gregory''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5021,18 +5909,24 @@ Saturday Vigil
 Sunday
 8:00 AM (Polish)
 9:30 AM (English)
-11:00 AM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sthedwigsos.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16700000006'
+select id, 'website', 'https://sthedwigsos.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sthedwigsos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16700000006'
+select id, 'bulletin_pdf', null, 'https://sthedwigsos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Hedwig''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Hedwig''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5057,18 +5951,24 @@ Saturday Vigil
 Sunday
 9:00 AM (Portuguese)
 10:30 AM (English)
-12:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sthelensto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06600000006'
+select id, 'website', 'https://sthelensto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sthelensto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06600000006'
+select id, 'bulletin_pdf', null, 'https://sthelensto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Helen''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Helen''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5106,18 +6006,24 @@ Sunday
 10:30 AM (English)
 (Doors open 30 minutes before Mass.)
 12:00 PM (English)
-(Doors open 30 minutes before Mass.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Doors open 30 minutes before Mass.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stignatiusloyolami.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:26900000006'
+select id, 'website', 'https://stignatiusloyolami.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stignatiusloyolami.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:26900000006'
+select id, 'bulletin_pdf', null, 'https://stignatiusloyolami.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Ignatius%20Loyola%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:26900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Ignatius%20Loyola%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5145,18 +6051,24 @@ Sunday
 8:30 AM (English)
 10:00 AM (English)
 11:30 AM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stisaacjogues.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:27000000006'
+select id, 'website', 'https://stisaacjogues.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stisaacjogues.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:27000000006'
+select id, 'bulletin_pdf', null, 'https://stisaacjogues.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Isaac%20Jogues%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:27000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Isaac%20Jogues%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:27000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5174,18 +6086,24 @@ Saturday
 Saturday Vigil
 5:30 PM (English)
 Sunday
-10:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjamesco.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13700000006'
+select id, 'website', 'https://stjamesco.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjamesco.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13700000006'
+select id, 'bulletin_pdf', null, 'https://stjamesco.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20James%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20James%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5212,18 +6130,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 10:00 AM (English)
-12:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjamesto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06700000006'
+select id, 'website', 'https://stjamesto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjamesto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06700000006'
+select id, 'bulletin_pdf', null, 'https://stjamesto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20James%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20James%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5254,18 +6178,24 @@ Sunday
 11:00 AM (Italian)
 12:30 PM (English)
 5:00 PM (Vietnamese)
-8:00 PM (Vietnamese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 PM (Vietnamese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjanefrancesno.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06800000006'
+select id, 'website', 'https://stjanefrancesno.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjanefrancesno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06800000006'
+select id, 'bulletin_pdf', null, 'https://stjanefrancesno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Jane%20Frances%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Jane%20Frances%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5294,18 +6224,24 @@ Sunday
 8:00 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-6:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjerome.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:30600000006'
+select id, 'website', 'https://stjerome.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjerome.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:30600000006'
+select id, 'bulletin_pdf', null, 'https://stjerome.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Jerome''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:30600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Jerome''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5326,18 +6262,24 @@ Saturday Vigil
 5:30 PM (English)
 Sunday
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjoanofarcto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:06900000006'
+select id, 'website', 'https://stjoanofarcto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjoanofarcto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:06900000006'
+select id, 'bulletin_pdf', null, 'https://stjoanofarcto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joan%20of%20Arc%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:06900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joan%20of%20Arc%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:06900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5357,18 +6299,24 @@ Saturday Vigil
 Sunday
 9:00 AM (Italian)
 10:30 AM (Portuguese)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohnboscoto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07200000006'
+select id, 'website', 'https://stjohnboscoto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohnboscoto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07200000006'
+select id, 'bulletin_pdf', null, 'https://stjohnboscoto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20Bosco%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20Bosco%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5397,18 +6345,24 @@ Sunday
 12:00 PM (English)
 1:30 PM (Spanish)
 6:30 PM (Mandarin)
-(Mass is in Mandarin and Cantonese.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Mass is in Mandarin and Cantonese.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohnchrysostomne.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15900000006'
+select id, 'website', 'https://stjohnchrysostomne.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohnchrysostomne.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15900000006'
+select id, 'bulletin_pdf', null, 'https://stjohnchrysostomne.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20Chrysostom%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20Chrysostom%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5434,18 +6388,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohnfisherbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13300000006'
+select id, 'website', 'https://stjohnfisherbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohnfisherbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13300000006'
+select id, 'bulletin_pdf', null, 'https://stjohnfisherbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20Fisher%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20Fisher%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5473,18 +6433,24 @@ Sunday
 8:00 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-4:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohnofthecrossmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15100000006'
+select id, 'website', 'https://stjohnofthecrossmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohnofthecrossmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15100000006'
+select id, 'bulletin_pdf', null, 'https://stjohnofthecrossmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20of%20the%20Cross%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20of%20the%20Cross%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5493,18 +6459,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0710000000
   '941 Dundas Street West', 'Toronto', 'ON', 'M6J 1W4',
   extensions.st_setsrid(extensions.st_makepoint(-79.4137746125, 43.6505507222), 4326)::extensions.geography,
   '647-346-1168', 'https://stjohnthebaptistto.archtoronto.org', 'stjohnthebaptistto@archtoronto.org', 'America/Toronto', '{}', 'Central', 'West Toronto',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohnthebaptistto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07100000006'
+select id, 'website', 'https://stjohnthebaptistto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohnthebaptistto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07100000006'
+select id, 'bulletin_pdf', null, 'https://stjohnthebaptistto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Baptist%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Baptist%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5518,18 +6490,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1230000000
 Sunday
 9:00 AM (English)
 10:15 AM (English)
-11:45 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:45 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohntheevangelistca.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12300000006'
+select id, 'website', 'https://stjohntheevangelistca.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohntheevangelistca.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12300000006'
+select id, 'bulletin_pdf', null, 'https://stjohntheevangelistca.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Evangelist%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Evangelist%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5539,18 +6517,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1880000000
   extensions.st_setsrid(extensions.st_makepoint(-79.7105500159, 44.7539614666), 4326)::extensions.geography,
   '705-538-2353', 'https://stjohntheevangelistwa.archtoronto.org', 'stjohntheevangelistwa@archtoronto.org ', 'America/Toronto', '{en}', 'North', 'Simcoe',
   'Saturday Vigil
-5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohntheevangelistwa.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18800000006'
+select id, 'website', 'https://stjohntheevangelistwa.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohntheevangelistwa.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18800000006'
+select id, 'bulletin_pdf', null, 'https://stjohntheevangelistwa.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Evangelist%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Evangelist%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5572,18 +6556,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohntheevangelistwe.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07300000006'
+select id, 'website', 'https://stjohntheevangelistwe.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohntheevangelistwe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07300000006'
+select id, 'bulletin_pdf', null, 'https://stjohntheevangelistwe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Evangelist%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Evangelist%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5597,18 +6587,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1890000000
 Sunday
 9:00 AM (English)
 11:00 AM (English)
-2:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+2:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohntheevangelistwh.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18900000006'
+select id, 'website', 'https://stjohntheevangelistwh.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohntheevangelistwh.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18900000006'
+select id, 'bulletin_pdf', null, 'https://stjohntheevangelistwh.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Evangelist%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20the%20Evangelist%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5634,18 +6630,24 @@ Saturday Vigil
 Sunday
 8:00 AM (English)
 9:30 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohnvianneyba.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12700000006'
+select id, 'website', 'https://stjohnvianneyba.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohnvianneyba.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12700000006'
+select id, 'bulletin_pdf', null, 'https://stjohnvianneyba.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20Vianney%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20Vianney%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5671,18 +6673,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 12:15 PM (English)
-5:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+5:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohn23do.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01900000006'
+select id, 'website', 'https://stjohn23do.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohn23do.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01900000006'
+select id, 'bulletin_pdf', null, 'https://stjohn23do.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20XXIII%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John%20XXIII%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5703,18 +6711,24 @@ Saturday Vigil
 4:30 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjohnsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07000000006'
+select id, 'website', 'https://stjohnsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjohnsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07000000006'
+select id, 'bulletin_pdf', null, 'https://stjohnsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20John''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5737,18 +6751,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjosephtheworkeros.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16000000006'
+select id, 'website', 'https://stjosephtheworkeros.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjosephtheworkeros.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16000000006'
+select id, 'bulletin_pdf', null, 'https://stjosephtheworkeros.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph%20the%20Worker%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph%20the%20Worker%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5775,18 +6795,24 @@ Saturday Vigil
 Sunday
 9:00 AM (Italian)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjosephtheworkerth.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:21600000006'
+select id, 'website', 'https://stjosephtheworkerth.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:21600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjosephtheworkerth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:21600000006'
+select id, 'bulletin_pdf', null, 'https://stjosephtheworkerth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:21600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph%20the%20Worker%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:21600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph%20the%20Worker%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:21600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5813,18 +6839,24 @@ Sunday
 7:30 AM (English)
 9:00 AM (English)
 11:00 AM (English)
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjosephinebakhitami.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:19500000006'
+select id, 'website', 'https://stjosephinebakhitami.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjosephinebakhitami.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:19500000006'
+select id, 'bulletin_pdf', null, 'https://stjosephinebakhitami.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Josephine%20Bakhita%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:19500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Josephine%20Bakhita%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5850,18 +6882,24 @@ Second Friday
 Third Friday
 9:15 AM (English)
 Fourth Friday
-9:15 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:15 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjosephsbe.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12900000006'
+select id, 'website', 'https://stjosephsbe.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjosephsbe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12900000006'
+select id, 'bulletin_pdf', null, 'https://stjosephsbe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5889,18 +6927,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (English)
 12:30 PM (English)
-6:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjosephmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15200000006'
+select id, 'website', 'https://stjosephmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjosephmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15200000006'
+select id, 'bulletin_pdf', null, 'https://stjosephmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5928,18 +6972,24 @@ Sunday
 11:00 AM (English)
 7:00 PM (English)
 First Saturday
-7:00 PM (Tagalog)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (Tagalog)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjosephssc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07500000006'
+select id, 'website', 'https://stjosephssc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjosephssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07500000006'
+select id, 'bulletin_pdf', null, 'https://stjosephssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5959,18 +7009,24 @@ Friday
 Saturday Vigil
 5:00 PM (English)
 Sunday
-10:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjosephsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07400000006'
+select id, 'website', 'https://stjosephsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjosephsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07400000006'
+select id, 'bulletin_pdf', null, 'https://stjosephsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Joseph''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -5998,18 +7054,24 @@ Sunday
 11:00 AM (English)
 12:30 PM (Spanish)
 First Friday
-8:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjudeswe.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07600000006'
+select id, 'website', 'https://stjudeswe.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjudeswe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07600000006'
+select id, 'bulletin_pdf', null, 'https://stjudeswe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Jude''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Jude''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6036,18 +7098,24 @@ Sunday
 8:30 AM (English)
 10:30 AM (English)
 12:30 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stjustinmartyrun.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:30100000006'
+select id, 'website', 'https://stjustinmartyrun.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stjustinmartyrun.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:30100000006'
+select id, 'bulletin_pdf', null, 'https://stjustinmartyrun.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Justin%20Martyr%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:30100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Justin%20Martyr%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6074,18 +7142,24 @@ Sunday
 8:30 AM (English)
 10:00 AM (Italian)
 11:30 AM (English)
-5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stlawrencemartyr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07700000006'
+select id, 'website', 'https://stlawrencemartyr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stlawrencemartyr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07700000006'
+select id, 'bulletin_pdf', null, 'https://stlawrencemartyr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Lawrence%20Martyr%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Lawrence%20Martyr%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6106,18 +7180,24 @@ Saturday Vigil
 4:30 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stleothegreatbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:26800000006'
+select id, 'website', 'https://stleothegreatbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stleothegreatbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:26800000006'
+select id, 'bulletin_pdf', null, 'https://stleothegreatbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Leo%20the%20Great%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:26800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Leo%20the%20Great%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6143,18 +7223,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stleonardsbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:26100000006'
+select id, 'website', 'https://stleonardsbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stleonardsbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:26100000006'
+select id, 'bulletin_pdf', null, 'https://stleonardsbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Leonard''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:26100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Leonard''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6178,18 +7264,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:00 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stleoset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07800000006'
+select id, 'website', 'https://stleoset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stleoset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07800000006'
+select id, 'bulletin_pdf', null, 'https://stleoset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Leo''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Leo''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6199,18 +7291,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0070000001
   extensions.st_setsrid(extensions.st_makepoint(-79.7011910539, 44.6046525784), 4326)::extensions.geography,
   '705-538-2353', 'https://stlouisvi.archtoronto.org', 'stjohntheevangelistwa@archtoronto.org', 'America/Toronto', '{en}', 'North', 'Simcoe',
   'Sunday
-9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stlouisvi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00700000011'
+select id, 'website', 'https://stlouisvi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00700000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stlouisvi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00700000011'
+select id, 'bulletin_pdf', null, 'https://stlouisvi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00700000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Louis%20Mission%2C%20Mount%20St.%20Louis', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00700000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Louis%20Mission%2C%20Mount%20St.%20Louis', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00700000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6223,18 +7321,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0790000000
 5:00 PM (French)
 Sunday
 9:15 AM (French)
-11:15 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:15 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stlouisdefranceno.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:07900000006'
+select id, 'website', 'https://stlouisdefranceno.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stlouisdefranceno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:07900000006'
+select id, 'bulletin_pdf', null, 'https://stlouisdefranceno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Louis-de-France%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:07900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Louis-de-France%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:07900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6258,18 +7362,24 @@ Saturday Vigil
 Sunday
 8:45 AM (English)
 10:30 AM (English)
-12:15 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:15 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stlukesth.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18300000006'
+select id, 'website', 'https://stlukesth.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stlukesth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18300000006'
+select id, 'bulletin_pdf', null, 'https://stlukesth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Luke''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Luke''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6301,18 +7411,24 @@ Sunday
 8:00 AM (English)
 9:30 AM (Italian)
 11:00 AM (English)
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmargaretmarywo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:19100000006'
+select id, 'website', 'https://stmargaretmarywo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmargaretmarywo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:19100000006'
+select id, 'bulletin_pdf', null, 'https://stmargaretmarywo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Margaret%20Mary%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:19100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Margaret%20Mary%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6334,18 +7450,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmargaretofscotland.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08000000006'
+select id, 'website', 'https://stmargaretofscotland.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmargaretofscotland.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08000000006'
+select id, 'bulletin_pdf', null, 'https://stmargaretofscotland.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Margaret%20of%20Scotland%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Margaret%20of%20Scotland%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6368,18 +7490,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmargaretsmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14200000006'
+select id, 'website', 'https://stmargaretsmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmargaretsmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14200000006'
+select id, 'bulletin_pdf', null, 'https://stmargaretsmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Margaret''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Margaret''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6408,18 +7536,24 @@ Sunday
 9:00 AM (English)
 10:30 AM (English)
 12:30 PM (English)
-8:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmargueritedyouville.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:30700000006'
+select id, 'website', 'https://stmargueritedyouville.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmargueritedyouville.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:30700000006'
+select id, 'bulletin_pdf', null, 'https://stmargueritedyouville.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Marguerite%20d''Youville%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:30700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Marguerite%20d''Youville%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6446,18 +7580,24 @@ Sunday
 9:00 AM (English)
 10:30 AM (English)
 12:00 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmariagoretti.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08100000006'
+select id, 'website', 'https://stmariagoretti.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmariagoretti.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08100000006'
+select id, 'bulletin_pdf', null, 'https://stmariagoretti.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Maria%20Goretti%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Maria%20Goretti%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6487,18 +7627,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 10:00 AM (Polish)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarkset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08200000006'
+select id, 'website', 'https://stmarkset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarkset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08200000006'
+select id, 'bulletin_pdf', null, 'https://stmarkset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mark''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mark''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6521,18 +7667,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarksst.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18100000006'
+select id, 'website', 'https://stmarksst.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarksst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18100000006'
+select id, 'bulletin_pdf', null, 'https://stmarksst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mark''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mark''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6554,18 +7706,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 10:30 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmartindeporressc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08300000006'
+select id, 'website', 'https://stmartindeporressc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmartindeporressc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08300000006'
+select id, 'bulletin_pdf', null, 'https://stmartindeporressc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Martin%20de%20Porres%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Martin%20de%20Porres%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6591,18 +7749,24 @@ Saturday Vigil
 Sunday
 8:00 AM (English)
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmartinoftoursmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15400000006'
+select id, 'website', 'https://stmartinoftoursmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmartinoftoursmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15400000006'
+select id, 'bulletin_pdf', null, 'https://stmartinoftoursmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Martin%20of%20Tours%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Martin%20of%20Tours%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6632,18 +7796,24 @@ Sunday
 12:30 PM (English)
 4:30 PM (English)
 First Friday
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmaryimmaculateri.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17800000006'
+select id, 'website', 'https://stmaryimmaculateri.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmaryimmaculateri.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17800000006'
+select id, 'bulletin_pdf', null, 'https://stmaryimmaculateri.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary%20Immaculate%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary%20Immaculate%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6668,18 +7838,24 @@ Saturday Vigil
 Sunday
 8:30 AM (Portuguese)
 10:30 AM (English)
-12:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmaryoftheangelsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08600000006'
+select id, 'website', 'https://stmaryoftheangelsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmaryoftheangelsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08600000006'
+select id, 'bulletin_pdf', null, 'https://stmaryoftheangelsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary%20of%20the%20Angels%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary%20of%20the%20Angels%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6704,18 +7880,24 @@ Sunday
 9:00 AM (English)
 11:00 AM (English)
 First Friday
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmaryofthepeopleos.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16800000006'
+select id, 'website', 'https://stmaryofthepeopleos.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmaryofthepeopleos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16800000006'
+select id, 'bulletin_pdf', null, 'https://stmaryofthepeopleos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary%20of%20the%20People%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary%20of%20the%20People%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6738,18 +7920,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarystaroftheseami.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15500000006'
+select id, 'website', 'https://stmarystaroftheseami.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarystaroftheseami.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15500000006'
+select id, 'bulletin_pdf', null, 'https://stmarystaroftheseami.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary%20Star%20of%20the%20Sea%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary%20Star%20of%20the%20Sea%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6759,18 +7947,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0020000001
   extensions.st_setsrid(extensions.st_makepoint(-79.9190091672, 44.0264380312), 4326)::extensions.geography,
   '905-859-5522', 'https://stmarysac.archtoronto.org', 'stjamesco@archtoronto.org', 'America/Toronto', '{en}', 'North', 'Simcoe',
   'Sunday
-8:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarysac.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00200000011'
+select id, 'website', 'https://stmarysac.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarysac.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00200000011'
+select id, 'bulletin_pdf', null, 'https://stmarysac.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Mission%20(Achill)', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00200000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Mission%20(Achill)', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6783,18 +7977,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0110000001
 5:00 PM (English)
 Sunday
 10:15 AM (English)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarysno.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01100000011'
+select id, 'website', 'https://stmarysno.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarysno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01100000011'
+select id, 'bulletin_pdf', null, 'https://stmarysno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01100000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6820,18 +8020,24 @@ Sunday
 8:00 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-4:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarysba.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12800000006'
+select id, 'website', 'https://stmarysba.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarysba.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12800000006'
+select id, 'bulletin_pdf', null, 'https://stmarysba.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6860,18 +8066,24 @@ Sunday
 9:30 AM (English)
 11:00 AM (English)
 12:30 PM (English)
-2:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+2:00 PM (Spanish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarysbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13500000006'
+select id, 'website', 'https://stmarysbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarysbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13500000006'
+select id, 'bulletin_pdf', null, 'https://stmarysbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6892,18 +8104,24 @@ Saturday Vigil
 4:30 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarysco.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:13800000006'
+select id, 'website', 'https://stmarysco.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarysco.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:13800000006'
+select id, 'bulletin_pdf', null, 'https://stmarysco.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:13800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:13800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6923,18 +8141,24 @@ Saturday Vigil
 5:00 PM (Polish)
 Sunday
 9:00 AM (English)
-11:00 AM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarysdavenport.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08500000006'
+select id, 'website', 'https://stmarysdavenport.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarysdavenport.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08500000006'
+select id, 'bulletin_pdf', null, 'https://stmarysdavenport.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6966,18 +8190,24 @@ Sunday
 8:30 AM (Portuguese)
 10:00 AM (Portuguese)
 11:30 AM (English)
-1:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+1:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarysbathurst.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08400000006'
+select id, 'website', 'https://stmarysbathurst.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarysbathurst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08400000006'
+select id, 'bulletin_pdf', null, 'https://stmarysbathurst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -6987,18 +8217,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1860000000
   extensions.st_setsrid(extensions.st_makepoint(-79.7729526701, 44.7502070736), 4326)::extensions.geography,
   '705-538-2353', 'https://stmarysvi.archtoronto.org', 'stjohntheevangelistwa@archtoronto.org', 'America/Toronto', '{en}', 'North', 'Simcoe',
   'Sunday
-10:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmarysvi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18600000006'
+select id, 'website', 'https://stmarysvi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmarysvi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18600000006'
+select id, 'bulletin_pdf', null, 'https://stmarysvi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mary''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7023,18 +8259,24 @@ Sunday
 9:30 AM (Italian)
 (Bilingual Mass, English & Italian.)
 11:00 AM (English)
-1:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+1:00 PM (Portuguese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmatthewsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08700000006'
+select id, 'website', 'https://stmatthewsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmatthewsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08700000006'
+select id, 'bulletin_pdf', null, 'https://stmatthewsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Matthew''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Matthew''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7069,18 +8311,24 @@ Sunday
 11:00 AM (Polish)
 1:00 PM (Polish)
 2:30 PM (Polish)
-7:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmaximiliankolbemi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14300000006'
+select id, 'website', 'https://stmaximiliankolbemi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmaximiliankolbemi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14300000006'
+select id, 'bulletin_pdf', null, 'https://stmaximiliankolbemi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Maximilian%20Kolbe%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Maximilian%20Kolbe%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7119,18 +8367,24 @@ Sunday
 10:00 AM (English)
 12:00 PM (English)
 5:00 PM (English)
-9:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmichaelscathedral.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00100000006'
+select id, 'website', 'https://stmichaelscathedral.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmichaelscathedral.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00100000006'
+select id, 'bulletin_pdf', null, 'https://stmichaelscathedral.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Michael''s%20Cathedral%20Basilica', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Michael''s%20Cathedral%20Basilica', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7155,18 +8409,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmonicasto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08800000006'
+select id, 'website', 'https://stmonicasto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stmonicasto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08800000006'
+select id, 'bulletin_pdf', null, 'https://stmonicasto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Monica''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Monica''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7176,18 +8436,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0210000001
   extensions.st_setsrid(extensions.st_makepoint(-79.5476213504, 43.6077444427), 4326)::extensions.geography,
   '416-654-8908', 'https://blessedmotherteresato.archtoronto.org', 'stmtamission@archtoronto.org', 'America/Toronto', '{sq}', 'West', 'Etobicoke',
   'Sunday
-11:30 AM (Albanian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (Albanian)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://blessedmotherteresato.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:02100000011'
+select id, 'website', 'https://blessedmotherteresato.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://blessedmotherteresato.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:02100000011'
+select id, 'bulletin_pdf', null, 'https://blessedmotherteresato.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mother%20Teresa%20Albanian%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:02100000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Mother%20Teresa%20Albanian%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:02100000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7213,18 +8479,24 @@ Sunday
 9:00 AM (Italian)
 10:30 AM (English)
 12:00 PM (Tigrinya)
-(Ge''ez Catholic Rite.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Ge''ez Catholic Rite.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stnicholasofbarito.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:08900000006'
+select id, 'website', 'https://stnicholasofbarito.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stnicholasofbarito.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:08900000006'
+select id, 'bulletin_pdf', null, 'https://stnicholasofbarito.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Nicholas%20of%20Bari%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:08900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Nicholas%20of%20Bari%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:08900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7240,18 +8512,24 @@ Friday
 Saturday Vigil
 5:00 PM (English)
 Sunday
-9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stnoelchabanelst.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01000000011'
+select id, 'website', 'https://stnoelchabanelst.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01000000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stnoelchabanelst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:01000000011'
+select id, 'bulletin_pdf', null, 'https://stnoelchabanelst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01000000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Noel%20Chabanel%20Mission', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01000000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Noel%20Chabanel%20Mission', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01000000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7274,18 +8552,24 @@ Sunday
 9:00 AM (Italian)
 10:30 AM (English)
 12:00 PM (English)
-4:00 PM (Malayalam)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:00 PM (Malayalam)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stnorbertsno.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09000000006'
+select id, 'website', 'https://stnorbertsno.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stnorbertsno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09000000006'
+select id, 'bulletin_pdf', null, 'https://stnorbertsno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Norbert''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Norbert''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7312,18 +8596,24 @@ Sunday
 10:30 AM (English)
 12:00 PM (English)
 First Friday
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpadrepio.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10200000006'
+select id, 'website', 'https://stpadrepio.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpadrepio.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10200000006'
+select id, 'bulletin_pdf', null, 'https://stpadrepio.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Padre%20Pio%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Padre%20Pio%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7360,18 +8650,24 @@ First Friday
 First Sunday
 6:00 PM (Korean)
 Third Sunday
-6:00 PM (Korean)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:00 PM (Korean)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpaschalbaylonth.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09100000006'
+select id, 'website', 'https://stpaschalbaylonth.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpaschalbaylonth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09100000006'
+select id, 'bulletin_pdf', null, 'https://stpaschalbaylonth.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Paschal%20Baylon%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Paschal%20Baylon%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7406,18 +8702,24 @@ First Friday
 7:00 PM (English)
 Third Sunday
 3:00 PM (Urdu)
-(Mass also in Punjabi.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(Mass also in Punjabi.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpatricksbr.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:19000000006'
+select id, 'website', 'https://stpatricksbr.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpatricksbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:19000000006'
+select id, 'bulletin_pdf', null, 'https://stpatricksbr.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:19000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7442,18 +8744,24 @@ Sunday
 8:00 AM (English)
 9:30 AM (English)
 11:00 AM (English)
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpatricksma.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14100000006'
+select id, 'website', 'https://stpatricksma.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpatricksma.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14100000006'
+select id, 'bulletin_pdf', null, 'https://stpatricksma.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7482,18 +8790,24 @@ Sunday
 8:30 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpatricksmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15600000006'
+select id, 'website', 'https://stpatricksmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpatricksmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15600000006'
+select id, 'bulletin_pdf', null, 'https://stpatricksmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7509,18 +8823,24 @@ Thursday
 Saturday
 9:00 AM (English)
 Sunday
-9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpatricksph.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17200000006'
+select id, 'website', 'https://stpatricksph.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpatricksph.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17200000006'
+select id, 'bulletin_pdf', null, 'https://stpatricksph.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7540,18 +8860,24 @@ Friday
 Sunday
 7:45 AM (English)
 9:00 AM (English)
-10:30 AM (Latin)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:30 AM (Latin)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpatrickssc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17900000006'
+select id, 'website', 'https://stpatrickssc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpatrickssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17900000006'
+select id, 'bulletin_pdf', null, 'https://stpatrickssc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7565,18 +8891,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1800000000
 Friday
 6:30 PM (English)
 Sunday
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpatricksst.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:18000000006'
+select id, 'website', 'https://stpatricksst.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpatricksst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:18000000006'
+select id, 'bulletin_pdf', null, 'https://stpatricksst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:18000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:18000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7591,18 +8923,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpatrickspe.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:17100000006'
+select id, 'website', 'https://stpatrickspe.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpatrickspe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:17100000006'
+select id, 'bulletin_pdf', null, 'https://stpatrickspe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:17100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:17100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7630,18 +8968,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 11:00 AM (English)
-5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpatricksto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:29000000006'
+select id, 'website', 'https://stpatricksto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpatricksto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:29000000006'
+select id, 'bulletin_pdf', null, 'https://stpatricksto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:29000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Patrick''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:29000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7661,18 +9005,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 10:30 AM (English)
-6:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpaultheapostleal.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:12400000006'
+select id, 'website', 'https://stpaultheapostleal.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpaultheapostleal.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:12400000006'
+select id, 'bulletin_pdf', null, 'https://stpaultheapostleal.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Paul%20the%20Apostle%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:12400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Paul%20the%20Apostle%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:12400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7696,18 +9046,24 @@ Saturday Vigil
 Sunday
 9:00 AM (English)
 10:30 AM (Maltese)
-(This is a bilingual Mass, Maltese and English.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(This is a bilingual Mass, Maltese and English.)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpaultheapostleto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09400000006'
+select id, 'website', 'https://stpaultheapostleto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpaultheapostleto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09400000006'
+select id, 'bulletin_pdf', null, 'https://stpaultheapostleto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Paul%20the%20Apostle%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Paul%20the%20Apostle%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7728,18 +9084,24 @@ Saturday Vigil
 4:30 PM (English)
 Sunday
 8:30 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpaulsbasilica.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09300000006'
+select id, 'website', 'https://stpaulsbasilica.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpaulsbasilica.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09300000006'
+select id, 'bulletin_pdf', null, 'https://stpaulsbasilica.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Paul''s%20Basilica', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Paul''s%20Basilica', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7762,18 +9124,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:15 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:15 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpetersto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09500000006'
+select id, 'website', 'https://stpetersto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpetersto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09500000006'
+select id, 'bulletin_pdf', null, 'https://stpetersto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Peter''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Peter''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7810,18 +9178,24 @@ Sunday
 7:30 AM (Italian)
 9:00 AM (English)
 10:30 AM (Italian)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpeterswo.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:19200000006'
+select id, 'website', 'https://stpeterswo.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpeterswo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:19200000006'
+select id, 'bulletin_pdf', null, 'https://stpeterswo.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Peter''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:19200000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Peter''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:19200000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7859,18 +9233,24 @@ Sunday
 10:30 AM (Italian)
 12:00 PM (English)
 1:30 PM (Spanish)
-8:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stphilipnerino.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09600000006'
+select id, 'website', 'https://stphilipnerino.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stphilipnerino.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09600000006'
+select id, 'bulletin_pdf', null, 'https://stphilipnerino.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Philip%20Neri%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Philip%20Neri%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7886,18 +9266,24 @@ Friday
 Saturday Vigil
 5:30 PM (English)
 Sunday
-9:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+9:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stphiliptheapostleos.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16900000006'
+select id, 'website', 'https://stphiliptheapostleos.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stphiliptheapostleos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16900000006'
+select id, 'bulletin_pdf', null, 'https://stphiliptheapostleos.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Philip%20the%20Apostle%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Philip%20the%20Apostle%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7920,18 +9306,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stpiusx.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09700000006'
+select id, 'website', 'https://stpiusx.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stpiusx.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09700000006'
+select id, 'bulletin_pdf', null, 'https://stpiusx.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Pius%20X%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Pius%20X%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7946,18 +9338,24 @@ Sunday
 9:00 AM (English)
 10:30 AM (Italian)
 12:00 PM (English)
-2:00 PM (Swahili)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+2:00 PM (Swahili)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://strochswe.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09800000006'
+select id, 'website', 'https://strochswe.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://strochswe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09800000006'
+select id, 'bulletin_pdf', null, 'https://strochswe.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Roch''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Roch''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -7995,18 +9393,24 @@ Sunday
 9:00 AM (English)
 10:45 AM (English)
 12:30 PM (English)
-4:30 PM (Vietnamese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:30 PM (Vietnamese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stroseoflimasc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:09900000006'
+select id, 'website', 'https://stroseoflimasc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stroseoflimasc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:09900000006'
+select id, 'bulletin_pdf', null, 'https://stroseoflimasc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Rose%20of%20Lima%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:09900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Rose%20of%20Lima%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:09900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8015,18 +9419,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1000000000
   '10 Pauline Avenue', 'Toronto', 'ON', 'M6H 3M8',
   extensions.st_setsrid(extensions.st_makepoint(-79.4380241891, 43.6602538767), 4326)::extensions.geography,
   '416-536-2302', 'https://stsebastiansto.archtoronto.org', 'stsebastiansto@archtoronto.org', 'America/Toronto', '{}', 'Central', 'West Toronto',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stsebastiansto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10000000006'
+select id, 'website', 'https://stsebastiansto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stsebastiansto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10000000006'
+select id, 'bulletin_pdf', null, 'https://stsebastiansto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Sebastian''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Sebastian''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8047,18 +9457,24 @@ Saturday Vigil
 5:30 PM (Polish)
 Sunday
 10:00 AM (Polish)
-11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:30 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://ststanislauskostkato.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10100000006'
+select id, 'website', 'https://ststanislauskostkato.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://ststanislauskostkato.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10100000006'
+select id, 'bulletin_pdf', null, 'https://ststanislauskostkato.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Stanislaus%20Kostka%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Stanislaus%20Kostka%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8067,18 +9483,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0020000001
   '360 Bay Street', 'Toronto', 'ON', 'M5H 2V6',
   extensions.st_setsrid(extensions.st_makepoint(-79.3811887325, 43.6507609881), 4326)::extensions.geography,
   '416-364-9261', 'https://ststephensto.archtoronto.org', 'ststephensto@archtoronto.org', 'America/Toronto', '{}', 'Central', 'Downtown',
-  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+  null, 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://ststephensto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:00200000019'
+select id, 'website', 'https://ststephensto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://ststephensto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:00200000019'
+select id, 'bulletin_pdf', null, 'https://ststephensto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Stephen''s%20Centre', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:00200000019'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Stephen''s%20Centre', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:00200000019'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8108,18 +9530,24 @@ Sunday
 First Friday
 8:00 AM (English)
 10:00 AM (Polish)
-7:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+7:00 PM (Polish)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stteresaset.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10300000006'
+select id, 'website', 'https://stteresaset.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stteresaset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10300000006'
+select id, 'bulletin_pdf', null, 'https://stteresaset.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Teresa''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Teresa''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8140,18 +9568,24 @@ Saturday
 5:00 PM (English)
 Sunday
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sttheresassc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10400000006'
+select id, 'website', 'https://sttheresassc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sttheresassc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10400000006'
+select id, 'bulletin_pdf', null, 'https://sttheresassc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Theresa''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Theresa''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8185,18 +9619,24 @@ Sunday
 10:30 AM (Italian)
 12:00 PM (English)
 2:00 PM (Spanish)
-6:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+6:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stthomasaquinasto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10500000006'
+select id, 'website', 'https://stthomasaquinasto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stthomasaquinasto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10500000006'
+select id, 'bulletin_pdf', null, 'https://stthomasaquinasto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Thomas%20Aquinas%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10500000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Thomas%20Aquinas%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10500000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8228,18 +9668,24 @@ Sunday
 10:00 AM (English)
 12:00 PM (English)
 2:00 PM (Spanish)
-8:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+8:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stthomasmoresc.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10600000006'
+select id, 'website', 'https://stthomasmoresc.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stthomasmoresc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10600000006'
+select id, 'bulletin_pdf', null, 'https://stthomasmoresc.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Thomas%20More%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10600000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Thomas%20More%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10600000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8271,18 +9717,24 @@ Saturday Vigil
 Sunday
 8:00 AM (English)
 10:00 AM (English)
-12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stthomastheapostlema.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:26400000006'
+select id, 'website', 'https://stthomastheapostlema.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stthomastheapostlema.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:26400000006'
+select id, 'bulletin_pdf', null, 'https://stthomastheapostlema.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Thomas%20the%20Apostle%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:26400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Thomas%20the%20Apostle%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:26400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8303,18 +9755,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sttimothyor.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:16100000006'
+select id, 'website', 'https://sttimothyor.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sttimothyor.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:16100000006'
+select id, 'bulletin_pdf', null, 'https://sttimothyor.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Timothy%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:16100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Timothy%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:16100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8345,18 +9803,24 @@ Sunday
 8:00 AM (English)
 10:00 AM (English)
 12:00 PM (English)
-5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://sttimothyto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10700000006'
+select id, 'website', 'https://sttimothyto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://sttimothyto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10700000006'
+select id, 'bulletin_pdf', null, 'https://sttimothyto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Timothy''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Timothy''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8382,18 +9846,24 @@ Saturday Vigil
 Sunday
 8:30 AM (English)
 9:30 AM (Latin)
-11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stvincentdepaulto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10800000006'
+select id, 'website', 'https://stvincentdepaulto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stvincentdepaulto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10800000006'
+select id, 'bulletin_pdf', null, 'https://stvincentdepaulto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Vincent%20de%20Paul%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Vincent%20de%20Paul%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8405,18 +9875,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1090000000
   'Friday
 7:00 PM (English)
 Sunday
-10:30 AM (Czech)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:30 AM (Czech)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stwenceslausto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:10900000006'
+select id, 'website', 'https://stwenceslausto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stwenceslausto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:10900000006'
+select id, 'bulletin_pdf', null, 'https://stwenceslausto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Wenceslaus%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:10900000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Wenceslaus%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:10900000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8448,18 +9924,24 @@ Sunday
 8:00 AM (English)
 10:00 AM (Italian)
 12:00 PM (English)
-5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+5:00 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stwilfridsno.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:11000000006'
+select id, 'website', 'https://stwilfridsno.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stwilfridsno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:11000000006'
+select id, 'bulletin_pdf', null, 'https://stwilfridsno.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Wilfrid''s%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:11000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=St.%20Wilfrid''s%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8473,18 +9955,24 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:1400000000
 Saturday Vigil
 4:00 PM (French)
 Sunday
-10:30 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+10:30 AM (French)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stecroixti.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:14000000006'
+select id, 'website', 'https://stecroixti.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stecroixti.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:14000000006'
+select id, 'bulletin_pdf', null, 'https://stecroixti.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Ste.%20Croix%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:14000000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Ste.%20Croix%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:14000000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8507,18 +9995,24 @@ Saturday Vigil
 5:00 PM (English)
 Sunday
 9:00 AM (English)
-11:00 AM (Slovak)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+11:00 AM (Slovak)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stscyrilandmethodiusmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:05800000006'
+select id, 'website', 'https://stscyrilandmethodiusmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stscyrilandmethodiusmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:05800000006'
+select id, 'bulletin_pdf', null, 'https://stscyrilandmethodiusmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sts.%20Cyril%20and%20Methodius%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:05800000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sts.%20Cyril%20and%20Methodius%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:05800000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8546,18 +10040,24 @@ Sunday
 11:00 AM (English)
 First Friday
 7:00 PM (English)
-(6:00 pm, Holy Hour)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+(6:00 pm, Holy Hour)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stsmarthaandmarymi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15300000006'
+select id, 'website', 'https://stsmarthaandmarymi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stsmarthaandmarymi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15300000006'
+select id, 'bulletin_pdf', null, 'https://stsmarthaandmarymi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sts.%20Martha%20and%20Mary%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15300000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sts.%20Martha%20and%20Mary%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15300000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8585,18 +10085,24 @@ Sunday
 8:00 AM (English)
 9:30 AM (Italian)
 11:00 AM (English)
-12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+12:30 PM (English)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stspeterandpaulmi.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:15700000006'
+select id, 'website', 'https://stspeterandpaulmi.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://stspeterandpaulmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:15700000006'
+select id, 'bulletin_pdf', null, 'https://stspeterandpaulmi.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sts.%20Peter%20and%20Paul%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:15700000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Sts.%20Peter%20and%20Paul%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:15700000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8606,15 +10112,19 @@ values ((select id from diocese where slug = 'toronto'), 'archtoronto:0170000001
   extensions.st_setsrid(extensions.st_makepoint(-79.2843468285, 43.7160104931), 4326)::extensions.geography,
   '416-261-7135', 'http://torjcc.ca', 'jcarten@scarboromissions.ca', 'America/Toronto', '{ja}', 'East', 'Scarborough',
   'Second Sunday
-4:00 PM (Japanese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:00 PM (Japanese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'http://torjcc.ca', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:01700000011'
+select id, 'website', 'http://torjcc.ca', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01700000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Toronto%20Japanese%20Catholic%20Community', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:01700000011'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Toronto%20Japanese%20Catholic%20Community', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:01700000011'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8646,18 +10156,24 @@ Sunday
 First Sunday
 1:30 PM (Igbo)
 Third Sunday
-1:30 PM (Igbo)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+1:30 PM (Igbo)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://transfigurationet.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:11100000006'
+select id, 'website', 'https://transfigurationet.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://transfigurationet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:11100000006'
+select id, 'bulletin_pdf', null, 'https://transfigurationet.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Transfiguration%20of%20Our%20Lord%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:11100000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Transfiguration%20of%20Our%20Lord%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:11100000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8678,18 +10194,24 @@ Saturday Vigil
 5:00 PM (Vietnamese)
 Sunday
 1:00 PM (Vietnamese)
-4:00 PM (Vietnamese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', false, true)
+4:00 PM (Vietnamese)', 'https://www.archtoronto.org/en/contact-us/find-a-parish/', true, true)
 on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://vietnamesemartyrsto.archtoronto.org', null, 'Parish website', true, false from parish where directory_ref = 'archtoronto:30400000006'
+select id, 'website', 'https://vietnamesemartyrsto.archtoronto.org', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'bulletin_pdf', null, 'https://vietnamesemartyrsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)', false, false from parish where directory_ref = 'archtoronto:30400000006'
+select id, 'bulletin_pdf', null, 'https://vietnamesemartyrsto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin (usual archdiocesan address; check it opens)',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'bulletin_pdf');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Vietnamese%20Martyrs%20Parish', null, 'Archdiocese of Toronto directory entry', false, false from parish where directory_ref = 'archtoronto:30400000006'
+select id, 'diocesan_directory', 'https://www.archtoronto.org/en/contact-us/find-a-parish/?parish=Vietnamese%20Martyrs%20Parish', null, 'Archdiocese of Toronto directory entry',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'archtoronto:30400000006'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 -- Eastern Catholic parishes in the same area (official eparchy/parish sources)
@@ -8704,10 +10226,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://saintjosaphat.com', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-josaphats-cathedral-toronto'
+select id, 'website', 'https://saintjosaphat.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-josaphats-cathedral-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-josaphats-cathedral-toronto'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-josaphats-cathedral-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8721,10 +10247,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://holyprotection.ca', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:holy-protection-of-the-mother-of-god-toronto'
+select id, 'website', 'https://holyprotection.ca', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:holy-protection-of-the-mother-of-god-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:holy-protection-of-the-mother-of-god-toronto'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:holy-protection-of-the-mother-of-god-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8738,10 +10268,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://saintnicholas.ca', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-nicholas-toronto'
+select id, 'website', 'https://saintnicholas.ca', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-nicholas-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-nicholas-toronto'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-nicholas-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8755,7 +10289,9 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-marys-dormition-toronto'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-marys-dormition-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8769,10 +10305,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://hagiaeucharistia.com', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:holy-eucharist-toronto'
+select id, 'website', 'https://hagiaeucharistia.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:holy-eucharist-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:holy-eucharist-toronto'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:holy-eucharist-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8786,7 +10326,9 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:christ-the-good-shepherd-at-st-michaels-etobicoke'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:christ-the-good-shepherd-at-st-michaels-etobicoke'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8800,10 +10342,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stdemetriuschurch.ca', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-demetrius-the-great-martyr-etobicoke'
+select id, 'website', 'https://stdemetriuschurch.ca', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-demetrius-the-great-martyr-etobicoke'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-demetrius-the-great-martyr-etobicoke'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-demetrius-the-great-martyr-etobicoke'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8817,10 +10363,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stmaryscawthra.com', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:dormition-of-the-mother-of-god-mississauga'
+select id, 'website', 'https://stmaryscawthra.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:dormition-of-the-mother-of-god-mississauga'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:dormition-of-the-mother-of-god-mississauga'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:dormition-of-the-mother-of-god-mississauga'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8834,7 +10384,9 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:exaltation-of-the-holy-cross-barrie'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:exaltation-of-the-holy-cross-barrie'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8848,10 +10400,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stcatherinealexandria.ca', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-catherine-of-alexandria-bond-head'
+select id, 'website', 'https://stcatherinealexandria.ca', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-catherine-of-alexandria-bond-head'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-catherine-of-alexandria-bond-head'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-catherine-of-alexandria-bond-head'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8865,10 +10421,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://www.saintelias.com', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-elias-the-prophet-brampton'
+select id, 'website', 'https://www.saintelias.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-elias-the-prophet-brampton'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-elias-the-prophet-brampton'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-elias-the-prophet-brampton'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8882,10 +10442,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://www.stgeorgethegreatmartyr.com', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-george-the-great-martyr-oshawa'
+select id, 'website', 'https://www.stgeorgethegreatmartyr.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-george-the-great-martyr-oshawa'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-george-the-great-martyr-oshawa'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-george-the-great-martyr-oshawa'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8899,10 +10463,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://www.stspeterandpaul.com', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:sts-peter-and-paul-scarborough'
+select id, 'website', 'https://www.stspeterandpaul.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:sts-peter-and-paul-scarborough'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:sts-peter-and-paul-scarborough'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:sts-peter-and-paul-scarborough'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8916,10 +10484,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stvolodymyrthornhill.ca', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-volodymyr-thornhill'
+select id, 'website', 'https://stvolodymyrthornhill.ca', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-volodymyr-thornhill'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:st-volodymyr-thornhill'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:st-volodymyr-thornhill'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8933,10 +10505,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://www.cawajachurch.com', null, 'Parish website', true, false from parish where directory_ref = 'ukrainian-catholic-toronto:sts-volodymyr-and-olha-tiny'
+select id, 'website', 'https://www.cawajachurch.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:sts-volodymyr-and-olha-tiny'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'ukrainian-catholic-toronto:sts-volodymyr-and-olha-tiny'
+select id, 'diocesan_directory', 'https://ucet.ca/our-parishes/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'ukrainian-catholic-toronto:sts-volodymyr-and-olha-tiny'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8950,10 +10526,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://eparchy.ca', null, 'Parish website', true, false from parish where directory_ref = 'slovak-byzantine-toronto:byzantine-catholic-slovak-cathedral-of-the-nativity-of-the-mother-of-god-toronto'
+select id, 'website', 'https://eparchy.ca', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'slovak-byzantine-toronto:byzantine-catholic-slovak-cathedral-of-the-nativity-of-the-mother-of-god-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://eparchy.ca/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'slovak-byzantine-toronto:byzantine-catholic-slovak-cathedral-of-the-nativity-of-the-mother-of-god-toronto'
+select id, 'diocesan_directory', 'https://eparchy.ca/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'slovak-byzantine-toronto:byzantine-catholic-slovak-cathedral-of-the-nativity-of-the-mother-of-god-toronto'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8967,10 +10547,14 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://syromalabarcanada.com', null, 'Parish website', true, false from parish where directory_ref = 'syro-malabar-mississauga:st-alphonsa-syro-malabar-catholic-cathedral-mississauga'
+select id, 'website', 'https://syromalabarcanada.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'syro-malabar-mississauga:st-alphonsa-syro-malabar-catholic-cathedral-mississauga'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://syromalabarcanada.com/resources/directory/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'syro-malabar-mississauga:st-alphonsa-syro-malabar-catholic-cathedral-mississauga'
+select id, 'diocesan_directory', 'https://syromalabarcanada.com/resources/directory/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'syro-malabar-mississauga:st-alphonsa-syro-malabar-catholic-cathedral-mississauga'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 
 insert into parish (diocese_id, directory_ref, slug, name, kind, rite, address_line, city, province, postal_code,
@@ -8984,9 +10568,13 @@ on conflict (directory_ref) do update set
   region = excluded.region, zone = excluded.zone, kind = excluded.kind,
   email = coalesce(parish.email, excluded.email), directory_masstimes = excluded.directory_masstimes;
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'website', 'https://stthomasparishca.com', null, 'Parish website', true, false from parish where directory_ref = 'syro-malabar-mississauga:st-thomas-syro-malabar-catholic-forane-church-scarborough'
+select id, 'website', 'https://stthomasparishca.com', null, 'Parish website',
+  true and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'syro-malabar-mississauga:st-thomas-syro-malabar-catholic-forane-church-scarborough'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'website');
 insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed)
-select id, 'diocesan_directory', 'https://syromalabarcanada.com/st-thomas-syro-malabar-forane-church-scarborough/', null, 'Eparchy parish list', false, false from parish where directory_ref = 'syro-malabar-mississauga:st-thomas-syro-malabar-catholic-forane-church-scarborough'
+select id, 'diocesan_directory', 'https://syromalabarcanada.com/st-thomas-syro-malabar-forane-church-scarborough/', null, 'Eparchy parish list',
+  false and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.is_primary), false
+from parish where directory_ref = 'syro-malabar-mississauga:st-thomas-syro-malabar-catholic-forane-church-scarborough'
   and not exists (select 1 from parish_source s where s.parish_id = parish.id and s.kind = 'diocesan_directory');
 

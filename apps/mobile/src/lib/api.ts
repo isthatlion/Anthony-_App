@@ -272,3 +272,26 @@ export function fetchNextForParishes(ids: string[], type: ServiceType | null): P
     return (data as FavouriteNext[]).filter((r) => !seen.has(r.parish_id) && seen.add(r.parish_id));
   });
 }
+
+export type ReportKind = 'wrong_time' | 'missing_time' | 'cancelled' | 'closed' | 'other';
+
+/** Sends a correction. No account and no location: only what the user typed. */
+export async function submitCorrection(r: {
+  parishId: string;
+  kind: ReportKind;
+  message: string;
+  serviceId: string | null;
+  email: string | null;
+}): Promise<void> {
+  const { error } = await supabase.rpc('submit_correction', {
+    p_parish_id: r.parishId,
+    p_kind: r.kind,
+    p_message: r.message,
+    p_service_id: r.serviceId,
+    p_contact_email: r.email,
+  });
+  if (error) {
+    // Messages raised by the database for the user (validation, too many reports) are readable.
+    throw new Error(error.code === 'P0001' || error.code === '22023' ? error.message : "We couldn't send your report. Please try again.");
+  }
+}

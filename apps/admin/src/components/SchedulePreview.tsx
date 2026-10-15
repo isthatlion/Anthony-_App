@@ -9,11 +9,21 @@ import {
   weeklySchedule,
 } from '@parish/shared/display';
 import { useState } from 'react';
-import type { ExceptionRow, ServiceRow } from '../lib/db';
+import type { ExceptionRow, SeasonRow, ServiceRow } from '../lib/db';
 import { expandForPreview } from '../lib/regenerate';
 
 /** Shows exactly what the app will show: the weekly schedule and the next few dates. */
-export function SchedulePreview({ services, exceptions, timezone }: { services: ServiceRow[]; exceptions: ExceptionRow[]; timezone: string }) {
+export function SchedulePreview({
+  services,
+  exceptions,
+  timezone,
+  seasons = [],
+}: {
+  services: ServiceRow[];
+  exceptions: ExceptionRow[];
+  timezone: string;
+  seasons?: SeasonRow[];
+}) {
   const [now] = useState(() => new Date());
   const live = services.filter((s) => s.status === 'live');
   const sections = weeklySchedule(
@@ -25,7 +35,7 @@ export function SchedulePreview({ services, exceptions, timezone }: { services: 
   let upcoming: ReturnType<typeof expandForPreview> = [];
   let error: string | null = null;
   try {
-    upcoming = expandForPreview(services, exceptions, timezone).filter((o) => o.endsAt > now.toISOString()).slice(0, 10);
+    upcoming = expandForPreview(services, exceptions, timezone, seasons).filter((o) => o.endsAt > now.toISOString()).slice(0, 10);
   } catch (e) {
     error = (e as Error).message;
   }

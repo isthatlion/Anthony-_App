@@ -10,7 +10,7 @@ import {
   showsRange,
   weeklySchedule,
 } from '@parish/shared/display';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SmallMap } from '@/components/MapPane';
@@ -267,6 +267,14 @@ export default function ParishScreen() {
       })}
 
       {parish.notes ? <Text style={[type.body, { color: c.muted }]}>{parish.notes}</Text> : null}
+
+      <Button
+        label="Report a wrong time"
+        icon="flag-outline"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/report', params: { slug: parish.slug } })}
+        accessibilityLabel={`Report a wrong time at ${parish.name}`}
+      />
 
       <View style={{ gap: space.sm }}>
         <Text style={[type.subheading, { color: c.text }]}>Sources</Text>
