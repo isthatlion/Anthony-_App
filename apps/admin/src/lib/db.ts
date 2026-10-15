@@ -1,6 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import type { ExceptionKind, ServiceType } from '@parish/shared/types';
 
+export type SourceType = 'bulletin' | 'website' | 'parish_dashboard' | 'user_report' | 'manual' | 'diocesan_directory';
+export type Rite = 'ROMAN' | 'BYZANTINE' | 'MARONITE' | 'CHALDEAN' | 'SYRO_MALABAR' | 'SYRO_MALANKARA' | 'ARMENIAN' | 'COPTIC' | 'OTHER';
+export type LiturgicalForm = 'ORDINARY' | 'EXTRAORDINARY';
+export type Occasion = 'HOLY_WEEK' | 'TRIDUUM' | 'EASTER' | 'CHRISTMAS' | 'HOLY_DAY' | 'ASH_WEDNESDAY' | 'SUMMER' | 'OTHER';
+
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
@@ -57,6 +62,27 @@ export interface ServiceRow {
   last_verified_at: string | null;
   confidence: number | null;
   status: 'live' | 'pending' | 'retired';
+  source_type: SourceType;
+  source_date: string | null;
+  rite: Rite | null;
+  form: LiturgicalForm | null;
+  season_id: string | null;
+}
+
+export interface SeasonRow {
+  id: string;
+  parish_id: string;
+  name: string;
+  occasion: Occasion | null;
+  start_date: string;
+  end_date: string;
+  replaces_regular: boolean;
+  replaced_types: ServiceType[] | null;
+  notes: string | null;
+  source_url: string | null;
+  source_type: SourceType;
+  source_date: string | null;
+  last_verified_at: string | null;
 }
 
 export interface ExceptionRow {
@@ -72,6 +98,10 @@ export interface ExceptionRow {
   language: string | null;
   reason: string | null;
   source_url: string | null;
+  source_type: SourceType;
+  source_date: string | null;
+  last_verified_at: string | null;
+  occasion: Occasion | null;
 }
 
 export interface OverviewRow {
@@ -88,6 +118,11 @@ export interface OverviewRow {
   live_services: number;
   confession_services: number;
   oldest_verified_at: string | null;
+  kind: 'parish' | 'mission' | 'community' | 'chaplaincy' | 'shrine';
+  rite: Rite;
+  last_verified_at: string | null;
+  verification_state: 'fresh' | 'ok' | 'stale' | 'never';
+  location_verified: boolean;
 }
 
 /** Throws a readable error from a Supabase response. */

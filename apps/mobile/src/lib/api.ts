@@ -3,7 +3,8 @@ import { supabase } from './supabase';
 import { withOfflineCache, type Cached } from './storage';
 import type { Origin } from './location';
 
-export type MatchStatus = 'scheduled' | 'unscheduled' | 'unlisted';
+export type MatchStatus = 'scheduled' | 'unscheduled' | 'unlisted' | 'not_entered';
+export type VerificationState = 'fresh' | 'ok' | 'stale' | 'never';
 
 export interface NearbyParish {
   id: string;
@@ -19,7 +20,10 @@ export interface NearbyParish {
   website: string | null;
   languages: string[];
   notes: string | null;
+  kind: 'parish' | 'mission' | 'community' | 'chaplaincy' | 'shrine';
+  rite: string;
   last_verified_at: string | null;
+  verification_state: VerificationState;
   match_status: MatchStatus;
   match_notes: string | null;
   next_type: ServiceType | null;
@@ -30,6 +34,8 @@ export interface NearbyParish {
   next_local_date: string | null;
   next_local_start: string | null;
   next_local_end: string | null;
+  next_rite: string | null;
+  next_form: 'ORDINARY' | 'EXTRAORDINARY' | null;
 }
 
 export interface UpcomingService {
@@ -41,10 +47,13 @@ export interface UpcomingService {
   address_line: string;
   city: string;
   phone: string | null;
+  website: string | null;
   lat: number;
   lng: number;
   distance_m: number;
   type: ServiceType;
+  rite: string;
+  form: 'ORDINARY' | 'EXTRAORDINARY' | null;
   language: string | null;
   starts_at: string;
   ends_at: string;
@@ -55,7 +64,10 @@ export interface UpcomingService {
   note: string | null;
   service_notes: string | null;
   source_url: string | null;
+  source_type: string | null;
+  source_date: string | null;
   last_verified_at: string | null;
+  verification_state: VerificationState;
   confidence: number | null;
 }
 
@@ -155,7 +167,10 @@ export interface ParishService {
   is_vigil: boolean;
   by_appointment: boolean;
   source_url: string | null;
+  source_type: string | null;
+  source_date: string | null;
   last_verified_at: string | null;
+  verification_state: VerificationState;
   confidence: number | null;
 }
 

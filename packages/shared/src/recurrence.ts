@@ -21,6 +21,7 @@ import type {
   Occurrence,
   RecurringService,
   ScheduleException,
+  Season,
 } from './types.js';
 
 // rrule is CommonJS under Node and ESM under bundlers (Vite, Metro); accept either shape.
@@ -172,6 +173,7 @@ export function expandParish(
   services: RecurringService[],
   exceptions: ScheduleException[],
   opts: ExpandOptions,
+  seasons: Season[] = [],
 ): Occurrence[] {
   const from = parseLocalDate(opts.fromDate);
   const to = parseLocalDate(opts.toDate);
@@ -180,10 +182,27 @@ export function expandParish(
 
   const out: Occurrence[] = [];
   const byId = new Map(services.map((s) => [s.id, s]));
+  const seasonById = new Map(seasons.map((x) => [x.id, x]));
 
   for (const s of services) {
+    const season = s.seasonId ? seasonById.get(s.seasonId) : undefined;
+    if (s.seasonId && !season) continue; // its season was removed
     for (const date of ruleDates(s, from, to)) {
       const iso = date.toISODate()!;
+      if (season && (iso < season.startDate || iso > season.endDate)) continue;
+      if (
+        !season &&
+        seasons.some(
+          (x) =>
+            x.parishId === s.parishId &&
+            x.replacesRegular &&
+            x.startDate <= iso &&
+            iso <= x.endDate &&
+            (x.replacedTypes === null || x.replacedTypes.includes(s.type)),
+        )
+      ) {
+        continue; // a season replaces the regular schedule today
+      }
       const applicable = exceptions.filter((e) => covers(e, iso) && e.parishId === s.parishId);
       const cancelled = applicable.some(
         (e) => e.kind === 'CANCELLED' && (e.serviceId === s.id || e.serviceId === null),

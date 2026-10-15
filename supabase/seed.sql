@@ -200,3 +200,51 @@ select pg_temp.svc('blessed-trinity', 'MASS', 'FREQ=WEEKLY;BYDAY=SU', '08:00', 6
 select pg_temp.svc('blessed-trinity', 'MASS', 'FREQ=WEEKLY;BYDAY=SU', '09:30', 60, 'en', 'https://blessedtrinityto.archtoronto.org/en/contact-us/parish-information', '2026-10-15', 0.80, 'Sunday: … 9:30 AM');
 select pg_temp.svc('blessed-trinity', 'MASS', 'FREQ=WEEKLY;BYDAY=SU', '11:15', 60, 'en', 'https://blessedtrinityto.archtoronto.org/en/contact-us/parish-information', '2026-10-15', 0.80, 'Sunday: … 11:15 AM');
 select pg_temp.svc('blessed-trinity', 'MASS', 'FREQ=WEEKLY;BYDAY=SU', '19:00', 60, 'en', 'https://blessedtrinityto.archtoronto.org/en/contact-us/parish-information', '2026-10-15', 0.80, 'Sunday: … 7:00 PM');
+
+-- v2 metadata for the hand-verified parishes ----------------------------------------
+-- Link each to its Archdiocese of Toronto directory entry (supabase/seeds/directory.sql then
+-- adds region/zone/email without touching the verified details above).
+update parish p set directory_ref = v.ref, location_verified = true
+from (values
+  ('st-michaels-cathedral', 'archtoronto:00100000006'), ('st-basils', 'archtoronto:04500000006'),
+  ('our-lady-of-lourdes', 'archtoronto:02400000006'), ('st-stanislaus-kostka', 'archtoronto:10100000006'),
+  ('st-pauls-basilica', 'archtoronto:09300000006'), ('st-patricks', 'archtoronto:29000000006'),
+  ('holy-name', 'archtoronto:01400000006'), ('st-marys-bathurst', 'archtoronto:08400000006'),
+  ('st-andrew-kim', 'archtoronto:28400000006'), ('blessed-trinity', 'archtoronto:00500000006')
+) as v(slug, ref)
+where p.slug = v.slug;
+
+-- St. Mary's: the bulletin's address is the parish office; the church is at Bathurst & Adelaide.
+update parish set address_line = '130 Bathurst Street', postal_code = 'M5V 2R2',
+  location = extensions.st_setsrid(extensions.st_makepoint(-79.4034071017, 43.645209831), 4326)::extensions.geography,
+  notes = 'Adelaide & Bathurst. Parish office: 588 Adelaide St. W.'
+where slug = 'st-marys-bathurst';
+
+-- Provenance: bulletins (PDFs) vs parish web pages. The bulletin's date is its Sunday.
+update service set
+  source_type = case when source_url like '%.pdf' then 'bulletin'::source_type else 'website'::source_type end,
+  source_date = case when source_url like '%.pdf' then last_verified_at::date end;
+update schedule_exception set source_type = 'bulletin', source_date = '2026-10-11', last_verified_at = '2026-10-11';
+
+-- Each parish's main source, confirmed by opening it.
+insert into parish_source (parish_id, kind, url, url_pattern, label, is_primary, confirmed, last_checked_at)
+select p.id, v.kind::source_kind, v.url, v.pattern, v.label, true, true, '2026-10-15'
+from parish p join (values
+  ('st-michaels-cathedral', 'bulletin_pdf', null, 'https://stmichaelscathedral.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin'),
+  ('st-pauls-basilica', 'bulletin_pdf', null, 'https://stpaulsbasilica.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin'),
+  ('st-patricks', 'bulletin_pdf', null, 'https://stpatricksto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin'),
+  ('holy-name', 'bulletin_pdf', null, 'https://holynameto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin'),
+  ('st-marys-bathurst', 'bulletin_pdf', null, 'https://stmarysbathurst.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf', 'Weekly bulletin'),
+  ('our-lady-of-lourdes', 'bulletin_listing', 'https://lourdes.to', null, 'Bulletins on the parish website'),
+  ('st-basils', 'website_schedule', 'https://stbasiltoronto.org', null, 'Schedule on the parish home page'),
+  ('st-stanislaus-kostka', 'website_schedule', 'https://ststanislauskostkato.archtoronto.org/en/contact-us/parish-information/', null, 'Parish information page'),
+  ('st-andrew-kim', 'website_schedule', 'https://standrewkim.archtoronto.org/en/contact-us/parish-information/', null, 'Parish information page'),
+  ('blessed-trinity', 'website_schedule', 'https://blessedtrinityto.archtoronto.org/en/contact-us/parish-information', null, 'Parish information page')
+) as v(slug, kind, url, pattern, label) on p.slug = v.slug;
+
+-- Record the checks behind the seed data.
+insert into verification (parish_id, verified_at, source_type, source_url, source_date, outcome, notes)
+select id, coalesce(last_verified_at, '2026-10-15'),
+  case when source_url like '%.pdf' then 'bulletin'::source_type else 'website'::source_type end,
+  source_url, case when source_url like '%.pdf' then last_verified_at::date end, 'updated', 'Initial hand entry'
+from parish where directory_ref is not null;

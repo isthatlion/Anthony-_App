@@ -2,7 +2,8 @@ import { SERVICE_LABELS, formatTime } from '@parish/shared/display';
 import { durationBetween, endTime } from '@parish/shared/schedule-form';
 import { SERVICE_TYPES, type ExceptionKind, type ServiceType } from '@parish/shared/types';
 import { useState } from 'react';
-import type { ExceptionRow, ServiceRow } from '../lib/db';
+import type { ExceptionRow, Occasion, ServiceRow } from '../lib/db';
+import { OCCASION_LABELS } from '../lib/labels';
 import { describeService } from '../lib/describe';
 
 const KINDS: { value: ExceptionKind; label: string; help: string }[] = [
@@ -31,6 +32,8 @@ export function ExceptionForm({
   const [type, setType] = useState<ServiceType>('CONFESSION');
   const [reason, setReason] = useState('');
   const [source, setSource] = useState('');
+  const [sourceDate, setSourceDate] = useState('');
+  const [occasion, setOccasion] = useState<Occasion | ''>('');
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -53,6 +56,10 @@ export function ExceptionForm({
         language: null,
         reason: reason.trim() || null,
         source_url: source.trim() || null,
+        source_type: source.trim() ? 'bulletin' : 'manual',
+        source_date: sourceDate || null,
+        last_verified_at: new Date().toISOString(),
+        occasion: occasion || null,
       });
     } catch (err) {
       setProblem((err as Error).message);
@@ -114,6 +121,19 @@ export function ExceptionForm({
         Reason shown to people
         <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={kind === 'CANCELLED' ? 'Christmas: regular schedule suspended' : kind === 'REPLACED' ? `Mass begins at ${formatTime(start || '10:00')} today` : 'Good Friday confessions'} />
       </label>
+      <div className="grid2">
+        <label className="field">
+          Occasion <span className="hint">Optional; used for the Holy Days view</span>
+          <select value={occasion} onChange={(e) => setOccasion(e.target.value as Occasion | '')}>
+            <option value="">None</option>
+            {Object.entries(OCCASION_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          Date on the source <span className="hint">e.g. the bulletin’s Sunday</span>
+          <input type="date" value={sourceDate} onChange={(e) => setSourceDate(e.target.value)} />
+        </label>
+      </div>
       <label className="field">
         Where this came from <input type="url" value={source} onChange={(e) => setSource(e.target.value)} placeholder="https://… bulletin" />
       </label>

@@ -15,9 +15,11 @@ export const SERVICE_LABELS: Record<ServiceType, string> = {
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: 'English', fr: 'French', pl: 'Polish', pt: 'Portuguese', ko: 'Korean', ta: 'Tamil',
-  it: 'Italian', es: 'Spanish', tl: 'Tagalog', fil: 'Filipino', zh: 'Chinese', yue: 'Cantonese',
+  it: 'Italian', es: 'Spanish', tl: 'Tagalog', fil: 'Filipino', zh: 'Mandarin', yue: 'Cantonese',
   vi: 'Vietnamese', uk: 'Ukrainian', hr: 'Croatian', hu: 'Hungarian', de: 'German', la: 'Latin',
   ml: 'Malayalam', ar: 'Arabic', sk: 'Slovak', sl: 'Slovenian', lt: 'Lithuanian', ga: 'Irish',
+  ig: 'Igbo', tw: 'Twi', sq: 'Albanian', ti: 'Tigrinya', ur: 'Urdu', mt: 'Maltese', sw: 'Swahili',
+  cs: 'Czech', ja: 'Japanese', ro: 'Romanian', cu: 'Church Slavonic', syr: 'Syriac',
 };
 
 export function languageName(code: string | null | undefined): string {
@@ -144,8 +146,13 @@ export function showsRange(type: ServiceType): boolean {
   return type === 'CONFESSION' || type === 'ADORATION';
 }
 
-/** Older than this, the app says "not verified recently". */
-export const STALE_AFTER_DAYS = 90;
+/**
+ * Older than this, the app says "Unverified" (decided 2026-10-15: 4 weeks). Mirrors the
+ * `stale_after_days` setting in the database, which the server-side queries use.
+ */
+export const STALE_AFTER_DAYS = 28;
+/** Within this, the app says "Verified this week/last week". */
+export const FRESH_DAYS = 14;
 
 export function isStale(lastVerifiedAt: string | null | undefined, now: Date, days = STALE_AFTER_DAYS): boolean {
   if (!lastVerifiedAt) return true;

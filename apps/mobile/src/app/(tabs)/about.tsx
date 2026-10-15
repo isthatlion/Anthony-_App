@@ -22,7 +22,7 @@ export default function AboutScreen() {
     fetchCoverage().then((r) => setCoverage(r.data)).catch(() => {});
   }, []);
   const coverageText = coverage?.length
-    ? `Parish Finder currently covers ${coverage.map((d) => `${d.name} (${d.parishes} parishes)`).join(', ')}. More dioceses are being added.`
+    ? `Parish Finder currently covers ${coverage.map((d) => `${d.name} (${d.parishes} ${d.parishes === 1 ? 'parish' : 'parishes'})`).join(', ')}. More dioceses are being added.`
     : 'Parish Finder is adding dioceses one at a time.';
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>

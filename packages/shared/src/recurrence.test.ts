@@ -6,7 +6,7 @@ import {
   toInstant,
   validateRrule,
 } from './recurrence.js';
-import type { RecurringService, ScheduleException } from './types.js';
+import type { RecurringService, ScheduleException, Season } from './types.js';
 
 const TZ = 'America/Toronto';
 // Toronto DST: ends Sun 2026-11-01 02:00 EDT → 01:00 EST; starts Sun 2027-03-14 02:00 EST → 03:00 EDT.
@@ -256,5 +256,62 @@ describe('validateRrule', () => {
 
   it('rejects unknown timezones', () => {
     expect(() => expandParish([svc()], [], { timezone: 'Mars/Olympus', fromDate: '2026-10-01', toDate: '2026-10-31' })).toThrow(RecurrenceError);
+  });
+});
+
+describe('seasons', () => {
+  const regularSun = svc({ id: 'reg', type: 'MASS', rrule: 'FREQ=WEEKLY;BYDAY=SU', startLocal: '09:00' });
+  const regularSat = svc({ id: 'conf', type: 'CONFESSION', rrule: 'FREQ=WEEKLY;BYDAY=SA', startLocal: '15:30' });
+  const summerSun = svc({ id: 'sum', type: 'MASS', rrule: 'FREQ=WEEKLY;BYDAY=SU', startLocal: '10:00', seasonId: 'summer' });
+  const summer: Season = {
+    id: 'summer', parishId: 'p-1', startDate: '2027-07-01', endDate: '2027-08-31', replacesRegular: true, replacedTypes: ['MASS'],
+  };
+  const run = (seasons: Season[], fromDate: string, toDate: string) =>
+    expandParish([regularSun, regularSat, summerSun], [], { timezone: TZ, fromDate, toDate }, seasons);
+
+  it('replaces the regular Mass inside the season and uses the seasonal time', () => {
+    const out = run([summer], '2027-06-20', '2027-07-11').filter((o) => o.type === 'MASS');
+    expect(out.map((o) => [o.localDate, o.localStart, o.serviceId])).toEqual([
+      ['2027-06-20', '09:00', 'reg'],
+      ['2027-06-27', '09:00', 'reg'],
+      ['2027-07-04', '10:00', 'sum'],
+      ['2027-07-11', '10:00', 'sum'],
+    ]);
+  });
+
+  it('leaves types the season does not replace alone', () => {
+    const conf = run([summer], '2027-07-01', '2027-07-31').filter((o) => o.type === 'CONFESSION');
+    expect(conf).toHaveLength(5);
+  });
+
+  it('replaces every type when replacedTypes is null', () => {
+    const all = run([{ ...summer, replacedTypes: null }], '2027-07-01', '2027-07-31');
+    expect(all.every((o) => o.serviceId === 'sum')).toBe(true);
+  });
+
+  it('can add seasonal times without replacing anything', () => {
+    const out = run([{ ...summer, replacesRegular: false }], '2027-07-04', '2027-07-04');
+    expect(out.map((o) => o.serviceId).sort()).toEqual(['reg', 'sum']);
+  });
+
+  it('drops services whose season no longer exists', () => {
+    expect(run([], '2027-07-04', '2027-07-04').map((o) => o.serviceId)).toEqual(['reg']);
+  });
+
+  it('applies exceptions to seasonal services and keeps local times across DST', () => {
+    const fall: Season = { id: 'fall', parishId: 'p-1', startDate: '2026-10-25', endDate: '2026-11-08', replacesRegular: true, replacedTypes: ['MASS'] };
+    const fallSun = svc({ id: 'f', type: 'MASS', rrule: 'FREQ=WEEKLY;BYDAY=SU', startLocal: '11:00', seasonId: 'fall' });
+    const out = expandParish(
+      [regularSun, fallSun],
+      [ex({ serviceId: 'f', startDate: '2026-11-08', endDate: '2026-11-08' })],
+      { timezone: TZ, fromDate: '2026-10-18', toDate: '2026-11-15' },
+      [fall],
+    );
+    expect(out.map((o) => [o.localDate, o.localStart, o.startsAt])).toEqual([
+      ['2026-10-18', '09:00', '2026-10-18T13:00:00.000Z'],
+      ['2026-10-25', '11:00', '2026-10-25T15:00:00.000Z'], // EDT
+      ['2026-11-01', '11:00', '2026-11-01T16:00:00.000Z'], // EST, same wall-clock time
+      ['2026-11-15', '09:00', '2026-11-15T14:00:00.000Z'], // Nov 8 cancelled; season over
+    ]);
   });
 });

@@ -11,6 +11,7 @@ import {
   type Occurrence,
   type RecurringService,
   type ScheduleException,
+  type Season,
   type ServiceType,
   type ExceptionKind,
 } from '@parish/shared';
@@ -22,6 +23,11 @@ export const WINDOW_FUTURE_DAYS = 60;
 interface ServiceRow {
   id: string; parish_id: string; type: ServiceType; language: string | null; rrule: string | null;
   start_local: string | null; duration_min: number; valid_from: string | null; valid_until: string | null;
+  season_id: string | null;
+}
+interface SeasonRow {
+  id: string; parish_id: string; start_date: string; end_date: string; replaces_regular: boolean;
+  replaced_types: ServiceType[] | null;
 }
 interface ExceptionRow {
   id: string; parish_id: string; service_id: string | null; kind: ExceptionKind; start_date: string; end_date: string;
@@ -32,7 +38,14 @@ export function toService(r: ServiceRow): RecurringService {
   return {
     id: r.id, parishId: r.parish_id, type: r.type, language: r.language, rrule: r.rrule,
     startLocal: r.start_local ?? '00:00', durationMin: r.duration_min,
-    validFrom: r.valid_from, validUntil: r.valid_until,
+    validFrom: r.valid_from, validUntil: r.valid_until, seasonId: r.season_id,
+  };
+}
+
+export function toSeason(r: SeasonRow): Season {
+  return {
+    id: r.id, parishId: r.parish_id, startDate: r.start_date, endDate: r.end_date,
+    replacesRegular: r.replaces_regular, replacedTypes: r.replaced_types,
   };
 }
 
@@ -57,7 +70,7 @@ export async function regenerateParish(sql: Sql, parishId: string, timezone: str
   return sql.begin(async (tx) => {
     const services = await tx<ServiceRow[]>`
       select id, parish_id, type, language, rrule, start_local::text, duration_min,
-             valid_from::text, valid_until::text
+             valid_from::text, valid_until::text, season_id
       from service where parish_id = ${parishId} and status = 'live' and rrule is not null`;
     const exceptions = await tx<ExceptionRow[]>`
       select id, parish_id, service_id, kind, start_date::text, end_date::text, start_local::text,
@@ -65,7 +78,14 @@ export async function regenerateParish(sql: Sql, parishId: string, timezone: str
       from schedule_exception
       where parish_id = ${parishId} and end_date >= ${window.fromDate} and start_date <= ${window.toDate}`;
 
-    const occ: Occurrence[] = expandParish(services.map(toService), exceptions.map(toException), { timezone, ...window });
+    const seasons = await tx<SeasonRow[]>`
+      select id, parish_id, start_date::text, end_date::text, replaces_regular, replaced_types::text[] as replaced_types
+      from schedule_season
+      where parish_id = ${parishId} and end_date >= ${window.fromDate} and start_date <= ${window.toDate}`;
+
+    const occ: Occurrence[] = expandParish(
+      services.map(toService), exceptions.map(toException), { timezone, ...window }, seasons.map(toSeason),
+    );
 
     await tx`delete from service_occurrence where parish_id = ${parishId}`;
     if (occ.length) {

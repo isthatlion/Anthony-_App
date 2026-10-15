@@ -301,7 +301,7 @@ export default function NearbyScreen() {
               <View style={{ gap: space.md, marginTop: space.lg }}>
                 <Text style={[type.heading, { color: c.text, fontFamily: serif }]}>Also nearby</Text>
                 <Text style={[type.small, { color: c.muted }]}>
-                  These parishes don’t publish {serviceType ? SERVICE_LABELS[serviceType].toLowerCase() : 'these'} times online.
+                  We don’t have {serviceType ? SERVICE_LABELS[serviceType].toLowerCase() : 'these'} times for these parishes. Call to check.
                 </Text>
                 {notPublished.slice(0, 8).map((p) => (
                   <UnlistedRow key={p.id} parish={p} filterType={serviceType} />

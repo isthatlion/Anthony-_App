@@ -26,6 +26,23 @@ export interface RecurringService {
   validFrom: LocalDate | null;
   /** Last date the schedule applies (inclusive). */
   validUntil: LocalDate | null;
+  /** Set for services that belong to a season (e.g. a summer schedule); they only occur within it. */
+  seasonId?: string | null;
+}
+
+/**
+ * A stretch of dates with its own schedule, e.g. "Summer schedule, Jul 1 – Sep 1".
+ * Its services only occur inside the range; if `replacesRegular`, the parish's regular
+ * services (of `replacedTypes`, or all types) don't occur inside it.
+ */
+export interface Season {
+  id: string;
+  parishId: string;
+  startDate: LocalDate;
+  endDate: LocalDate;
+  replacesRegular: boolean;
+  /** null = every type. */
+  replacedTypes: ServiceType[] | null;
 }
 
 export interface ScheduleException {

@@ -9,6 +9,7 @@ export function emptyDraft(type: ServiceType, language: string): ServiceDraft {
     duration_min: type === 'MASS' ? 60 : type === 'CONFESSION' ? 45 : 30, language, notes: null,
     is_vigil: false, by_appointment: false, valid_from: null, valid_until: null, source_url: null,
     source_snippet: null, last_verified_at: null, status: 'live', verifiedToday: true,
+    source_type: 'bulletin', source_date: null, rite: null, form: null, season_id: null,
   };
 }
 

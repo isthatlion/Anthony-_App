@@ -89,6 +89,49 @@ Each service stores `source_url`, a verbatim `source_snippet`, `last_verified_at
 (a bulletin's date, or the date an undated web page was read), not the date it was typed in.
 The app must show this date and link to the source.
 
+## Parish list (catalogue)
+
+The database holds **every parish, mission and community** in the pilot area, not only those with
+times entered:
+
+| Source | Entries | File |
+|---|---|---|
+| Archdiocese of Toronto, *Find a Parish* directory | 226 parishes, 20 missions, 10 communities | `supabase/data/archtoronto-directory.json` |
+| Ukrainian Catholic, Slovak Byzantine and Syro-Malabar eparchies' own lists | 18 | `supabase/data/eastern-catholic.json` |
+
+`node scripts/build-directory-seed.mjs` turns these into `supabase/seeds/directory.sql`, which
+`supabase db reset` loads after `seed.sql`. The list holds names, addresses, phones, websites,
+official parish emails, regions/zones and map pins, plus where to check each parish
+(`parish_source`). **It contains no Mass times.** The archdiocesan directory's own Mass-time text is
+kept in `parish.directory_masstimes` as a reference for whoever enters times; it's never shown in
+the app or treated as verified. (It can be out of date: Holy Name's directory entry says Tue–Fri,
+but its Oct 11 bulletin says Mon–Fri.) Parishes without times show in the app as "We haven't added
+this parish's times yet", with Call and Website buttons. Eastern Catholic communities still awaiting
+an official source are listed in `docs/coverage-todo.md`.
+
+## Verification and trust
+
+- Each service and schedule change records `source_type` (bulletin, website, parish staff, user
+  report, diocesan directory, manual), `source_date` (e.g. the bulletin's Sunday), `source_url` and
+  `last_verified_at`.
+- Every check of a parish goes into `verification` (who, when, against what, and the outcome:
+  unchanged / updated / unreachable). Successful checks move `parish.last_verified_at` forward.
+- `verification_state()` in SQL is the single rule for trust badges. It reads the settings in
+  `app_setting`: **fresh** ≤ 14 days, **ok** ≤ 28 days, then **stale**, or **never**.
+- `coverage_report` (admin) gives, per diocese: parishes, with times, with a confirmed source,
+  verified in 7/30 days, unverified, and pins not yet checked.
+
+## Rites, forms and seasons
+
+- `parish.rite` and `service.rite` (null = the parish's rite): Roman, Byzantine, Maronite,
+  Chaldean, Syro-Malabar, Syro-Malankara, Armenian, Coptic. `service.form` (Roman rite only):
+  Ordinary Form or Traditional Latin Mass. Both RPCs accept `p_rites` / `p_forms` filters.
+- `schedule_season`: a date range with its own services (e.g. a summer schedule). Services linked
+  to a season occur only inside it. If the season `replaces_regular`, the regular services of
+  `replaced_types` (or all types) don't occur inside it. Tested across DST.
+- `schedule_exception.occasion` tags one-offs (Holy Week, Christmas, holy days…) for the
+  upcoming Holy Days view.
+
 ## Entering and updating data
 
 All data is entered by hand in the admin site, from each parish's own bulletin or website.

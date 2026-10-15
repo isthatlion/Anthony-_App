@@ -12,7 +12,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import type { NearbyParish, UpcomingService } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
-import { callParish, openDirections } from '@/lib/links';
+import { callParish, openDirections, openWebsite } from '@/lib/links';
 import { space, type, useColors } from '@/lib/theme';
 import { Button, Card, IconButton, Pill } from './ui';
 
@@ -28,26 +28,40 @@ function nonEnglish(lang: string | null) {
 function CallToConfirm({ parish, filterType }: { parish: NearbyParish; filterType: ServiceType | null }) {
   const c = useColors();
   const what = filterType ? SERVICE_LABELS[filterType] : 'Service';
-  const message =
-    parish.match_status === 'unscheduled' && parish.match_notes
+  const notEntered = parish.match_status === 'not_entered';
+  const message = notEntered
+    ? 'We haven’t added this parish’s times yet.'
+    : parish.match_status === 'unscheduled' && parish.match_notes
       ? `${what}: ${parish.match_notes}`
       : `${what} times aren't published online.`;
   return (
     <View style={styles.confirm}>
       <Text style={[type.body, { color: c.text }]}>{message}</Text>
-      {parish.phone ? (
-        <Button
-          label="Call to confirm"
-          icon="call"
-          variant="secondary"
-          compact
-          onPress={() => callParish(parish.phone!, parish.name)}
-          accessibilityLabel={`Call ${parish.name} to confirm ${what.toLowerCase()} times`}
-          style={{ alignSelf: 'flex-start' }}
-        />
-      ) : (
+      <View style={styles.actions}>
+        {parish.phone ? (
+          <Button
+            label={notEntered ? 'Call' : 'Call to confirm'}
+            icon="call"
+            variant="secondary"
+            compact
+            onPress={() => callParish(parish.phone!, parish.name)}
+            accessibilityLabel={`Call ${parish.name}${notEntered ? '' : ` to confirm ${what.toLowerCase()} times`}`}
+          />
+        ) : null}
+        {notEntered && parish.website ? (
+          <Button
+            label="Website"
+            icon="globe-outline"
+            variant="secondary"
+            compact
+            onPress={() => openWebsite(parish.website!)}
+            accessibilityLabel={`Open ${parish.name} website`}
+          />
+        ) : null}
+      </View>
+      {!parish.phone && !notEntered ? (
         <Text style={[type.small, { color: c.muted }]}>No phone number listed. Please check the parish website.</Text>
-      )}
+      ) : null}
     </View>
   );
 }

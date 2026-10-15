@@ -15,7 +15,9 @@ import {
 import { SERVICE_TYPES, type ServiceType } from '@parish/shared/types';
 import { useState } from 'react';
 import type { ServiceRow } from '../lib/db';
+import type { LiturgicalForm, Rite, SourceType } from '../lib/db';
 import type { ServiceDraft } from '../lib/drafts';
+import { FORM_LABELS, RITE_LABELS, SOURCE_LABELS } from '../lib/labels';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const COMMON_LANGUAGES = ['en', 'fr', 'pl', 'pt', 'it', 'es', 'tl', 'ko', 'zh', 'yue', 'vi', 'ta', 'ml', 'uk', 'hr', 'hu', 'sk', 'lt', 'ar', 'la'];
@@ -48,6 +50,10 @@ export function ServiceForm({
   const [snippet, setSnippet] = useState(initial.source_snippet ?? '');
   const [hidden, setHidden] = useState(initial.status !== 'live');
   const [verified, setVerified] = useState(initial.verifiedToday);
+  const [rite, setRite] = useState<Rite | ''>(initial.rite ?? '');
+  const [form, setForm] = useState<LiturgicalForm | ''>(initial.form ?? '');
+  const [sourceType, setSourceType] = useState<SourceType>(initial.source_type);
+  const [sourceDate, setSourceDate] = useState(initial.source_date ?? '');
   const [showSeason, setShowSeason] = useState(
     (pattern.kind === 'weekly' || pattern.kind === 'monthly') && pattern.months.length > 0 ? true : !!(initial.valid_from || initial.valid_until),
   );
@@ -91,6 +97,11 @@ export function ServiceForm({
         source_snippet: snippet.trim() || null,
         last_verified_at: verified ? new Date().toISOString() : initial.last_verified_at,
         status: hidden ? 'retired' : 'live',
+        source_type: sourceType,
+        source_date: sourceDate || null,
+        rite: rite || null,
+        form: type === 'MASS' && (rite === '' || rite === 'ROMAN') ? form || null : null,
+        season_id: initial.season_id,
       });
     } catch (err) {
       setProblems([(err as Error).message]);
@@ -233,6 +244,40 @@ export function ServiceForm({
           )}
         </div>
       )}
+
+      {type === 'MASS' && (
+        <div className="grid2">
+          <label className="field">
+            Rite <span className="hint">Leave as the parish’s own unless this Mass differs</span>
+            <select value={rite} onChange={(e) => setRite(e.target.value as Rite | '')}>
+              <option value="">Same as parish</option>
+              {Object.entries(RITE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </label>
+          {(rite === '' || rite === 'ROMAN') && (
+            <label className="field">
+              Form
+              <select value={form} onChange={(e) => setForm(e.target.value as LiturgicalForm | '')}>
+                <option value="">Not specified (usually Ordinary Form)</option>
+                {Object.entries(FORM_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+
+      <div className="grid2">
+        <label className="field">
+          Checked against
+          <select value={sourceType} onChange={(e) => setSourceType(e.target.value as SourceType)}>
+            {Object.entries(SOURCE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          Date on the source <span className="hint">e.g. the bulletin’s Sunday</span>
+          <input type="date" value={sourceDate} onChange={(e) => setSourceDate(e.target.value)} />
+        </label>
+      </div>
 
       <div className="grid2">
         <label className="field">
