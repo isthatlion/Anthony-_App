@@ -1,3 +1,4 @@
+import { PLACES_ATTRIBUTION } from '@parish/shared/places';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { space, type, useColors } from '@/lib/theme';
@@ -28,11 +29,12 @@ export default function AboutScreen() {
         </Section>
         <Section title="Your privacy">
           Your location is used only on your phone to find nearby parishes. It is rounded to about 100 metres and is
-          never stored on our servers. Saved parishes are kept on this phone only. There is no account.
+          never stored on our servers. Postal codes and neighbourhoods are looked up on your phone. Saved parishes are kept on this phone only. There is no account.
         </Section>
         <Section title="Coverage">
           This first version covers parishes in the Archdiocese of Toronto. More dioceses will follow.
         </Section>
+        <Text style={[type.small, { color: c.muted }]}>{PLACES_ATTRIBUTION}</Text>
       </ScrollView>
     </SafeAreaView>
   );

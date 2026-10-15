@@ -20,6 +20,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./display": "./src/display.ts",
-    "./types": "./src/types.ts"
+    "./types": "./src/types.ts",
+    "./places": "./src/places.ts"
   }
 }

@@ -143,7 +143,7 @@ export default function NearbyScreen() {
               {origin ? 'Change location' : 'Find Mass, Confession and Adoration near you'}
             </Text>
             <Text style={[type.body, { color: c.muted }]}>
-              Your location stays on your phone. It is used only to find nearby parishes.
+              Use where you are now, or enter any address. Your location stays on your phone.
             </Text>
           </View>
           <LocationPicker onDone={() => setChanging(false)} />
