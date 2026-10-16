@@ -1,4 +1,4 @@
-import { SERVICE_LABELS, languageName } from '@parish/shared/display';
+import { SERVICE_LABELS, languageName, singleDate } from '@parish/shared/display';
 import {
   DAYS,
   DAY_NAMES,
@@ -31,21 +31,27 @@ export function ServiceForm({
   title,
   onSave,
   onCancel,
+  defaultDate,
 }: {
   initial: ServiceDraft;
   title: string;
+  /** Suggested date for "On one date", e.g. the first day of a season. */
+  defaultDate?: string;
   onSave: (row: Omit<ServiceRow, 'id' | 'parish_id' | 'confidence'>) => Promise<void>;
   onCancel: () => void;
 }) {
   const [type, setType] = useState<ServiceType>(initial.type);
-  const [pattern, setPattern] = useState<Pattern>(rruleToPattern(initial.rrule));
+  const initialDate = singleDate({ rrule: initial.rrule, validFrom: initial.valid_from, validUntil: initial.valid_until });
+  // "On one date" (e.g. Christmas Eve) is stored as FREQ=DAILY limited to that single day.
+  const [oneDate, setOneDate] = useState<string | null>(initialDate);
+  const [pattern, setPattern] = useState<Pattern>(initialDate ? { kind: 'weekly', days: ['SU'], months: [] } : rruleToPattern(initial.rrule));
   const [start, setStart] = useState(initial.start_local ?? '10:00');
   const [end, setEnd] = useState(endTime(initial.start_local ?? '10:00', initial.duration_min));
   const [language, setLanguage] = useState(initial.language ?? 'en');
   const [notes, setNotes] = useState(initial.notes ?? '');
   const [vigil, setVigil] = useState(initial.is_vigil);
-  const [validFrom, setValidFrom] = useState(initial.valid_from ?? '');
-  const [validUntil, setValidUntil] = useState(initial.valid_until ?? '');
+  const [validFrom, setValidFrom] = useState(initialDate ? '' : initial.valid_from ?? '');
+  const [validUntil, setValidUntil] = useState(initialDate ? '' : initial.valid_until ?? '');
   const [source, setSource] = useState(initial.source_url ?? '');
   const [snippet, setSnippet] = useState(initial.source_snippet ?? '');
   const [hidden, setHidden] = useState(initial.status !== 'live');
@@ -74,9 +80,12 @@ export function ServiceForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const checked: Pattern = oneDate !== null ? { kind: 'custom', rrule: 'FREQ=DAILY' } : pattern;
     const issues = checkServiceForm({
-      pattern, startLocal: start, durationMin: duration, notes, validFrom: validFrom || null, validUntil: validUntil || null,
+      pattern: checked, startLocal: start, durationMin: duration, notes,
+      validFrom: oneDate ?? (validFrom || null), validUntil: oneDate ?? (validUntil || null),
     });
+    if (oneDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(oneDate)) issues.push('Choose the date.');
     setProblems(issues);
     if (issues.length) return;
     setSaving(true);
@@ -84,15 +93,15 @@ export function ServiceForm({
       const none = pattern.kind === 'none';
       await onSave({
         type,
-        rrule: patternToRrule(pattern),
+        rrule: oneDate !== null ? 'FREQ=DAILY' : patternToRrule(pattern),
         start_local: none ? null : start,
         duration_min: none ? 30 : duration,
         language: language || null,
         notes: notes.trim() || null,
         is_vigil: type === 'MASS' && vigil,
         by_appointment: none && /appointment|request/i.test(notes),
-        valid_from: validFrom || null,
-        valid_until: validUntil || null,
+        valid_from: oneDate ?? (validFrom || null),
+        valid_until: oneDate ?? (validUntil || null),
         source_url: source.trim() || null,
         source_snippet: snippet.trim() || null,
         last_verified_at: verified ? new Date().toISOString() : initial.last_verified_at,
@@ -139,22 +148,33 @@ export function ServiceForm({
         <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>How often</legend>
         <div className="row">
           <label className="check">
-            <input type="radio" checked={pattern.kind === 'weekly'} onChange={() => setPattern({ kind: 'weekly', days: ['SU'], months })} />
+            <input type="radio" checked={oneDate === null && pattern.kind === 'weekly'} onChange={() => { setOneDate(null); setPattern({ kind: 'weekly', days: ['SU'], months }); }} />
             Every week
           </label>
           <label className="check">
-            <input type="radio" checked={pattern.kind === 'monthly'} onChange={() => setPattern({ kind: 'monthly', ordinal: 1, day: 'FR', months })} />
+            <input type="radio" checked={oneDate === null && pattern.kind === 'monthly'} onChange={() => { setOneDate(null); setPattern({ kind: 'monthly', ordinal: 1, day: 'FR', months }); }} />
             Once a month (e.g. First Friday)
           </label>
           <label className="check">
-            <input type="radio" checked={pattern.kind === 'none'} onChange={() => setPattern({ kind: 'none' })} />
+            <input type="radio" checked={oneDate === null && pattern.kind === 'none'} onChange={() => { setOneDate(null); setPattern({ kind: 'none' }); }} />
             No fixed time
+          </label>
+          <label className="check">
+            <input type="radio" checked={oneDate !== null} onChange={() => { setOneDate(defaultDate ?? ''); setPattern({ kind: 'weekly', days: ['SU'], months: [] }); }} />
+            On one date (Christmas Eve, Good Friday…)
           </label>
           {pattern.kind === 'custom' ? <span className="pill warn">Advanced rule</span> : null}
         </div>
       </fieldset>
 
-      {pattern.kind === 'weekly' && (
+      {oneDate !== null && (
+        <label className="field" style={{ maxWidth: 260 }}>
+          Date
+          <input type="date" value={oneDate} onChange={(e) => setOneDate(e.target.value)} required />
+        </label>
+      )}
+
+      {oneDate === null && pattern.kind === 'weekly' && (
         <div className="stack">
           <span className="small" style={{ fontWeight: 600 }}>On these days</span>
           <div className="days" role="group" aria-label="Days of the week">
@@ -173,7 +193,7 @@ export function ServiceForm({
         </div>
       )}
 
-      {pattern.kind === 'monthly' && (
+      {oneDate === null && pattern.kind === 'monthly' && (
         <div className="row">
           <select aria-label="Which week" value={pattern.ordinal} onChange={(e) => setPattern({ ...pattern, ordinal: Number(e.target.value) as Ordinal })} style={{ width: 140 }}>
             {Object.entries(ORDINAL_NAMES).map(([v, n]) => <option key={v} value={v}>{n}</option>)}
@@ -218,7 +238,7 @@ export function ServiceForm({
         <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={pattern.kind === 'none' ? 'Required: e.g. By appointment' : ''} />
       </label>
 
-      {pattern.kind !== 'none' && (
+      {pattern.kind !== 'none' && oneDate === null && (
         <div className="stack">
           <label className="check">
             <input type="checkbox" checked={showSeason} onChange={(e) => { setShowSeason(e.target.checked); if (!e.target.checked) { setMonths([]); setValidFrom(''); setValidUntil(''); } }} />

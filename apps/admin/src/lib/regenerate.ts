@@ -2,11 +2,11 @@ import { expandParish } from '@parish/shared/recurrence';
 import type { Occurrence, RecurringService, ScheduleException, Season } from '@parish/shared/types';
 import { must, supabase, type ExceptionRow, type SeasonRow, type ServiceRow } from './db';
 
-/** Same window as the nightly worker: yesterday through 60 days ahead, in the parish's zone. */
+/** Same window as the nightly worker: yesterday through 120 days ahead, in the parish's zone. */
 function windowFor(timezone: string, now = new Date()) {
   const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
   const day = (offset: number) => fmt.format(new Date(now.getTime() + offset * 86_400_000));
-  return { fromDate: day(-1), toDate: day(60) };
+  return { fromDate: day(-1), toDate: day(120) };
 }
 
 export function toRecurring(s: ServiceRow): RecurringService {

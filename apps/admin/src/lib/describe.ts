@@ -1,12 +1,14 @@
-import { SERVICE_LABELS, formatTime, formatTimeRange, showsRange } from '@parish/shared/display';
+import { SERVICE_LABELS, formatShortDate, formatTime, formatTimeRange, showsRange, singleDate } from '@parish/shared/display';
 import { DAY_NAMES, ORDINAL_NAMES, endTime, rruleToPattern } from '@parish/shared/schedule-form';
 import type { ServiceRow } from './db';
 
 /** "Saturday · 3:00–4:45 PM" style one-line description of a service, for lists and pickers. */
 export function describeService(s: ServiceRow): string {
+  const oneDate = singleDate({ rrule: s.rrule, validFrom: s.valid_from, validUntil: s.valid_until });
   const p = rruleToPattern(s.rrule);
-  const when =
-    p.kind === 'weekly'
+  const when = oneDate
+    ? formatShortDate(oneDate)
+    : p.kind === 'weekly'
       ? p.days.length === 5 && !p.days.includes('SA') && !p.days.includes('SU')
         ? 'Mon–Fri'
         : p.days.map((d) => (p.days.length > 1 ? DAY_NAMES[d].slice(0, 3) : DAY_NAMES[d])).join(', ')

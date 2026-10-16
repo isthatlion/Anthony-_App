@@ -21,6 +21,7 @@ function describe(s: ParishDetail['service'][number]): string {
     {
       type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
       language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
+      validFrom: s.valid_from, validUntil: s.valid_until,
     },
   ]);
   const rows = section?.rows ?? [];

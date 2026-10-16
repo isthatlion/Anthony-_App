@@ -76,7 +76,7 @@ Copy `.env.example` to `.env`. `.env` is git-ignored.
   `service_id` is null), `REPLACED` (new time on given dates), `ADDED` (one-offs, e.g. Good Friday
   confessions). ADDED survives a parish-wide cancellation, which is how Holy Week is modelled.
 - `npm run occurrences` expands everything into `service_occurrence` for yesterday through
-  60 days ahead. It runs **nightly and after any schedule edit**. The app's queries
+  120 days ahead. It runs **nightly and after any schedule edit**. The app's queries
   (`nearby_parishes`, `upcoming_services`) read only this table.
 - Times are resolved through the IANA timezone database, so DST is handled correctly. Keep Node
   and the Postgres image up to date, because zone rules do change (tzdata 2026c already has
@@ -192,7 +192,7 @@ That's all. Specifically:
 
 ### Nightly job
 
-`npm run occurrences` keeps a rolling 60-day window of upcoming dates. Edits in the admin site
+`npm run occurrences` keeps a rolling 120-day window of upcoming dates. Edits in the admin site
 update a parish immediately, but the job must still run **once a day** so the window moves
 forward. Locally, run it by hand. In production, schedule it (see PLAN.md, hosting).
 
@@ -220,6 +220,28 @@ forward. Locally, run it by hand. In production, schedule it (see PLAN.md, hosti
 - **Times** come from the server as parish-local wall-clock values, so the app never does
   timezone conversion.
 - **Report a wrong time** on every parish page (see the weekly routine).
+
+## Holy days, Holy Week and seasons
+
+- **Liturgical calendar** (`packages/shared/src/liturgical.ts`): Easter (Gregorian, Meeus/Jones/Butcher),
+  Ash Wednesday, Holy Week, the Triduum, Ascension, Pentecost, Corpus Christi, Christmas and other
+  feasts that commonly change schedules. **Canada:** the holy days of obligation besides Sundays are
+  Jan 1 and Dec 25; the Epiphany, the Ascension and Corpus Christi are moved to Sunday (CCCB, per
+  the Diocese of Peterborough's published list). Parishes on the Julian calendar enter their own
+  dates.
+- **App:** *Holy Days & Holy Week* (on the home screen) lists upcoming feasts. Each shows what's
+  happening nearby that day (or each day of Holy Week): special times highlighted, cancellations,
+  and regular times. At parishes that haven't announced anything for the feast, regular times are
+  flagged "Usual schedule. … times not announced yet, so please call to confirm."
+- **`day_schedule()`** (SQL) returns that: occurrences with exceptions applied, special times
+  entered for dates beyond the occurrence window ("planned"), and cancellations.
+- **Admin:** each parish has a **Seasons** section with templates (*Holy Week & Easter*,
+  *Christmas*, *Summer*, or custom, with dates filled in from the calendar). A season can replace
+  the regular schedule (all types or chosen ones) and holds its own times. Times can be *every week*,
+  *monthly*, or *on one date* (stored as `FREQ=DAILY` limited to that day). *Schedule changes* offer
+  quick dates for upcoming feasts.
+- The occurrence window is **120 days**, so Christmas times show from late August and Holy Week
+  times about four months ahead.
 
 ## Privacy
 

@@ -87,9 +87,11 @@ export default function ParishScreen() {
     () =>
       parish
         ? weeklySchedule(
-            parish.service.map((s) => ({
+            // Regular schedule only; seasons are shown separately below.
+            parish.service.filter((s) => !s.season_id).map((s) => ({
               type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
               language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
+                  validFrom: s.valid_from, validUntil: s.valid_until,
             })),
           )
         : [],
@@ -99,6 +101,10 @@ export default function ParishScreen() {
   const today = deviceLocalDate(now);
   const upcomingExceptions = (parish?.schedule_exception ?? [])
     .filter((e) => e.end_date >= today)
+    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+
+  const upcomingSeasons = (parish?.schedule_season ?? [])
+    .filter((x) => x.end_date >= today)
     .sort((a, b) => a.start_date.localeCompare(b.start_date));
 
   const sources = useMemo(() => {
@@ -215,7 +221,7 @@ export default function ParishScreen() {
       <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">Weekly schedule</Text>
       {(['MASS', 'CONFESSION', 'ADORATION', 'ROSARY'] as const).map((t) => {
         const section = sections.find((s) => s.type === t);
-        const services = parish.service.filter((s) => s.type === t);
+        const services = parish.service.filter((s) => s.type === t && !s.season_id);
         // The badge describes the least recently checked time in the section.
         const oldestService = services
           .filter((s) => s.last_verified_at)
@@ -268,6 +274,50 @@ export default function ParishScreen() {
           </Card>
         );
       })}
+
+      {upcomingSeasons.length ? (
+        <>
+          <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">Special schedules</Text>
+          {upcomingSeasons.map((season) => {
+            const rows = weeklySchedule(
+              parish.service
+                .filter((s) => s.season_id === season.id)
+                .map((s) => ({
+                  type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
+                  language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
+                  validFrom: s.valid_from, validUntil: s.valid_until,
+                })),
+            );
+            return (
+              <Card key={season.id}>
+                <View style={styles.sectionTitle}>
+                  <Ionicons name="calendar-outline" size={20} color={c.gold} />
+                  <Text style={[type.subheading, { color: c.text, flex: 1 }]}>{season.name}</Text>
+                </View>
+                <Text style={[type.small, { color: c.muted }]}>
+                  {formatDate(season.start_date)}
+                  {season.end_date !== season.start_date ? ` – ${formatDate(season.end_date)}` : ''}
+                  {season.replaces_regular ? ' · Replaces the regular schedule' : ''}
+                </Text>
+                {rows.length === 0 ? (
+                  <Text style={[type.body, { color: c.muted }]}>Times to be announced.</Text>
+                ) : (
+                  rows.map((sec) => (
+                    <View key={sec.type} style={{ gap: 2 }}>
+                      <Text style={[type.body, { color: c.text, fontWeight: '700' }]}>{sec.title}</Text>
+                      {sec.rows.map((row, i) => (
+                        <Text key={i} style={[type.body, { color: c.text }]}>
+                          {row.entries.length ? `${row.label}: ${row.entries.map((e) => e.time).join(', ')}` : row.label}
+                        </Text>
+                      ))}
+                    </View>
+                  ))
+                )}
+              </Card>
+            );
+          })}
+        </>
+      ) : null}
 
       {parish.notes ? <Text style={[type.body, { color: c.muted }]}>{parish.notes}</Text> : null}
 

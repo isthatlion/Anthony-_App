@@ -7,7 +7,7 @@ describe('windowFor', () => {
     // 2026-10-31T02:00Z is still Friday Oct 30 in Toronto.
     expect(windowFor('America/Toronto', new Date('2026-10-31T02:00:00Z'))).toEqual({
       fromDate: '2026-10-29',
-      toDate: '2026-12-29',
+      toDate: '2027-02-27',
     });
   });
 });

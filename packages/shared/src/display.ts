@@ -177,6 +177,20 @@ export interface ScheduleService {
   notes: string | null;
   isVigil: boolean;
   byAppointment: boolean;
+  /** When both are the same date, the service happens on that one date (e.g. Christmas Eve). */
+  validFrom?: LocalDate | null;
+  validUntil?: LocalDate | null;
+}
+
+/** A service that happens on exactly one date: `FREQ=DAILY` limited to a single day. */
+export function singleDate(s: { rrule: string | null; validFrom?: LocalDate | null; validUntil?: LocalDate | null }): LocalDate | null {
+  return s.rrule?.toUpperCase() === 'FREQ=DAILY' && s.validFrom && s.validFrom === s.validUntil ? s.validFrom : null;
+}
+
+/** `2026-12-24` → `Thu, Dec 24`. */
+export function formatShortDate(d: LocalDate): string {
+  const [, m, day] = d.split('-').map(Number) as [number, number, number];
+  return `${weekdayOf(d).slice(0, 3)}, ${MONTHS[m - 1]} ${day}`;
 }
 
 export interface ScheduleEntry {
@@ -263,6 +277,7 @@ export function weeklySchedule(services: ScheduleService[]): ScheduleSection[] {
     type Timed = ScheduleEntry & { sort: number };
     const perDay = new Map<DayCode, Timed[]>(DAY_CODES.map((d) => [d, []]));
     const monthly = new Map<string, Timed[]>();
+    const dated = new Map<LocalDate, Timed[]>();
     const untimed: ScheduleRow[] = [];
 
     for (const s of ofType) {
@@ -272,6 +287,7 @@ export function weeklySchedule(services: ScheduleService[]): ScheduleSection[] {
       }
       const rule = parseRule(s.rrule);
       const start = s.startLocal.slice(0, 5);
+      const oneDate = singleDate(s);
       const time = showsRange(type)
         ? formatTimeRange(start, fromMinutes(minutesOf(start) + s.durationMin))
         : formatTime(start);
@@ -283,6 +299,10 @@ export function weeklySchedule(services: ScheduleService[]): ScheduleSection[] {
       );
       const entry: Timed = { time, language: s.language, note, sort: minutesOf(start) };
 
+      if (oneDate) {
+        dated.set(oneDate, [...(dated.get(oneDate) ?? []), entry]);
+        continue;
+      }
       for (const d of rule.plainDays) perDay.get(d)!.push(entry);
       for (const { ord, day } of rule.ordinalDays) {
         const label = `${ORDINALS[ord] ?? ord} ${DAY_LONG[day]}`;
@@ -317,6 +337,9 @@ export function weeklySchedule(services: ScheduleService[]): ScheduleSection[] {
     }
     flush();
 
+    for (const [date, entries] of [...dated.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      rows.push({ label: formatShortDate(date), entries: strip(entries) });
+    }
     for (const [label, entries] of monthly) rows.push({ label, entries: strip(entries) });
     rows.push(...untimed);
     sections.push({ type, title: SECTION_ORDER.includes(type) ? SERVICE_LABELS[type] : type, rows });

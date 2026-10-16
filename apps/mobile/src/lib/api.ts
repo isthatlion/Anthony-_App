@@ -191,6 +191,19 @@ export interface ParishService {
   confidence: number | null;
   rite: string | null;
   form: 'ORDINARY' | 'EXTRAORDINARY' | null;
+  season_id: string | null;
+  valid_from: string | null;
+  valid_until: string | null;
+}
+
+export interface ParishSeason {
+  id: string;
+  name: string;
+  occasion: string | null;
+  start_date: string;
+  end_date: string;
+  replaces_regular: boolean;
+  replaced_types: ServiceType[] | null;
 }
 
 export interface ParishException {
@@ -234,18 +247,21 @@ export interface ParishDetail {
   last_verified_at: string | null;
   service: ParishService[];
   schedule_exception: ParishException[];
+  schedule_season: ParishSeason[];
   upcoming: ParishOccurrence[];
 }
 
 export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
-  return withOfflineCache(`parish:v2:${slug}`, async () => {
+  return withOfflineCache(`parish:v4:${slug}`, async () => {
     const { data, error } = await supabase
       .from('parish')
       .select(
         `id, slug, name, address_line, city, province, postal_code, lat, lng, phone, website, languages,
          notes, rite, source_url, last_verified_at,
          service ( id, type, rrule, start_local, duration_min, language, notes, is_vigil, by_appointment,
-                   source_url, source_type, source_date, last_verified_at, confidence, rite, form ),
+                   source_url, source_type, source_date, last_verified_at, confidence, rite, form, season_id,
+                   valid_from, valid_until ),
+         schedule_season ( id, name, occasion, start_date, end_date, replaces_regular, replaced_types ),
          schedule_exception ( id, kind, start_date, end_date, start_local, service_type, reason, source_url )`,
       )
       .eq('slug', slug)
@@ -314,4 +330,61 @@ export async function submitCorrection(r: {
     // Messages raised by the database for the user (validation, too many reports) are readable.
     throw new Error(error.code === 'P0001' || error.code === '22023' ? error.message : "We couldn't send your report. Please try again.");
   }
+}
+
+export interface DayScheduleRow {
+  row_kind: 'service' | 'planned' | 'cancelled';
+  occurrence_id: number | null;
+  parish_id: string;
+  parish_slug: string;
+  parish_name: string;
+  address_line: string;
+  city: string;
+  phone: string | null;
+  website: string | null;
+  lat: number;
+  lng: number;
+  distance_m: number;
+  type: ServiceType | null;
+  rite: string;
+  form: 'ORDINARY' | 'EXTRAORDINARY' | null;
+  language: string | null;
+  local_date: string;
+  local_start: string | null;
+  local_end: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  is_special: boolean;
+  special_kind: 'CANCELLED' | 'REPLACED' | 'ADDED' | null;
+  reason: string | null;
+  occasion: string | null;
+  source_url: string | null;
+  source_type: string | null;
+  source_date: string | null;
+  last_verified_at: string | null;
+  verification_state: VerificationState;
+}
+
+/** Everything near the user on the given dates (e.g. Christmas Eve, Holy Week), with specials and cancellations. */
+export function fetchDaySchedule(
+  origin: Origin,
+  from: string,
+  to: string,
+  type: ServiceType | null,
+): Promise<Cached<Widened<DayScheduleRow>>> {
+  return withOfflineCache(`v1:day:${origin.lat.toFixed(3)},${origin.lng.toFixed(3)}:${from}:${to}:${type ?? '*'}`, () =>
+    widen(NEARBY_RADII_KM, 3, async (radiusKm) => {
+      const { data, error } = await supabase.rpc('day_schedule', {
+        p_lat: origin.lat,
+        p_lng: origin.lng,
+        p_from: from,
+        p_to: to,
+        p_radius_km: radiusKm,
+        p_types: type ? [type] : null,
+        p_limit: 300,
+      });
+      if (error) throw error;
+      return data as DayScheduleRow[];
+    }),
+  );
 }

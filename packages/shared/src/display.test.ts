@@ -112,6 +112,18 @@ describe('weeklySchedule', () => {
     ]);
   });
 
+  it('labels one-date services by their date (Christmas schedule)', () => {
+    const [mass] = weeklySchedule([
+      svc({ rrule: 'FREQ=DAILY', startLocal: '22:00', validFrom: '2026-12-24', validUntil: '2026-12-24' }),
+      svc({ rrule: 'FREQ=DAILY', startLocal: '16:00', validFrom: '2026-12-24', validUntil: '2026-12-24' }),
+      svc({ rrule: 'FREQ=DAILY', startLocal: '09:00', validFrom: '2026-12-25', validUntil: '2026-12-25' }),
+    ]);
+    expect(mass!.rows.map((r) => [r.label, r.entries.map((e) => e.time).join(', ')])).toEqual([
+      ['Thu, Dec 24', '4:00 PM, 10:00 PM'],
+      ['Fri, Dec 25', '9:00 AM'],
+    ]);
+  });
+
   it('handles DAILY, seasonal and fortnightly qualifiers', () => {
     const [s] = weeklySchedule([
       svc({ type: 'ROSARY', rrule: 'FREQ=DAILY', startLocal: '11:45' }),

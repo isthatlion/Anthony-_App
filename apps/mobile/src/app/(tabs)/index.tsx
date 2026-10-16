@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { describeWhen, formatDistance, serviceLabel, showsRange } from '@parish/shared/display';
+import { describeWhen, deviceLocalDate, formatDay, formatDistance, serviceLabel, showsRange } from '@parish/shared/display';
+import { upcomingFeasts } from '@parish/shared/liturgical';
 import type { ServiceType } from '@parish/shared/types';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -78,6 +79,10 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
     return () => clearInterval(t);
   }, []);
 
+  const today = deviceLocalDate(now);
+  const nextFeast = upcomingFeasts(today, 400)[0]!;
+  const feastWhen = formatDay(nextFeast.date, today);
+
   const nextByType = useMemo(() => {
     const m = new Map<ServiceType, UpcomingService>();
     const nowIso = now.toISOString();
@@ -150,6 +155,22 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
             </Pressable>
           );
         })}
+
+        <Pressable
+          onPress={() => router.push('/holy-days')}
+          accessibilityRole="button"
+          accessibilityLabel={`Holy Days and Holy Week. Next: ${nextFeast.name}, ${feastWhen}`}
+          style={({ pressed }) => [styles.question, { backgroundColor: c.surface, borderColor: c.gold, opacity: pressed ? 0.8 : 1 }]}
+        >
+          <View style={[styles.iconWrap, { backgroundColor: c.accentSoft }]}>
+            <Ionicons name="calendar-outline" size={28} color={c.gold} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[type.heading, { color: c.text }]}>Holy Days & Holy Week</Text>
+            <Text style={[type.small, { color: c.muted }]}>Next: {nextFeast.name} · {feastWhen}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={22} color={c.muted} />
+        </Pressable>
 
         <Button
           label="Browse parishes near you"

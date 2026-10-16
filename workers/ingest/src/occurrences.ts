@@ -18,7 +18,8 @@ import {
 import { connect, type Sql } from './db.js';
 
 export const WINDOW_PAST_DAYS = 1;
-export const WINDOW_FUTURE_DAYS = 60;
+// 120 days so Christmas and Holy Week schedules show well ahead of time.
+export const WINDOW_FUTURE_DAYS = 120;
 
 interface ServiceRow {
   id: string; parish_id: string; type: ServiceType; language: string | null; rrule: string | null;

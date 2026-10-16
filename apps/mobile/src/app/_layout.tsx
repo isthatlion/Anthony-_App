@@ -24,6 +24,8 @@ export default function RootLayout() {
           <Stack.Screen name="parish/[slug]" options={{ title: '' }} />
           <Stack.Screen name="report" options={{ title: 'Report a problem', presentation: 'modal' }} />
           <Stack.Screen name="services/[type]" options={{ title: '' }} />
+          <Stack.Screen name="holy-days/index" options={{ title: '' }} />
+          <Stack.Screen name="holy-days/[id]" options={{ title: '' }} />
         </Stack>
       </FavouritesProvider>
     </OriginProvider>

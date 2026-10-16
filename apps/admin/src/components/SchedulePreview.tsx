@@ -25,11 +25,13 @@ export function SchedulePreview({
   seasons?: SeasonRow[];
 }) {
   const [now] = useState(() => new Date());
-  const live = services.filter((s) => s.status === 'live');
+  // The weekly view shows the regular schedule; seasonal times appear in the dates on the right.
+  const live = services.filter((s) => s.status === 'live' && !s.season_id);
   const sections = weeklySchedule(
     live.map((s) => ({
       type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
       language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
+      validFrom: s.valid_from, validUntil: s.valid_until,
     })),
   );
   let upcoming: ReturnType<typeof expandForPreview> = [];

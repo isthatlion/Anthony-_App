@@ -8,6 +8,7 @@ import { geocodeAddress, type GeocodeHit } from '../lib/geocode';
 import { SchedulePreview } from '../components/SchedulePreview';
 import { describeService } from '../lib/describe';
 import { ServiceForm } from '../components/ServiceForm';
+import { SeasonsEditor } from '../components/SeasonsEditor';
 import { SourcesEditor } from '../components/SourcesEditor';
 import { draftFrom, emptyDraft } from '../lib/drafts';
 import {
@@ -182,7 +183,9 @@ export function ParishEdit() {
   };
 
   const grouped = useMemo(
-    () => SERVICE_TYPES.map((t) => ({ type: t, items: services.filter((s) => s.type === t) })).filter((g) => g.items.length),
+    // Regular times only; seasonal ones are listed under their season.
+    () =>
+      SERVICE_TYPES.map((t) => ({ type: t, items: services.filter((s) => s.type === t && !s.season_id) })).filter((g) => g.items.length),
     [services],
   );
 
@@ -389,6 +392,14 @@ export function ParishEdit() {
               </div>
             ))}
           </section>
+
+          <SeasonsEditor
+            parishId={id!}
+            parishLanguage={details.languages[0] ?? 'en'}
+            seasons={seasons}
+            services={services}
+            onChange={afterScheduleChange}
+          />
 
           {/* ---------------- One-off changes ---------------- */}
           <section className="card">

@@ -1,5 +1,6 @@
 import { SERVICE_LABELS, formatTime } from '@parish/shared/display';
 import { durationBetween, endTime } from '@parish/shared/schedule-form';
+import { upcomingFeasts, type FeastOccasion } from '@parish/shared/liturgical';
 import { SERVICE_TYPES, type ExceptionKind, type ServiceType } from '@parish/shared/types';
 import { useState } from 'react';
 import type { ExceptionRow, Occasion, ServiceRow } from '../lib/db';
@@ -34,6 +35,14 @@ export function ExceptionForm({
   const [source, setSource] = useState('');
   const [sourceDate, setSourceDate] = useState('');
   const [occasion, setOccasion] = useState<Occasion | ''>('');
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const feasts = upcomingFeasts(today, 200).filter((f) => f.name !== 'Palm Sunday' && f.name !== 'Holy Week').slice(0, 8);
+  const pickFeast = (f: { name: string; date: string; endDate: string; occasion: FeastOccasion }) => {
+    setFrom(f.date);
+    setUntil(f.endDate !== f.date ? f.endDate : '');
+    setOccasion(f.occasion);
+    if (!reason) setReason(f.name);
+  };
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -103,6 +112,16 @@ export function ExceptionForm({
         </label>
       )}
 
+      <div className="stack" style={{ gap: 4 }}>
+        <span className="small muted">Quick dates:</span>
+        <div className="row" style={{ gap: 6 }}>
+          {feasts.map((f) => (
+            <button key={f.id} type="button" className="quiet" onClick={() => pickFeast(f)}>
+              {f.name} ({f.date.slice(5).replace('-', '/')})
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="grid2">
         <label className="field">Date <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} required /></label>
         <label className="field">Until <span className="hint">Optional, for several days</span><input type="date" value={until} onChange={(e) => setUntil(e.target.value)} /></label>
