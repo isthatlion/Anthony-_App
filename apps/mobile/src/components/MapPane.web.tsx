@@ -1,6 +1,7 @@
 // react-native-maps has no web implementation. The web build exists only for quick
 // previews during development, so maps are replaced by a plain note.
 import { StyleSheet, Text, View } from 'react-native';
+import { t } from '@parish/shared/strings';
 import type { Origin } from '@/lib/location';
 import { radius, space, type, useColors } from '@/lib/theme';
 import type { MapPin } from './MapPane';
@@ -12,7 +13,7 @@ export function MapPane({ pins }: { origin: Origin; pins: MapPin[] }) {
   return (
     <View style={[styles.box, { backgroundColor: c.surfaceAlt }]}>
       <Text style={[type.body, { color: c.muted, textAlign: 'center' }]}>
-        The map is available in the mobile app ({pins.length} parishes).
+        {t.parishes.mapWebOnly(pins.length)}
       </Text>
     </View>
   );

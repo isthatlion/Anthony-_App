@@ -1,12 +1,13 @@
 import { SERVICE_LABELS, languageName, serviceNoun } from '@parish/shared/display';
+import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OccurrenceCard, ParishCard, UnlistedRow } from '@/components/cards';
 import { LocationGate, LocationRow } from '@/components/LocationGate';
 import { MapPane, type MapPin } from '@/components/MapPane';
-import { Banner, Chip, Segmented } from '@/components/ui';
+import { Banner, Chip, Loading, Segmented } from '@/components/ui';
 import {
   NEARBY_RADII_KM,
   UPCOMING_RADII_KM,
@@ -36,9 +37,9 @@ const TYPES: ServiceType[] = ['MASS', 'CONFESSION', 'ADORATION', 'ROSARY'];
 
 function timeAgo(ts: number) {
   const mins = Math.round((Date.now() - ts) / 60_000);
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 60) return t.offline.minutesAgo(mins);
   const h = Math.round(mins / 60);
-  return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+  return h < 24 ? t.offline.hoursAgo(h) : t.offline.daysAgo(Math.round(h / 24));
 }
 
 export default function ParishesScreen() {
@@ -104,7 +105,7 @@ function ParishesView({ origin, onChangeLocation }: { origin: Origin; onChangeLo
           nearbyKm: r?.nearbyKm ?? NEARBY_RADII_KM[0]!,
           upcomingKm: r?.upcomingKm ?? UPCOMING_RADII_KM[0]!,
           savedAt: null,
-          error: "We couldn't load parishes. Check your internet connection and try again.",
+          error: t.errors.loadParishes,
         }));
       });
     return () => {
@@ -158,17 +159,17 @@ function ParishesView({ origin, onChangeLocation }: { origin: Origin; onChangeLo
   const header = (
     <View style={{ gap: space.md, paddingBottom: space.md }}>
       <View>
-        <Text style={[type.title, { color: c.text }]}>Parishes</Text>
+        <Text style={[type.title, { color: c.text }]}>{t.parishes.title}</Text>
         <LocationRow origin={origin} onChange={onChangeLocation} />
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        <Chip label="All" selected={serviceType === null} onPress={() => setServiceType(null)} />
-        {TYPES.map((t) => (
-          <Chip key={t} label={SERVICE_LABELS[t]} selected={serviceType === t} onPress={() => setServiceType(serviceType === t ? null : t)} />
+        <Chip label={t.parishes.all} selected={serviceType === null} onPress={() => setServiceType(null)} />
+        {TYPES.map((st) => (
+          <Chip key={st} label={SERVICE_LABELS[st]} selected={serviceType === st} onPress={() => setServiceType(serviceType === st ? null : st)} />
         ))}
         <Chip
-          label={language ? languageName(language) : 'Any language'}
+          label={language ? languageName(language) : t.common.anyLanguage}
           icon="language"
           selected={!!language}
           onPress={() => setShowLanguages((s) => !s)}
@@ -177,7 +178,7 @@ function ParishesView({ origin, onChangeLocation }: { origin: Origin; onChangeLo
 
       {showLanguages && (
         <View style={[styles.langBox, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Chip label="Any language" selected={!language} onPress={() => { setLanguage(null); setShowLanguages(false); }} />
+          <Chip label={t.common.anyLanguage} selected={!language} onPress={() => { setLanguage(null); setShowLanguages(false); }} />
           {languages.map((l) => (
             <Chip key={l} label={languageName(l)} selected={language === l} onPress={() => { setLanguage(l); setShowLanguages(false); }} />
           ))}
@@ -188,39 +189,39 @@ function ParishesView({ origin, onChangeLocation }: { origin: Origin; onChangeLo
         value={view}
         onChange={setView}
         options={[
-          { value: 'parishes', label: 'Parishes', icon: 'business-outline' },
-          { value: 'upcoming', label: 'Up next', icon: 'time-outline' },
+          { value: 'parishes', label: t.parishes.title, icon: 'business-outline' },
+          { value: 'upcoming', label: t.parishes.upNext, icon: 'time-outline' },
         ]}
       />
       <Segmented
         value={layout}
         onChange={setLayout}
         options={[
-          { value: 'list', label: 'List', icon: 'list' },
-          { value: 'map', label: 'Map', icon: 'map-outline' },
+          { value: 'list', label: t.parishes.list, icon: 'list' },
+          { value: 'map', label: t.parishes.map, icon: 'map-outline' },
         ]}
       />
 
       {view === 'parishes' && result && result.nearbyKm > NEARBY_RADII_KM[0]! && (
         <Text style={[type.small, { color: c.muted }]}>
-          Few parishes nearby, so we searched up to {result.nearbyKm} km.
+          {t.parishes.widened(result.nearbyKm)}
         </Text>
       )}
-      {savedAt ? <Banner icon="cloud-offline-outline" text={`You're offline. Showing results saved ${timeAgo(savedAt)}.`} /> : null}
+      {savedAt ? <Banner icon="cloud-offline-outline" text={t.offline.lastSavedAgo(timeAgo(savedAt))} /> : null}
       {error ? <Banner icon="alert-circle" text={error} /> : null}
       {view === 'upcoming' && (
         <Text style={[type.small, { color: c.muted }]}>
-          {serviceType ? SERVICE_LABELS[serviceType] : 'Everything'} in the next 7 days within {result?.upcomingKm ?? UPCOMING_RADII_KM[0]} km, soonest first.
+          {t.parishes.upNextDetail(serviceType ? SERVICE_LABELS[serviceType] : t.service.everything, result?.upcomingKm ?? UPCOMING_RADII_KM[0]!)}
         </Text>
       )}
     </View>
   );
 
   const empty = loading ? (
-    <ActivityIndicator style={{ marginTop: space.xl }} />
+    <Loading style={{ marginTop: space.lg, alignSelf: 'center' }} />
   ) : (
     <Text style={[type.body, { color: c.muted, textAlign: 'center', marginTop: space.xl }]}>
-      Nothing found nearby. Try another filter or location.
+      {t.parishes.nothing}
     </Text>
   );
 
@@ -259,9 +260,9 @@ function ParishesView({ origin, onChangeLocation }: { origin: Origin; onChangeLo
           ListFooterComponent={
             (serviceType || language) && notPublished.length ? (
               <View style={{ gap: space.md, marginTop: space.lg }}>
-                <Text style={[type.heading, { color: c.text, fontFamily: serif }]}>Also nearby</Text>
+                <Text style={[type.heading, { color: c.text, fontFamily: serif }]}>{t.common.alsoNearby}</Text>
                 <Text style={[type.small, { color: c.muted }]}>
-                  We don’t have {serviceType ? serviceNoun(serviceType) : 'these'} times for these parishes. Call to check.
+                  {serviceType ? t.results.unlisted(serviceNoun(serviceType)) : t.results.unlistedAny}
                 </Text>
                 {notPublished.slice(0, 8).map((p) => (
                   <UnlistedRow key={p.id} parish={p} filterType={serviceType} />

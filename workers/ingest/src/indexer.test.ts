@@ -7,10 +7,10 @@ import { applyEntries, readerFor } from './indexer.js';
 describe('parseRobots', () => {
   it('collects Disallow rules for * and for us', () => {
     const txt = 'User-agent: Googlebot\nDisallow: /private\n\nUser-agent: *\nDisallow: /admin\nDisallow: /search # no\n';
-    expect(parseRobots(txt, 'ParishFinderIndexer')).toEqual(['/admin', '/search']);
+    expect(parseRobots(txt, 'AnthonyIndexer')).toEqual(['/admin', '/search']);
   });
   it('allows everything when nothing applies', () => {
-    expect(parseRobots('User-agent: Googlebot\nDisallow: /', 'ParishFinderIndexer')).toEqual([]);
+    expect(parseRobots('User-agent: Googlebot\nDisallow: /', 'AnthonyIndexer')).toEqual([]);
   });
 });
 

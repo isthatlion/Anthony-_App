@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { deviceLocalDate, trustBadge, type SourceType, type VerificationState } from '@parish/shared/display';
 import { StyleSheet, Text, View } from 'react-native';
+import { t } from '@parish/shared/strings';
 import { openWebsite } from '@/lib/links';
-import { type, useColors } from '@/lib/theme';
+import { font, type, useColors } from '@/lib/theme';
 
 /** "Verified from this week's bulletin · Source" — shown on every listing. */
 export function TrustBadge({
@@ -25,7 +26,7 @@ export function TrustBadge({
     { state, sourceType: sourceType as SourceType | null, sourceDate, verifiedAt },
     deviceLocalDate(now),
   );
-  const color = badge.tone === 'warning' ? c.warningText : badge.tone === 'good' ? c.nowText : c.muted;
+  const color = badge.tone === 'warning' ? c.warningText : badge.tone === 'good' ? c.success : c.muted;
   const icon = badge.tone === 'warning' ? 'alert-circle-outline' : badge.tone === 'good' ? 'shield-checkmark-outline' : 'checkmark-circle-outline';
   return (
     <View style={styles.row}>
@@ -36,10 +37,10 @@ export function TrustBadge({
           <Text
             onPress={() => openWebsite(sourceUrl)}
             accessibilityRole="link"
-            accessibilityLabel="Open the source"
-            style={{ color: c.accent, fontWeight: '600' }}
+            accessibilityLabel={t.trust.openSource}
+            style={{ color: c.primary, fontFamily: font.bold }}
           >
-            {'  '}Source ↗
+            {`  ${t.trust.source} ↗`}
           </Text>
         ) : null}
       </Text>

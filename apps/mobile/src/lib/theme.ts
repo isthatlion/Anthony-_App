@@ -1,60 +1,36 @@
-import { Platform, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
+import { dark, light, type Colors } from './palette';
 
-const light = {
-  background: '#F7F4EE',
-  surface: '#FFFFFF',
-  surfaceAlt: '#EFEAE0',
-  text: '#1E2433',
-  muted: '#5B6170',
-  border: '#E2DBCE',
-  accent: '#23407A',
-  onAccent: '#FFFFFF',
-  accentSoft: '#E3E9F5',
-  gold: '#8A6D25',
-  warningBg: '#FFF3D6',
-  warningText: '#6E4B00',
-  nowBg: '#E3F1E6',
-  nowText: '#235C30',
-  danger: '#9B2C2C',
-};
-
-const dark: typeof light = {
-  background: '#12151C',
-  surface: '#1B1F29',
-  surfaceAlt: '#232836',
-  text: '#EEF0F4',
-  muted: '#A7ADBA',
-  border: '#2E3443',
-  accent: '#9DB7F0',
-  onAccent: '#0E1730',
-  accentSoft: '#22304F',
-  gold: '#D9BE77',
-  warningBg: '#3A2F14',
-  warningText: '#F2D58C',
-  nowBg: '#183323',
-  nowText: '#9AD9A8',
-  danger: '#F08A8A',
-};
-
-export type Colors = typeof light;
+export type { Colors };
 
 export function useColors(): Colors {
   return useColorScheme() === 'dark' ? dark : light;
 }
 
-/** Serif for headings: calm and traditional, but body text stays in the readable system font. */
-export const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' });
+/**
+ * Merriweather for headings (warm, sturdy serif); Atkinson Hyperlegible for body text and
+ * times (designed for low-vision readers). Loaded in the root layout. Custom fonts don't
+ * respond to fontWeight, so bold text uses `font.bold` rather than fontWeight.
+ */
+export const font = {
+  serif: 'Merriweather_700Bold',
+  regular: 'AtkinsonHyperlegible_400Regular',
+  bold: 'AtkinsonHyperlegible_700Bold',
+};
+
+/** Back-compatible alias for headings. */
+export const serif = font.serif;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };
 
 /** Sizes are generous: many users are older. System font scaling stays on. */
 export const type = {
-  title: { fontSize: 28, lineHeight: 34, fontFamily: serif },
-  heading: { fontSize: 22, lineHeight: 28, fontFamily: serif },
-  subheading: { fontSize: 19, lineHeight: 25, fontWeight: '600' as const },
-  body: { fontSize: 17, lineHeight: 24 },
-  small: { fontSize: 15, lineHeight: 21 },
+  title: { fontSize: 28, lineHeight: 36, fontFamily: font.serif },
+  heading: { fontSize: 22, lineHeight: 29, fontFamily: font.serif },
+  subheading: { fontSize: 19, lineHeight: 25, fontFamily: font.bold },
+  body: { fontSize: 18, lineHeight: 25, fontFamily: font.regular },
+  small: { fontSize: 16, lineHeight: 22, fontFamily: font.regular },
 };
 
 /** Minimum touch target (points). */

@@ -1,20 +1,21 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { describeWhen, deviceLocalDate, formatDay, formatDistance, serviceLabel, showsRange } from '@parish/shared/display';
 import { upcomingFeasts } from '@parish/shared/liturgical';
+import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LocationGate, LocationRow } from '@/components/LocationGate';
 import type { IconName } from '@/components/ui';
-import { Banner, Button } from '@/components/ui';
+import { Banner, Button, Loading } from '@/components/ui';
 import { fetchUpcoming, type UpcomingService } from '@/lib/api';
 import { checkSavedChanges } from '@/lib/changes';
 import { useFavourites } from '@/lib/favourites';
 import type { Origin } from '@/lib/location';
 import { configError } from '@/lib/supabase';
-import { radius, space, TAP, type, useColors } from '@/lib/theme';
+import { font, radius, space, TAP, type, useColors } from '@/lib/theme';
 
 interface Question {
   type: ServiceType;
@@ -23,10 +24,10 @@ interface Question {
 }
 
 const QUESTIONS: Question[] = [
-  { type: 'MASS', title: 'Next Mass', icon: 'book-outline' },
-  { type: 'CONFESSION', title: 'Next Confession', icon: 'chatbubbles-outline' },
-  { type: 'ADORATION', title: 'Adoration now or soon', icon: 'sunny-outline' },
-  { type: 'ROSARY', title: 'Rosary', icon: 'ellipse-outline' },
+  { type: 'MASS', title: t.home.questions.MASS!, icon: 'book-outline' },
+  { type: 'CONFESSION', title: t.home.questions.CONFESSION!, icon: 'chatbubbles-outline' },
+  { type: 'ADORATION', title: t.home.questions.ADORATION!, icon: 'sunny-outline' },
+  { type: 'ROSARY', title: t.home.questions.ROSARY!, icon: 'ellipse-outline' },
 ];
 
 export default function HomeScreen() {
@@ -114,7 +115,7 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
         refreshControl={<RefreshControl refreshing={loading && !!summary} onRefresh={() => setTick((t) => t + 1)} />}
       >
         <View>
-          <Text style={[type.title, { color: c.text }]} accessibilityRole="header">What are you looking for?</Text>
+          <Text style={[type.title, { color: c.text }]} accessibilityRole="header">{t.home.title}</Text>
           <LocationRow origin={origin} onChange={onChangeLocation} />
         </View>
 
@@ -122,18 +123,18 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
           <Pressable
             onPress={() => router.push('/favourites')}
             accessibilityRole="button"
-            style={[styles.changes, { backgroundColor: c.warningBg, borderColor: c.gold }]}
+            style={[styles.changes, { backgroundColor: c.warningBg, borderColor: c.highlight }]}
           >
             <Ionicons name="notifications-outline" size={22} color={c.warningText} />
-            <Text style={[type.body, { color: c.warningText, flex: 1, fontWeight: '600' }]}>
-              Times changed at {changedCount} of your saved parishes. Tap to see.
+            <Text style={[type.body, { color: c.warningText, flex: 1, fontFamily: font.bold }]}>
+              {t.home.changedAtSaved(changedCount)}
             </Text>
             <Ionicons name="chevron-forward" size={20} color={c.warningText} />
           </Pressable>
         ) : null}
-        {summary?.savedAt ? <Banner icon="cloud-offline-outline" text="You're offline. Showing the last times we saved." /> : null}
+        {summary?.savedAt ? <Banner icon="cloud-offline-outline" text={t.offline.lastSaved} /> : null}
         {summary?.error && !summary.rows ? (
-          <Banner icon="alert-circle" text="We couldn't load times. Check your internet connection." />
+          <Banner icon="alert-circle" text={t.errors.loadTimes} />
         ) : null}
 
         {QUESTIONS.map((q) => {
@@ -150,8 +151,8 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
           const hint = !summary
             ? null
             : when && next
-              ? `${when.inProgress ? 'Happening now' : `${when.day} · ${when.time}`} · ${next.parish_name} · ${formatDistance(next.distance_m)}`
-              : 'Nothing in the next 7 days nearby that we know of';
+              ? `${when.inProgress ? t.when.happeningNow : `${when.day} · ${when.time}`} · ${next.parish_name} · ${formatDistance(next.distance_m)}`
+              : t.home.nothingThisWeek;
           return (
             <Pressable
               key={q.type}
@@ -160,19 +161,19 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
               accessibilityLabel={`${q.title}. ${hint ?? ''}`}
               style={({ pressed }) => [
                 styles.question,
-                { backgroundColor: c.surface, borderColor: when?.inProgress ? c.nowText : c.border, opacity: pressed ? 0.8 : 1 },
+                { backgroundColor: c.surface, borderColor: when?.inProgress ? c.accentText : c.border, opacity: pressed ? 0.8 : 1 },
               ]}
             >
-              <View style={[styles.iconWrap, { backgroundColor: c.accentSoft }]}>
-                <Ionicons name={q.icon} size={28} color={c.accent} />
+              <View style={[styles.iconWrap, { backgroundColor: c.primarySoft }]}>
+                <Ionicons name={q.icon} size={28} color={c.primary} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[type.heading, { color: c.text }]}>{q.title}</Text>
                 {hint === null ? (
-                  <ActivityIndicator style={{ alignSelf: 'flex-start' }} />
+                  <Loading />
                 ) : (
-                  <Text style={[type.small, { color: when?.inProgress ? c.nowText : c.muted, fontWeight: when?.inProgress ? '700' : '400' }]}>
-                    {next && next.type === 'MASS' && serviceLabel(next.type, next.rite, next.form) !== 'Mass'
+                  <Text style={[type.small, { color: when?.inProgress ? c.accentText : c.muted, fontFamily: when?.inProgress ? font.bold : font.regular }]}>
+                    {next && next.type === 'MASS' && serviceLabel(next.type, next.rite, next.form) !== t.service.label.MASS
                       ? `${serviceLabel(next.type, next.rite, next.form)} · `
                       : ''}
                     {hint}
@@ -187,21 +188,21 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
         <Pressable
           onPress={() => router.push('/holy-days')}
           accessibilityRole="button"
-          accessibilityLabel={`Holy Days and Holy Week. Next: ${nextFeast.name}, ${feastWhen}`}
-          style={({ pressed }) => [styles.question, { backgroundColor: c.surface, borderColor: c.gold, opacity: pressed ? 0.8 : 1 }]}
+          accessibilityLabel={t.home.holyDaysA11y(nextFeast.name, feastWhen)}
+          style={({ pressed }) => [styles.question, { backgroundColor: c.surface, borderColor: c.highlight, opacity: pressed ? 0.8 : 1 }]}
         >
-          <View style={[styles.iconWrap, { backgroundColor: c.accentSoft }]}>
-            <Ionicons name="calendar-outline" size={28} color={c.gold} />
+          <View style={[styles.iconWrap, { backgroundColor: c.primarySoft }]}>
+            <Ionicons name="calendar-outline" size={28} color={c.highlightText} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[type.heading, { color: c.text }]}>Holy Days & Holy Week</Text>
-            <Text style={[type.small, { color: c.muted }]}>Next: {nextFeast.name} · {feastWhen}</Text>
+            <Text style={[type.heading, { color: c.text }]}>{t.home.holyDays}</Text>
+            <Text style={[type.small, { color: c.muted }]}>{t.home.nextFeast(nextFeast.name, feastWhen)}</Text>
           </View>
           <Ionicons name="chevron-forward" size={22} color={c.muted} />
         </Pressable>
 
         <Button
-          label="Browse parishes near you"
+          label={t.home.browse}
           icon="business-outline"
           variant="secondary"
           onPress={() => router.push('/parishes')}

@@ -1,4 +1,4 @@
-# Parish Schedule Finder — Plan
+# Anthony (formerly Parish Schedule Finder) — Plan
 
 Pilot: **Archdiocese of Toronto** (timezone `America/Toronto`, km, Canadian postal codes).
 Dev backend: local Supabase (Docker). Data entry: **manual**, through the admin site (decided 2026-10-15; no crawler or LLM extraction). Test device: Expo Go.

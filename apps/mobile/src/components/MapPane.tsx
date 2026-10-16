@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
+import { t } from '@parish/shared/strings';
 import type { Origin } from '@/lib/location';
 import { radius, space, type, useColors } from '@/lib/theme';
 import { Button } from './ui';
@@ -44,7 +45,7 @@ export function MapPane({ origin, pins }: { origin: Origin; pins: MapPin[] }) {
             coordinate={{ latitude: p.lat, longitude: p.lng }}
             title={p.name}
             description={p.subtitle}
-            pinColor={c.accent}
+            pinColor={c.primary}
             onPress={() => setSelected(p)}
           />
         ))}
@@ -56,7 +57,7 @@ export function MapPane({ origin, pins }: { origin: Origin; pins: MapPin[] }) {
             {formatDistance(selected.distance_m)} · {selected.subtitle}
           </Text>
           <Button
-            label="View parish"
+            label={t.common.viewParish}
             icon="chevron-forward"
             compact
             onPress={() => router.push({ pathname: '/parish/[slug]', params: { slug: selected.slug } })}
@@ -69,7 +70,7 @@ export function MapPane({ origin, pins }: { origin: Origin; pins: MapPin[] }) {
 
 export function SmallMap({ lat, lng, name }: { lat: number; lng: number; name: string }) {
   return (
-    <View style={styles.small} accessibilityLabel={`Map showing ${name}`}>
+    <View style={styles.small} accessibilityLabel={t.parishes.mapA11y(name)}>
       <MapView
         style={StyleSheet.absoluteFill}
         initialRegion={{ latitude: lat, longitude: lng, latitudeDelta: 0.008, longitudeDelta: 0.008 }}

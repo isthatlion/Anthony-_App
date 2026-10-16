@@ -1,11 +1,12 @@
 import { ActionSheetIOS, Alert, Linking, Platform } from 'react-native';
+import { t } from '@parish/shared/strings';
 
 async function open(url: string, fallback?: string) {
   try {
     await Linking.openURL(url);
   } catch {
     if (fallback) await Linking.openURL(fallback).catch(() => {});
-    else Alert.alert("Couldn't open", 'Your phone could not open this link.');
+    else Alert.alert(t.errors.linkTitle, t.errors.linkBody);
   }
 }
 
@@ -15,9 +16,9 @@ export function callParish(phone: string, name: string) {
     void open(`tel:${digits}`);
     return;
   }
-  Alert.alert(name, phone, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Call', onPress: () => void open(`tel:${digits}`) },
+  Alert.alert(t.links.callTitle(name), phone, [
+    { text: t.common.cancel, style: 'cancel' },
+    { text: t.common.call, onPress: () => void open(`tel:${digits}`) },
   ]);
 }
 
@@ -26,7 +27,7 @@ export function openDirections(lat: number, lng: number, name: string) {
   const google = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
   if (Platform.OS === 'ios') {
     ActionSheetIOS.showActionSheetWithOptions(
-      { title: `Directions to ${name}`, options: ['Apple Maps', 'Google Maps', 'Cancel'], cancelButtonIndex: 2 },
+      { title: t.links.directionsTitle(name), options: [t.links.appleMaps, t.links.googleMaps, t.common.cancel], cancelButtonIndex: 2 },
       (i) => {
         if (i === 0) void open(`http://maps.apple.com/?daddr=${lat},${lng}&q=${label}`);
         if (i === 1) void open(`comgooglemaps://?daddr=${lat},${lng}&directionsmode=driving`, google);

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { t } from '@parish/shared/strings';
 import { suggestPlaces, useOrigin } from '@/lib/location';
 import { radius, space, TAP, type, useColors } from '@/lib/theme';
 import { Banner, Button } from './ui';
@@ -23,7 +24,7 @@ export function LocationPicker({ onDone }: { onDone?: () => void }) {
   return (
     <View style={{ gap: space.md }}>
       <Button
-        label="Use my current location"
+        label={t.location.useMine}
         icon="locate"
         busy={busy}
         onPress={async () => {
@@ -32,7 +33,7 @@ export function LocationPicker({ onDone }: { onDone?: () => void }) {
       />
       <View style={styles.orRow}>
         <View style={[styles.rule, { backgroundColor: c.border }]} />
-        <Text style={[type.small, { color: c.muted }]}>or enter an address</Text>
+        <Text style={[type.small, { color: c.muted }]}>{t.location.or}</Text>
         <View style={[styles.rule, { backgroundColor: c.border }]} />
       </View>
 
@@ -45,7 +46,7 @@ export function LocationPicker({ onDone }: { onDone?: () => void }) {
               setQuery(t);
               if (error) clearError();
             }}
-            placeholder="Street address, postal code or area"
+            placeholder={t.location.placeholder}
             placeholderTextColor={c.muted}
             autoCapitalize="words"
             autoCorrect={false}
@@ -53,21 +54,21 @@ export function LocationPicker({ onDone }: { onDone?: () => void }) {
             textContentType="fullStreetAddress"
             returnKeyType="search"
             onSubmitEditing={submit}
-            accessibilityLabel="Street address, postal code or neighbourhood"
-            accessibilityHint="Suggestions appear below as you type"
+            accessibilityLabel={t.location.inputLabel}
+            accessibilityHint={t.location.inputHint}
             style={[type.body, styles.input, { color: c.text }]}
           />
           {query ? (
-            <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Clear" hitSlop={10}>
+            <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={t.common.clear} hitSlop={10}>
               <Ionicons name="close-circle" size={22} color={c.muted} />
             </Pressable>
           ) : null}
         </View>
-        <Text style={[type.small, { color: c.muted }]}>For example: 65 Bond St, M5B 1X5, or Riverdale</Text>
+        <Text style={[type.small, { color: c.muted }]}>{t.location.example}</Text>
       </View>
 
       {suggestions.length ? (
-        <View style={[styles.suggestions, { backgroundColor: c.surface, borderColor: c.border }]} accessibilityLabel="Suggestions">
+        <View style={[styles.suggestions, { backgroundColor: c.surface, borderColor: c.border }]} accessibilityLabel={t.location.suggestions}>
           {suggestions.map((p, i) => (
             <Pressable
               key={`${p.label}-${i}`}
@@ -75,18 +76,18 @@ export function LocationPicker({ onDone }: { onDone?: () => void }) {
                 if (await choosePlace(p)) onDone?.();
               }}
               accessibilityRole="button"
-              accessibilityLabel={`Search near ${p.label}`}
+              accessibilityLabel={t.location.searchNear(p.label)}
               style={({ pressed }) => [
                 styles.suggestion,
                 i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
                 { opacity: pressed ? 0.6 : 1 },
               ]}
             >
-              <Ionicons name="location-outline" size={20} color={c.accent} />
+              <Ionicons name="location-outline" size={20} color={c.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={[type.body, { color: c.text }]}>{p.label}</Text>
                 <Text style={[type.small, { color: c.muted }]}>
-                  {p.fsas.length === 1 ? `Postal area ${p.fsas[0]}` : `${p.fsas.length} postal areas`} · {p.province}
+                  {p.fsas.length === 1 ? t.location.postalArea(p.fsas[0]!) : t.location.postalAreas(p.fsas.length)} · {p.province}
                 </Text>
               </View>
             </Pressable>
@@ -94,7 +95,7 @@ export function LocationPicker({ onDone }: { onDone?: () => void }) {
         </View>
       ) : null}
 
-      <Button label="Search" variant="secondary" onPress={submit} disabled={!query.trim() || busy} />
+      <Button label={t.common.search} variant="secondary" onPress={submit} disabled={!query.trim() || busy} />
       {error ? <Banner icon="information-circle" text={error} /> : null}
     </View>
   );

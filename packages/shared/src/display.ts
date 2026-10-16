@@ -3,41 +3,23 @@
  * the server supplies parish-local dates/times (`local_date`, `local_start`, `local_end`),
  * so these work the same on any device without relying on Intl timezone support.
  */
+import { plural, t, type Plural } from './strings';
 import type { LocalDate, LocalTime, ServiceType } from './types';
 
-export const SERVICE_LABELS: Record<ServiceType, string> = {
-  MASS: 'Mass',
-  CONFESSION: 'Confession',
-  ADORATION: 'Adoration',
-  ROSARY: 'Rosary',
-  OTHER: 'Other',
-};
-
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English', fr: 'French', pl: 'Polish', pt: 'Portuguese', ko: 'Korean', ta: 'Tamil',
-  it: 'Italian', es: 'Spanish', tl: 'Tagalog', fil: 'Filipino', zh: 'Mandarin', yue: 'Cantonese',
-  vi: 'Vietnamese', uk: 'Ukrainian', hr: 'Croatian', hu: 'Hungarian', de: 'German', la: 'Latin',
-  ml: 'Malayalam', ar: 'Arabic', sk: 'Slovak', sl: 'Slovenian', lt: 'Lithuanian', ga: 'Irish',
-  ig: 'Igbo', tw: 'Twi', sq: 'Albanian', ti: 'Tigrinya', ur: 'Urdu', mt: 'Maltese', sw: 'Swahili',
-  cs: 'Czech', ja: 'Japanese', ro: 'Romanian', cu: 'Church Slavonic', syr: 'Syriac',
-};
+export const SERVICE_LABELS: Record<ServiceType, string> = t.service.label;
 
 export function languageName(code: string | null | undefined): string {
   if (!code) return '';
-  return LANGUAGE_NAMES[code] ?? code.toUpperCase();
+  return t.languages[code] ?? code.toUpperCase();
 }
 
 const DAY_CODES = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as const;
 type DayCode = (typeof DAY_CODES)[number];
-const DAY_LONG: Record<DayCode, string> = {
-  MO: 'Monday', TU: 'Tuesday', WE: 'Wednesday', TH: 'Thursday', FR: 'Friday', SA: 'Saturday', SU: 'Sunday',
-};
-const DAY_SHORT: Record<DayCode, string> = {
-  MO: 'Mon', TU: 'Tue', WE: 'Wed', TH: 'Thu', FR: 'Fri', SA: 'Sat', SU: 'Sun',
-};
-const WEEKDAY_BY_JS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const ORDINALS: Record<string, string> = { '1': 'First', '2': 'Second', '3': 'Third', '4': 'Fourth', '5': 'Fifth', '-1': 'Last' };
+const DAY_LONG: Record<DayCode, string> = t.days.long;
+const DAY_SHORT: Record<DayCode, string> = t.days.short;
+const WEEKDAY_BY_JS = t.days.byJsIndex;
+const MONTHS = t.days.monthsShort;
+const ORDINALS = t.days.ordinals;
 
 function hm(t: LocalTime): [number, number] {
   const [h, m] = t.split(':');
@@ -55,9 +37,9 @@ function fromMinutes(total: number): LocalTime {
 }
 
 /** `15:30` → `3:30 PM`. */
-export function formatTime(t: LocalTime): string {
-  const [h, m] = hm(t);
-  const suffix = h < 12 ? 'AM' : 'PM';
+export function formatTime(time: LocalTime): string {
+  const [h, m] = hm(time);
+  const suffix = h < 12 ? t.days.am : t.days.pm;
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
 }
@@ -99,8 +81,8 @@ function weekdayOf(d: LocalDate): string {
 /** `Today`, `Tomorrow`, `Saturday` (within a week) or `Sat, Oct 24`. */
 export function formatDay(localDate: LocalDate, today: LocalDate): string {
   const diff = dayDiff(today, localDate);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Tomorrow';
+  if (diff === 0) return t.days.today;
+  if (diff === 1) return t.days.tomorrow;
   if (diff > 1 && diff < 7) return weekdayOf(localDate);
   const [, m, d] = localDate.split('-').map(Number) as [number, number, number];
   return `${weekdayOf(localDate).slice(0, 3)}, ${MONTHS[m - 1]} ${d}`;
@@ -127,12 +109,12 @@ export interface When {
 export function describeWhen(o: WhenInput, now: Date, today = deviceLocalDate(now)): When {
   const start = Date.parse(o.startsAt);
   const end = Date.parse(o.endsAt);
-  const t = now.getTime();
-  const inProgress = start <= t && t < end;
-  const mins = Math.round((start - t) / 60_000);
+  const nowMs = now.getTime();
+  const inProgress = start <= nowMs && nowMs < end;
+  const mins = Math.round((start - nowMs) / 60_000);
   let status: string | null = null;
-  if (inProgress) status = `Happening now · until ${formatTime(o.localEnd)}`;
-  else if (mins >= 0 && mins < 60) status = mins <= 1 ? 'Starting now' : `Starts in ${mins} min`;
+  if (inProgress) status = t.when.happeningUntil(formatTime(o.localEnd));
+  else if (mins >= 0 && mins < 60) status = mins <= 1 ? t.when.startingNow : t.when.startsIn(mins);
   return {
     day: formatDay(o.localDate, today),
     time: o.showRange ? formatTimeRange(o.localStart, o.localEnd) : formatTime(o.localStart),
@@ -260,7 +242,7 @@ function joinNotes(...notes: (string | null | undefined)[]): string | null {
 
 function dayRangeLabel(days: DayCode[]): string {
   if (days.length === 1) return DAY_LONG[days[0]!];
-  if (days.length === 2) return `${DAY_SHORT[days[0]!]} & ${DAY_SHORT[days[1]!]}`;
+  if (days.length === 2) return `${DAY_SHORT[days[0]!]} ${t.days.and} ${DAY_SHORT[days[1]!]}`;
   return `${DAY_SHORT[days[0]!]}–${DAY_SHORT[days.at(-1)!]}`;
 }
 
@@ -282,7 +264,7 @@ export function weeklySchedule(services: ScheduleService[]): ScheduleSection[] {
 
     for (const s of ofType) {
       if (!s.rrule || !s.startLocal) {
-        untimed.push({ label: s.notes ?? (s.byAppointment ? 'By appointment' : 'Times not published'), entries: [] });
+        untimed.push({ label: s.notes ?? (s.byAppointment ? t.schedule.byAppointment : t.schedule.notPublished), entries: [] });
         continue;
       }
       const rule = parseRule(s.rrule);
@@ -292,9 +274,9 @@ export function weeklySchedule(services: ScheduleService[]): ScheduleSection[] {
         ? formatTimeRange(start, fromMinutes(minutesOf(start) + s.durationMin))
         : formatTime(start);
       const note = joinNotes(
-        s.isVigil ? 'Vigil' : null,
+        s.isVigil ? t.schedule.vigil : null,
         rule.byMonth.length ? monthsLabel(rule.byMonth) : null,
-        rule.interval === 2 ? 'Every other week' : rule.interval > 2 ? `Every ${rule.interval} weeks` : null,
+        rule.interval === 2 ? t.schedule.everyOtherWeek : rule.interval > 2 ? t.schedule.everyNWeeks(rule.interval) : null,
         s.notes,
       );
       const entry: Timed = { time, language: s.language, note, sort: minutesOf(start) };
@@ -381,37 +363,31 @@ function shortDate(d: LocalDate): string {
  * "Verified from this week's bulletin", "Verified from the Oct 4 bulletin",
  * "Last verified 5 weeks ago, so please call to confirm"…
  */
-export function trustBadge(t: TrustInput, today: LocalDate): TrustBadge {
+export function trustBadge(b: TrustInput, today: LocalDate): TrustBadge {
   // Taken from a diocesan directory and not yet checked by a person: always a caution.
-  if (t.sourceType === 'diocesan_directory' && (t.state === 'never' || !t.verifiedAt)) {
-    return {
-      text: `From the diocesan directory${t.sourceDate ? ` (${shortDate(t.sourceDate)})` : ''}, not yet checked against the parish bulletin, so please call to confirm`,
-      tone: 'warning',
-    };
+  if (b.sourceType === 'diocesan_directory' && (b.state === 'never' || !b.verifiedAt)) {
+    return { text: t.trust.directoryUnchecked(b.sourceDate ? shortDate(b.sourceDate) : null), tone: 'warning' };
   }
-  if (t.state === 'never' || !t.verifiedAt) return { text: 'Not yet verified, so please call to confirm', tone: 'warning' };
-  if (t.state === 'stale') {
-    const w = weeksAgo(t.verifiedAt, today);
-    return { text: `Last verified ${w} week${w === 1 ? '' : 's'} ago, so please call to confirm`, tone: 'warning' };
-  }
-  const tone = t.state === 'fresh' ? 'good' : 'neutral';
-  const checked = shortDate(t.verifiedAt.slice(0, 10));
-  switch (t.sourceType) {
+  if (b.state === 'never' || !b.verifiedAt) return { text: t.trust.neverVerified, tone: 'warning' };
+  if (b.state === 'stale') return { text: t.trust.stale(weeksAgo(b.verifiedAt, today)), tone: 'warning' };
+  const tone = b.state === 'fresh' ? 'good' : 'neutral';
+  const checked = shortDate(b.verifiedAt.slice(0, 10));
+  switch (b.sourceType) {
     case 'bulletin': {
-      if (!t.sourceDate) return { text: `Verified from the parish bulletin, ${checked}`, tone };
-      const age = dayDiff(t.sourceDate, today);
+      if (!b.sourceDate) return { text: t.trust.bulletinUndated(checked), tone };
+      const age = dayDiff(b.sourceDate, today);
       // A bulletin dated within the last week (or next Sunday's, posted early) is "this week's".
       const thisWeek = age >= -6 && age < 7;
-      return { text: thisWeek ? 'Verified from this week’s bulletin' : `Verified from the ${shortDate(t.sourceDate)} bulletin`, tone };
+      return { text: thisWeek ? t.trust.bulletinThisWeek : t.trust.bulletinDated(shortDate(b.sourceDate)), tone };
     }
     case 'website':
-      return { text: `Verified on the parish website, ${checked}`, tone };
+      return { text: t.trust.website(checked), tone };
     case 'parish_dashboard':
-      return { text: `Updated by the parish, ${checked}`, tone };
+      return { text: t.trust.parish(checked), tone };
     case 'diocesan_directory':
-      return { text: `From the diocesan directory, ${checked}`, tone: 'neutral' };
+      return { text: t.trust.directory(checked), tone: 'neutral' };
     default:
-      return { text: `Confirmed ${checked}`, tone };
+      return { text: t.trust.confirmed(checked), tone };
   }
 }
 
@@ -422,10 +398,22 @@ export function trustBadge(t: TrustInput, today: LocalDate): TrustBadge {
  */
 export function serviceLabel(type: ServiceType, rite?: string | null, form?: string | null): string {
   if (type !== 'MASS') return SERVICE_LABELS[type];
-  if (form === 'EXTRAORDINARY') return 'Traditional Latin Mass';
-  if (!rite || rite === 'ROMAN') return 'Mass';
-  if (rite === 'SYRO_MALABAR' || rite === 'SYRO_MALANKARA' || rite === 'CHALDEAN') return 'Holy Qurbana';
-  return 'Divine Liturgy';
+  if (form === 'EXTRAORDINARY') return t.service.latinMass;
+  if (!rite || rite === 'ROMAN') return SERVICE_LABELS.MASS;
+  if (isQurbana(rite)) return t.service.holyQurbana;
+  return t.service.divineLiturgy;
+}
+
+function isQurbana(rite: string) {
+  return rite === 'SYRO_MALABAR' || rite === 'SYRO_MALANKARA' || rite === 'CHALDEAN';
+}
+
+/** "Found 3 confessions", "1 Divine Liturgy": the counted noun, respecting the rite. */
+export function serviceCount(n: number, type: ServiceType, rite?: string | null, form?: string | null): string {
+  let forms: Plural = t.service.counted[type];
+  if (type === 'MASS' && form === 'EXTRAORDINARY') forms = t.service.countedLatinMass;
+  else if (type === 'MASS' && rite && rite !== 'ROMAN') forms = isQurbana(rite) ? t.service.countedHolyQurbana : t.service.countedDivineLiturgy;
+  return plural(n, forms);
 }
 
 /**
@@ -442,6 +430,5 @@ export function verificationStateOf(verifiedAt: string | null | undefined, now: 
 
 /** The service's name inside a sentence: "confession", "adoration", but always "Mass". */
 export function serviceNoun(type: ServiceType, rite?: string | null, form?: string | null): string {
-  const label = serviceLabel(type, rite, form);
-  return type === 'MASS' ? label : label.toLowerCase();
+  return type === 'MASS' ? serviceLabel(type, rite, form) : t.service.noun[type];
 }

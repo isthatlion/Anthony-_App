@@ -28,7 +28,7 @@ export function Login({ notAdmin }: { notAdmin?: boolean }) {
         setBusy(false);
       }}
     >
-      <h1>Parish Finder Admin</h1>
+      <h1>Anthony · Admin</h1>
       <p className="muted" style={{ margin: 0 }}>Sign in to add parishes and update times.</p>
       <label className="field">
         Email

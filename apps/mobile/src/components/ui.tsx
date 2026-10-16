@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { radius, space, TAP, type, useColors } from '@/lib/theme';
+import { t } from '@parish/shared/strings';
+import { font, radius, space, TAP, type, useColors } from '@/lib/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -27,8 +28,8 @@ export function Button({
   compact?: boolean;
 }) {
   const c = useColors();
-  const bg = variant === 'primary' ? c.accent : variant === 'secondary' ? c.accentSoft : 'transparent';
-  const fg = variant === 'primary' ? c.onAccent : c.accent;
+  const bg = variant === 'primary' ? c.accent : variant === 'secondary' ? c.primarySoft : 'transparent';
+  const fg = variant === 'primary' ? c.onAccent : c.primary;
   return (
     <Pressable
       onPress={onPress}
@@ -49,7 +50,7 @@ export function Button({
       ) : (
         <>
           {icon && <Ionicons name={icon} size={compact ? 18 : 20} color={fg} />}
-          <Text style={[type.body, { color: fg, fontWeight: '600' }]} numberOfLines={1}>
+          <Text style={[type.body, { color: fg, fontFamily: font.bold }]} numberOfLines={1}>
             {label}
           </Text>
         </>
@@ -75,18 +76,18 @@ export function Chip({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${label}${selected ? ', selected' : ''}`}
+      accessibilityLabel={selected ? t.common.selected(label) : label}
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? c.accent : c.surface,
-          borderColor: selected ? c.accent : c.border,
+          backgroundColor: selected ? c.primary : c.surface,
+          borderColor: selected ? c.primary : c.border,
           opacity: pressed ? 0.8 : 1,
         },
       ]}
     >
-      {icon && <Ionicons name={icon} size={16} color={selected ? c.onAccent : c.text} />}
-      <Text style={[type.small, { color: selected ? c.onAccent : c.text, fontWeight: '600' }]}>{label}</Text>
+      {icon && <Ionicons name={icon} size={16} color={selected ? c.onPrimary : c.text} />}
+      <Text style={[type.small, { color: selected ? c.onPrimary : c.text, fontFamily: font.bold }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -111,10 +112,10 @@ export function Segmented<T extends string>({
             onPress={() => onChange(o.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            style={[styles.segment, selected && { backgroundColor: c.surface, ...shadow }]}
+            style={[styles.segment, selected && { backgroundColor: c.surface, shadowColor: c.shadow, ...shadow }]}
           >
-            {o.icon && <Ionicons name={o.icon} size={18} color={selected ? c.accent : c.muted} />}
-            <Text style={[type.small, { color: selected ? c.text : c.muted, fontWeight: '600' }]}>{o.label}</Text>
+            {o.icon && <Ionicons name={o.icon} size={18} color={selected ? c.primary : c.muted} />}
+            <Text style={[type.small, { color: selected ? c.text : c.muted, fontFamily: font.bold }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -146,7 +147,7 @@ export function Card({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityHint="Opens the parish page"
+      accessibilityHint={t.common.opensParish}
       style={({ pressed }) => [styles.cardContent, { opacity: pressed ? 0.7 : 1 }]}
     >
       {children}
@@ -173,9 +174,9 @@ export function Pill({ label, tone = 'neutral' }: { label: string; tone?: 'neutr
   const c = useColors();
   const colors = {
     neutral: [c.surfaceAlt, c.muted],
-    now: [c.nowBg, c.nowText],
+    now: [c.accentSoft, c.accentText],
     warning: [c.warningBg, c.warningText],
-    accent: [c.accentSoft, c.accent],
+    accent: [c.primarySoft, c.primary],
   }[tone];
   return (
     <View style={[styles.pill, { backgroundColor: colors[0] }]}>
@@ -186,7 +187,7 @@ export function Pill({ label, tone = 'neutral' }: { label: string; tone?: 'neutr
 
 export function Banner({ icon, text, tone = 'warning' }: { icon: IconName; text: string; tone?: 'warning' | 'info' }) {
   const c = useColors();
-  const [bg, fg] = tone === 'warning' ? [c.warningBg, c.warningText] : [c.accentSoft, c.accent];
+  const [bg, fg] = tone === 'warning' ? [c.warningBg, c.warningText] : [c.primarySoft, c.primary];
   return (
     <View style={[styles.banner, { backgroundColor: bg }]} accessibilityRole="alert">
       <Ionicons name={icon} size={20} color={fg} />
@@ -215,13 +216,23 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [styles.iconButton, { opacity: pressed ? 0.6 : 1 }]}
     >
-      <Ionicons name={icon} size={26} color={color ?? c.accent} />
+      <Ionicons name={icon} size={26} color={color ?? c.primary} />
     </Pressable>
   );
 }
 
+/** "Anthony is looking…" with a spinner, for anything that takes a moment to load. */
+export function Loading({ style }: { style?: ViewStyle }) {
+  const c = useColors();
+  return (
+    <View style={[styles.loading, style]} accessibilityRole="progressbar" accessibilityLabel={t.common.loading}>
+      <ActivityIndicator color={c.primary} />
+      <Text style={[type.small, { color: c.muted }]}>{t.common.loading}</Text>
+    </View>
+  );
+}
+
 const shadow = {
-  shadowColor: '#000',
   shadowOpacity: 0.08,
   shadowRadius: 4,
   shadowOffset: { width: 0, height: 1 },
@@ -262,7 +273,8 @@ const styles = StyleSheet.create({
   cardContent: { flex: 1, gap: space.sm },
   cardRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   pill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
-  pillText: { fontSize: 14, fontWeight: '700' },
+  pillText: { fontSize: 14, fontFamily: font.bold },
   banner: { flexDirection: 'row', gap: space.sm, alignItems: 'center', padding: space.md, borderRadius: radius.md },
+  loading: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
   iconButton: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
 });

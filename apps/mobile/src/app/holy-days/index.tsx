@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { deviceLocalDate, formatDay } from '@parish/shared/display';
 import { upcomingFeasts, type Feast } from '@parish/shared/liturgical';
+import { t } from '@parish/shared/strings';
 import { router, Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Pill } from '@/components/ui';
 import { radius, serif, space, TAP, type, useColors } from '@/lib/theme';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = t.days.monthsLong;
 
 function feastDates(f: Feast, today: string): string {
   if (f.endDate === f.date) return formatDay(f.date, today);
@@ -21,7 +22,7 @@ export default function HolyDaysScreen() {
   const sections = useMemo(() => {
     const byMonth = new Map<string, Feast[]>();
     // Holy Week appears as one entry; its individual days are inside it.
-    for (const f of upcomingFeasts(today, 365).filter((x) => !['Palm Sunday'].includes(x.name))) {
+    for (const f of upcomingFeasts(today, 365).filter((x) => !x.id.endsWith('-palm-sunday'))) {
       const key = `${MONTHS[Number(f.date.slice(5, 7)) - 1]} ${f.date.slice(0, 4)}`;
       byMonth.set(key, [...(byMonth.get(key) ?? []), f]);
     }
@@ -39,9 +40,9 @@ export default function HolyDaysScreen() {
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
           <View style={{ gap: space.xs, marginBottom: space.md }}>
-            <Text style={[type.title, { color: c.text }]}>Holy Days & Holy Week</Text>
+            <Text style={[type.title, { color: c.text }]}>{t.holyDays.title}</Text>
             <Text style={[type.body, { color: c.muted }]}>
-              Special times nearby. In Canada, Christmas and January 1 are holy days of obligation, along with every Sunday.
+              {t.holyDays.intro}
             </Text>
           </View>
         }
@@ -53,13 +54,13 @@ export default function HolyDaysScreen() {
           <Pressable
             onPress={() => router.push({ pathname: '/holy-days/[id]', params: { id: f.id } })}
             accessibilityRole="button"
-            accessibilityLabel={`${f.name}, ${feastDates(f, today)}${f.obligation ? ', holy day of obligation' : ''}`}
+            accessibilityLabel={`${f.name}, ${feastDates(f, today)}${f.obligation ? t.holyDays.obligationA11y : ''}`}
             style={({ pressed }) => [styles.row, { backgroundColor: c.surface, borderColor: c.border, opacity: pressed ? 0.8 : 1 }]}
           >
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[type.subheading, { color: c.text, fontFamily: serif }]}>{f.name}</Text>
               <Text style={[type.body, { color: c.muted }]}>{feastDates(f, today)}</Text>
-              {f.obligation ? <Pill label="Holy day of obligation" tone="accent" /> : null}
+              {f.obligation ? <Pill label={t.common.holyDayOfObligation} tone="accent" /> : null}
               {f.note ? <Text style={[type.small, { color: c.muted }]}>{f.note}</Text> : null}
             </View>
             <Ionicons name="chevron-forward" size={22} color={c.muted} />

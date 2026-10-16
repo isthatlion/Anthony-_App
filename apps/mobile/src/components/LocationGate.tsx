@@ -2,8 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { t } from '@parish/shared/strings';
 import { useOrigin, type Origin } from '@/lib/location';
-import { space, type, useColors } from '@/lib/theme';
+import { font, space, type, useColors } from '@/lib/theme';
 import { LocationPicker } from './LocationPicker';
 import { Button } from './ui';
 
@@ -36,15 +37,16 @@ export function LocationGate({
       <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
         <ScrollView contentContainerStyle={[styles.pad, { gap: space.xl, paddingTop: space.xxl }]} keyboardShouldPersistTaps="handled">
           <View style={{ gap: space.sm }}>
-            <Text style={[type.title, { color: c.text }]}>
-              {origin ? 'Change location' : 'Find Mass, Confession and Adoration near you'}
+            {origin ? null : (
+              <Text style={[type.subheading, { color: c.primary, fontFamily: font.serif }]}>{t.app.name}</Text>
+            )}
+            <Text style={[type.title, { color: c.text }]} accessibilityRole="header">
+              {origin ? t.location.changeTitle : t.location.welcomeTitle}
             </Text>
-            <Text style={[type.body, { color: c.muted }]}>
-              Use where you are now, or enter any address. Your location stays on your phone.
-            </Text>
+            <Text style={[type.body, { color: c.muted }]}>{origin ? t.location.changeBody : t.location.welcomeBody}</Text>
           </View>
           <LocationPicker onDone={onDoneChanging} />
-          {origin ? <Button label="Cancel" variant="quiet" onPress={onDoneChanging} /> : null}
+          {origin ? <Button label={t.common.cancel} variant="quiet" onPress={onDoneChanging} /> : null}
         </ScrollView>
       </SafeAreaView>
     );
@@ -60,11 +62,11 @@ export function LocationRow({ origin, onChange }: { origin: Origin; onChange: ()
     <Pressable
       onPress={onChange}
       accessibilityRole="button"
-      accessibilityLabel={`Showing results near ${origin.label}. Change location`}
+      accessibilityLabel={t.common.nearA11y(origin.label)}
       style={styles.locRow}
     >
-      <Ionicons name={origin.source === 'device' ? 'navigate' : 'location'} size={16} color={c.accent} />
-      <Text style={[type.small, { color: c.accent, fontWeight: '600' }]}>Near {origin.label} · Change</Text>
+      <Ionicons name={origin.source === 'device' ? 'navigate' : 'location'} size={16} color={c.primary} />
+      <Text style={[type.small, { color: c.primary, fontFamily: font.bold }]}>{t.common.near(origin.label)}</Text>
     </Pressable>
   );
 }

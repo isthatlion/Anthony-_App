@@ -1,3 +1,4 @@
+import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
 import { supabase } from './supabase';
 import { withOfflineCache, type Cached } from './storage';
@@ -328,8 +329,10 @@ export async function submitCorrection(r: {
     p_contact_email: r.email,
   });
   if (error) {
-    // Messages raised by the database for the user (validation, too many reports) are readable.
-    throw new Error(error.code === 'P0001' || error.code === '22023' ? error.message : "We couldn't send your report. Please try again.");
+    // The database's reasons map to app strings: P0001 = too many open reports, 22023 = invalid message.
+    throw new Error(
+      error.code === 'P0001' ? t.report.tooMany : error.code === '22023' ? t.report.tooShort : t.errors.sendReport,
+    );
   }
 }
 

@@ -1,10 +1,13 @@
-# Parish Schedule Finder
+# Anthony
 
-Find Mass, Confession, Adoration and Rosary times at Catholic parishes near you.
+**Mass & Confession Times.** *Your next confession, found.*
+
+Anthony finds Mass, Confession, Adoration and Rosary times at Catholic parishes near you. It is named for
+St. Anthony of Padua, patron saint of finding lost things.
 Pilot: **Archdiocese of Toronto**. See [PLAN.md](PLAN.md) for the architecture and roadmap.
 
 ```
-apps/mobile        Expo app (Expo Router, SDK 58)
+apps/mobile        Expo app (Expo Router, SDK 57)
 apps/admin         admin web app for entering and updating parishes and times
 workers/ingest     nightly occurrence generator
 packages/shared    types + recurrence expansion (used by worker, app, admin)
@@ -303,3 +306,14 @@ forward. Locally, run it by hand. In production, schedule it (see PLAN.md, hosti
   stored, and the RPCs don't write anything.
 - Postal codes are geocoded on the device.
 - Favourites are stored only on the device.
+
+## Brand
+
+| What | Where |
+|---|---|
+| Colours (light and dark), checked for WCAG AA | `apps/mobile/src/lib/palette.ts`; run `npm run -w @parish/mobile contrast` |
+| Fonts (Merriweather headings, Atkinson Hyperlegible body), sizes | `apps/mobile/src/lib/theme.ts` |
+| Every user-facing string (ready for French) | `packages/shared/src/strings.ts` |
+| App icon, splash, favicon (placeholders) | `apps/mobile/assets/`; see `apps/mobile/assets/README.md` |
+| Store listing text | `apps/mobile/store/metadata.md` |
+| App name, bundle ID `app.anthony`, URL scheme `anthony://` | `apps/mobile/app.json` |

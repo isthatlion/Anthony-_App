@@ -1,4 +1,4 @@
-# Parish Finder v2: "the schedule app you don't have to double-check"
+# Anthony (formerly Parish Finder) v2: "the schedule app you don't have to double-check"
 
 Status: **proposal, awaiting approval.** No code written for v2 yet.
 

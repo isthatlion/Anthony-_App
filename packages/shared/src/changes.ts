@@ -4,6 +4,7 @@
  * the user is sent anywhere; this stands in for push alerts until the app has them.
  */
 import { formatShortDate, formatTime, weeklySchedule, type ScheduleService } from './display';
+import { t } from './strings';
 import type { ExceptionKind, LocalDate, LocalTime, ServiceType } from './types';
 
 export interface SnapshotEntry {
@@ -68,7 +69,7 @@ export function takeSnapshot(input: SnapshotInput, today: LocalDate, takenAt: st
     );
     entries.push({
       key: `${s.name}`,
-      text: rows.length ? rows.join('; ') : 'Times to be announced',
+      text: rows.length ? rows.join('; ') : t.schedule.tba,
       until: s.endDate,
     });
   }
@@ -103,7 +104,7 @@ export function diffSnapshots(before: Snapshot, after: Snapshot, today: LocalDat
 
 /** One readable line per change. */
 export function describeChange(c: Change): string {
-  if (c.kind === 'changed') return `${c.key}: was ${c.before}, now ${c.after}`;
-  if (c.kind === 'new') return c.key.endsWith(c.after ?? '') ? `New: ${c.key}` : `New: ${c.key}: ${c.after}`;
-  return `No longer listed: ${c.key}${c.before && !c.key.endsWith(c.before) ? ` (${c.before})` : ''}`;
+  if (c.kind === 'changed') return t.changes.changed(c.key, c.before, c.after);
+  if (c.kind === 'new') return t.changes.added(c.key, c.key.endsWith(c.after ?? '') ? null : c.after);
+  return t.changes.removed(c.key, c.before && !c.key.endsWith(c.before) ? c.before : null);
 }

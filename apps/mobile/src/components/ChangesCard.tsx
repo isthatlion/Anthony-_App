@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import { t } from '@parish/shared/strings';
 import type { ParishChanges } from '@/lib/changes';
 import { radius, space, type, useColors } from '@/lib/theme';
 import { Button } from './ui';
@@ -12,18 +13,18 @@ export function ChangesCard({ changes, onAcknowledge }: { changes: ParishChanges
   return (
     <View style={{ gap: space.md }} accessibilityRole="summary">
       {changes.map((p) => (
-        <View key={p.slug} style={[styles.card, { backgroundColor: c.warningBg, borderColor: c.gold }]}>
+        <View key={p.slug} style={[styles.card, { backgroundColor: c.warningBg, borderColor: c.highlight }]}>
           <View style={styles.head}>
             <Ionicons name="notifications-outline" size={22} color={c.warningText} />
-            <Text style={[type.subheading, { color: c.warningText, flex: 1 }]}>Times changed at {p.name}</Text>
+            <Text style={[type.subheading, { color: c.warningText, flex: 1 }]}>{t.saved.changedAt(p.name)}</Text>
           </View>
           {p.lines.map((l) => (
             <Text key={l} style={[type.body, { color: c.text }]}>• {l}</Text>
           ))}
           <View style={styles.actions}>
-            <Button label="Got it" icon="checkmark" compact onPress={() => onAcknowledge(p)} style={{ flex: 1 }} />
+            <Button label={t.common.gotIt} icon="checkmark" compact onPress={() => onAcknowledge(p)} style={{ flex: 1 }} />
             <Button
-              label="View parish"
+              label={t.common.viewParish}
               variant="secondary"
               compact
               style={{ flex: 1 }}

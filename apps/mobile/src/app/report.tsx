@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SERVICE_LABELS, weeklySchedule } from '@parish/shared/display';
+import { t } from '@parish/shared/strings';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -7,13 +8,9 @@ import { Banner, Button } from '@/components/ui';
 import { fetchParish, submitCorrection, type ParishDetail, type ReportKind } from '@/lib/api';
 import { radius, space, TAP, type, useColors } from '@/lib/theme';
 
-const KINDS: { value: ReportKind; label: string }[] = [
-  { value: 'wrong_time', label: 'A time is wrong' },
-  { value: 'missing_time', label: 'A time is missing' },
-  { value: 'cancelled', label: 'Something was cancelled' },
-  { value: 'closed', label: 'The parish has closed or moved' },
-  { value: 'other', label: 'Something else' },
-];
+const KINDS: { value: ReportKind; label: string }[] = (['wrong_time', 'missing_time', 'cancelled', 'closed', 'other'] as const).map(
+  (value) => ({ value, label: t.report.kinds[value] }),
+);
 
 /** One line per service, e.g. "Confession · Saturday 3:00–4:45 PM". */
 function describe(s: ParishDetail['service'][number]): string {
@@ -45,7 +42,7 @@ export default function ReportScreen() {
     let live = true;
     fetchParish(slug)
       .then((r) => live && setParish(r.data))
-      .catch(() => live && setError("We couldn't load this parish. Check your internet connection."));
+      .catch(() => live && setError(t.errors.loadParish));
     return () => {
       live = false;
     };
@@ -59,7 +56,7 @@ export default function ReportScreen() {
   const submit = async () => {
     if (!parish) return;
     if (message.trim().length < 3) {
-      setError('Please tell us what’s wrong, for example the correct time.');
+      setError(t.report.tooShort);
       return;
     }
     setBusy(true);
@@ -74,7 +71,7 @@ export default function ReportScreen() {
       });
       setSent(true);
     } catch (e) {
-      setError((e as Error).message || "We couldn't send your report. Please try again.");
+      setError((e as Error).message || t.errors.sendReport);
     } finally {
       setBusy(false);
     }
@@ -83,13 +80,13 @@ export default function ReportScreen() {
   if (sent) {
     return (
       <View style={[styles.screen, styles.center, { backgroundColor: c.background }]}>
-        <Stack.Screen options={{ title: 'Thank you' }} />
-        <Ionicons name="checkmark-circle" size={56} color={c.nowText} />
-        <Text style={[type.heading, { color: c.text, textAlign: 'center' }]}>Thank you</Text>
+        <Stack.Screen options={{ title: t.report.thanksTitle }} />
+        <Ionicons name="checkmark-circle" size={56} color={c.success} />
+        <Text style={[type.heading, { color: c.text, textAlign: 'center' }]}>{t.report.thanksTitle}</Text>
         <Text style={[type.body, { color: c.muted, textAlign: 'center' }]}>
-          We’ll check {parish?.name}’s bulletin and correct the times.
+          {t.report.thanksBody(parish?.name ?? '')}
         </Text>
-        <Button label="Back to the parish" onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
+        <Button label={t.report.back} onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
       </View>
     );
   }
@@ -97,11 +94,11 @@ export default function ReportScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.pad} keyboardShouldPersistTaps="handled">
-        <Stack.Screen options={{ title: 'Report a problem' }} />
-        <Text style={[type.title, { color: c.text }]}>Report a problem</Text>
+        <Stack.Screen options={{ title: t.report.title }} />
+        <Text style={[type.title, { color: c.text }]}>{t.report.title}</Text>
         {parish && <Text style={[type.body, { color: c.muted }]}>{parish.name}</Text>}
 
-        <Text style={[type.subheading, { color: c.text }]} accessibilityRole="header">What’s wrong?</Text>
+        <Text style={[type.subheading, { color: c.text }]} accessibilityRole="header">{t.report.whatsWrong}</Text>
         <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
           {KINDS.map((k) => {
             const selected = kind === k.value;
@@ -111,9 +108,9 @@ export default function ReportScreen() {
                 onPress={() => setKind(k.value)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: selected }}
-                style={[styles.option, { borderColor: selected ? c.accent : c.border, backgroundColor: c.surface }]}
+                style={[styles.option, { borderColor: selected ? c.primary : c.border, backgroundColor: c.surface }]}
               >
-                <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? c.accent : c.muted} />
+                <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? c.primary : c.muted} />
                 <Text style={[type.body, { color: c.text, flex: 1 }]}>{k.label}</Text>
               </Pressable>
             );
@@ -122,7 +119,7 @@ export default function ReportScreen() {
 
         {(kind === 'wrong_time' || kind === 'cancelled') && services.length > 0 && (
           <>
-            <Text style={[type.subheading, { color: c.text }]} accessibilityRole="header">Which time? (optional)</Text>
+            <Text style={[type.subheading, { color: c.text }]} accessibilityRole="header">{t.report.whichTime}</Text>
             <View style={{ gap: space.sm }}>
               {services.map((s) => {
                 const selected = serviceId === s.id;
@@ -132,9 +129,9 @@ export default function ReportScreen() {
                     onPress={() => setServiceId(selected ? null : s.id)}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: selected }}
-                    style={[styles.option, { borderColor: selected ? c.accent : c.border, backgroundColor: c.surface }]}
+                    style={[styles.option, { borderColor: selected ? c.primary : c.border, backgroundColor: c.surface }]}
                   >
-                    <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={22} color={selected ? c.accent : c.muted} />
+                    <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={22} color={selected ? c.primary : c.muted} />
                     <Text style={[type.body, { color: c.text, flex: 1 }]}>{describe(s)}</Text>
                   </Pressable>
                 );
@@ -143,36 +140,36 @@ export default function ReportScreen() {
           </>
         )}
 
-        <Text style={[type.subheading, { color: c.text }]} accessibilityRole="header">Tell us more</Text>
+        <Text style={[type.subheading, { color: c.text }]} accessibilityRole="header">{t.report.tellUs}</Text>
         <TextInput
           value={message}
           onChangeText={setMessage}
           multiline
           maxLength={1000}
-          placeholder="For example: Saturday confession is now 3:30 to 4:30 PM (from this week's bulletin)."
+          placeholder={t.report.placeholder}
           placeholderTextColor={c.muted}
-          accessibilityLabel="Describe the problem"
+          accessibilityLabel={t.report.describeA11y}
           style={[type.body, styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.surface }]}
         />
 
-        <Text style={[type.subheading, { color: c.text }]}>Your email (optional)</Text>
+        <Text style={[type.subheading, { color: c.text }]}>{t.report.email}</Text>
         <TextInput
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
-          placeholder="Only if you’d like a reply"
+          placeholder={t.report.emailPlaceholder}
           placeholderTextColor={c.muted}
-          accessibilityLabel="Your email, optional"
+          accessibilityLabel={t.report.emailA11y}
           style={[type.body, styles.input, styles.single, { color: c.text, borderColor: c.border, backgroundColor: c.surface }]}
         />
         <Text style={[type.small, { color: c.muted }]}>
-          We only use it to reply about this report. No account needed, and your location isn’t sent.
+          {t.report.emailNote}
         </Text>
 
         {error ? <Banner icon="alert-circle" text={error} /> : null}
-        <Button label="Send report" icon="send" busy={busy} onPress={submit} disabled={!parish} />
+        <Button label={t.report.send} icon="send" busy={busy} onPress={submit} disabled={!parish} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -7,6 +7,7 @@ import {
   formatTimeRange,
   isStale,
   trustBadge,
+  serviceCount,
   serviceLabel,
   serviceNoun,
   verificationStateOf,
@@ -160,14 +161,14 @@ describe('trustBadge', () => {
 
   it('cautions on times taken from a diocesan directory that nobody has checked', () => {
     expect(trustBadge({ state: 'never', sourceType: 'diocesan_directory', sourceDate: '2026-10-16', verifiedAt: null }, today)).toEqual({
-      text: 'From the diocesan directory (Oct 16), not yet checked against the parish bulletin, so please call to confirm',
+      text: 'From the diocesan directory (Oct 16), not yet checked against the bulletin. Call ahead to be sure.',
       tone: 'warning',
     });
   });
 
   it('warns when stale or never verified', () => {
     expect(trustBadge({ state: 'stale', sourceType: 'bulletin', sourceDate: '2026-08-30', verifiedAt: '2026-08-30T00:00:00Z' }, today))
-      .toEqual({ text: 'Last verified 6 weeks ago, so please call to confirm', tone: 'warning' });
+      .toEqual({ text: 'Last confirmed 6 weeks ago. Call ahead to be sure.', tone: 'warning' });
     expect(trustBadge({ state: 'never', sourceType: null, sourceDate: null, verifiedAt: null }, today).tone).toBe('warning');
   });
 });
@@ -194,5 +195,16 @@ describe('verificationStateOf', () => {
     expect(verificationStateOf('2026-09-26T00:00:00Z', now)).toBe('ok');
     expect(verificationStateOf('2026-09-01T00:00:00Z', now)).toBe('stale');
     expect(verificationStateOf(null, now)).toBe('never');
+  });
+});
+
+describe('serviceCount', () => {
+  it('handles singular and plural for each service and rite', () => {
+    expect(serviceCount(1, 'CONFESSION')).toBe('confession');
+    expect(serviceCount(3, 'CONFESSION')).toBe('confessions');
+    expect(serviceCount(2, 'MASS')).toBe('Masses');
+    expect(serviceCount(2, 'MASS', 'BYZANTINE')).toBe('Divine Liturgies');
+    expect(serviceCount(1, 'MASS', null, 'EXTRAORDINARY')).toBe('Traditional Latin Mass');
+    expect(serviceCount(4, 'ADORATION')).toBe('adoration times');
   });
 });

@@ -20,7 +20,7 @@ function Shell() {
   return (
     <>
       <header className="topbar">
-        <NavLink to="/" className="brand">Parish Finder · Admin</NavLink>
+        <NavLink to="/" className="brand">Anthony · Admin</NavLink>
         <nav>
           <NavLink to="/checks">Checks</NavLink>
           <NavLink to="/" end>Parishes</NavLink>

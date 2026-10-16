@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SERVICE_LABELS, describeWhen, showsRange } from '@parish/shared/display';
+import { SERVICE_LABELS, describeWhen, serviceNoun, showsRange } from '@parish/shared/display';
+import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -11,7 +12,7 @@ import { acknowledgeChanges, checkSavedChanges, type ParishChanges } from '@/lib
 import { fetchNextForParishes, type FavouriteNext } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { callParish, openDirections } from '@/lib/links';
-import { space, type, useColors } from '@/lib/theme';
+import { font, space, type, useColors } from '@/lib/theme';
 
 const TYPES: ServiceType[] = ['MASS', 'CONFESSION', 'ADORATION'];
 
@@ -47,7 +48,7 @@ export default function FavouritesScreen() {
         contentContainerStyle={[styles.pad, { gap: space.md }]}
         ListHeaderComponent={
           <View style={{ gap: space.md, paddingBottom: space.sm }}>
-            <Text style={[type.title, { color: c.text }]}>Saved</Text>
+            <Text style={[type.title, { color: c.text }]}>{t.saved.title}</Text>
             <ChangesCard
               changes={changes}
               onAcknowledge={(ch) => {
@@ -57,20 +58,20 @@ export default function FavouritesScreen() {
             />
             {favourites.length ? (
               <View style={styles.chips}>
-                <Chip label="Anything" selected={!serviceType} onPress={() => setServiceType(null)} />
-                {TYPES.map((t) => (
-                  <Chip key={t} label={SERVICE_LABELS[t]} selected={serviceType === t} onPress={() => setServiceType(t)} />
+                <Chip label={t.saved.anything} selected={!serviceType} onPress={() => setServiceType(null)} />
+                {TYPES.map((st) => (
+                  <Chip key={st} label={SERVICE_LABELS[st]} selected={serviceType === st} onPress={() => setServiceType(st)} />
                 ))}
               </View>
             ) : null}
-            {offline ? <Banner icon="cloud-offline-outline" text="You're offline. Times may be out of date." /> : null}
+            {offline ? <Banner icon="cloud-offline-outline" text={t.offline.mayBeOutOfDate} /> : null}
           </View>
         }
         ListEmptyComponent={
           <View style={{ gap: space.md, alignItems: 'center', marginTop: space.xl }}>
             <Ionicons name="star-outline" size={40} color={c.muted} />
             <Text style={[type.body, { color: c.muted, textAlign: 'center' }]}>
-              Tap the star on a parish to save it here. Saved parishes stay on this phone.
+              {t.saved.empty}
             </Text>
           </View>
         }
@@ -86,12 +87,12 @@ export default function FavouritesScreen() {
             <Card
               onPress={() => router.push({ pathname: '/parish/[slug]', params: { slug: f.slug } })}
               accessibilityLabel={f.name}
-              aside={<IconButton icon="star" color={c.gold} accessibilityLabel={`Remove ${f.name} from saved`} onPress={() => toggle(f)} />}
+              aside={<IconButton icon="star" color={c.highlightText} accessibilityLabel={t.common.unsaveParish(f.name)} onPress={() => toggle(f)} />}
               footer={
                 <View style={styles.actions}>
-                  <Button label="Directions" icon="navigate" variant="secondary" compact style={{ flex: 1 }} onPress={() => openDirections(f.lat, f.lng, f.name)} />
+                  <Button label={t.common.directions} icon="navigate" variant="secondary" compact style={{ flex: 1 }} onPress={() => openDirections(f.lat, f.lng, f.name)} />
                   {f.phone ? (
-                    <Button label="Call" icon="call" variant="secondary" compact style={{ flex: 1 }} onPress={() => callParish(f.phone!, f.name)} />
+                    <Button label={t.common.call} icon="call" variant="secondary" compact style={{ flex: 1 }} onPress={() => callParish(f.phone!, f.name)} />
                   ) : null}
                 </View>
               }
@@ -103,12 +104,12 @@ export default function FavouritesScreen() {
               <Text style={[type.body, { color: c.text }]}>
                 {w && n ? (
                   <>
-                    <Text style={{ color: c.muted }}>Next {SERVICE_LABELS[n.type].toLowerCase()}: </Text>
-                    <Text style={{ fontWeight: '700' }}>{w.day} · {w.time}</Text>
+                    <Text style={{ color: c.muted }}>{t.saved.nextLabel(serviceNoun(n.type))}</Text>
+                    <Text style={{ fontFamily: font.bold }}>{w.day} · {w.time}</Text>
                   </>
                 ) : (
                   <Text style={{ color: c.muted }}>
-                    No {serviceType ? SERVICE_LABELS[serviceType].toLowerCase() : 'service'} times published for the coming weeks.
+                    {t.saved.none(serviceType ? serviceNoun(serviceType) : t.service.anyService)}
                   </Text>
                 )}
               </Text>

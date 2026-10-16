@@ -11,6 +11,7 @@
  * Eparchy of Toronto use. Parishes on the Julian calendar can enter their own dates as
  * schedule changes.
  */
+import { t } from './strings';
 import type { LocalDate } from './types';
 
 export type FeastOccasion = 'HOLY_WEEK' | 'TRIDUUM' | 'EASTER' | 'CHRISTMAS' | 'HOLY_DAY' | 'ASH_WEDNESDAY' | 'OTHER';
@@ -64,8 +65,10 @@ function epiphanySunday(year: number): LocalDate {
   throw new Error('unreachable');
 }
 
-function feast(id: string, name: string, date: LocalDate, occasion: FeastOccasion, opts: Partial<Feast> = {}): Feast {
-  return { id, name, date, endDate: opts.endDate ?? date, occasion, obligation: opts.obligation ?? false, note: opts.note ?? null };
+/** Names and notes come from the strings file, keyed like the id (`2026-good-friday` → `good-friday`). */
+function feast(year: number, key: string, date: LocalDate, occasion: FeastOccasion, opts: Partial<Feast> = {}): Feast {
+  const { name, note } = t.feasts[key]!;
+  return { id: `${year}-${key}`, name, date, endDate: opts.endDate ?? date, occasion, obligation: opts.obligation ?? false, note };
 }
 
 /** The year's days that commonly have special schedules (Canada), in date order. */
@@ -73,24 +76,24 @@ export function liturgicalYear(year: number): Feast[] {
   const easter = easterSunday(year);
   const e = (n: number) => addDays(easter, n);
   const list: Feast[] = [
-    feast(`${year}-mary-mother-of-god`, 'Mary, Mother of God', iso(year, 1, 1), 'HOLY_DAY', { obligation: true }),
-    feast(`${year}-epiphany`, 'The Epiphany of the Lord', epiphanySunday(year), 'OTHER', { note: 'Celebrated on Sunday in Canada' }),
-    feast(`${year}-ash-wednesday`, 'Ash Wednesday', e(-46), 'ASH_WEDNESDAY', { note: 'Beginning of Lent. Not a holy day of obligation.' }),
-    feast(`${year}-holy-week`, 'Holy Week', e(-7), 'HOLY_WEEK', { endDate: e(-1), note: 'Palm Sunday to Holy Saturday' }),
-    feast(`${year}-palm-sunday`, 'Palm Sunday', e(-7), 'HOLY_WEEK'),
-    feast(`${year}-holy-thursday`, 'Holy Thursday', e(-3), 'TRIDUUM', { note: 'Mass of the Lord’s Supper' }),
-    feast(`${year}-good-friday`, 'Good Friday', e(-2), 'TRIDUUM', { note: 'Celebration of the Lord’s Passion. No Mass is celebrated.' }),
-    feast(`${year}-easter-vigil`, 'Holy Saturday (Easter Vigil)', e(-1), 'TRIDUUM'),
-    feast(`${year}-easter`, 'Easter Sunday', easter, 'EASTER'),
-    feast(`${year}-ascension`, 'The Ascension of the Lord', e(42), 'OTHER', { note: 'Celebrated on Sunday in Canada' }),
-    feast(`${year}-pentecost`, 'Pentecost', e(49), 'OTHER'),
-    feast(`${year}-corpus-christi`, 'Corpus Christi', e(63), 'OTHER', { note: 'Celebrated on Sunday in Canada' }),
-    feast(`${year}-assumption`, 'The Assumption of Mary', iso(year, 8, 15), 'OTHER', { note: 'Not a holy day of obligation in Canada' }),
-    feast(`${year}-all-saints`, 'All Saints', iso(year, 11, 1), 'OTHER', { note: 'Not a holy day of obligation in Canada' }),
-    feast(`${year}-all-souls`, 'All Souls', iso(year, 11, 2), 'OTHER'),
-    feast(`${year}-immaculate-conception`, 'The Immaculate Conception', iso(year, 12, 8), 'OTHER', { note: 'Not a holy day of obligation in Canada' }),
-    feast(`${year}-christmas-eve`, 'Christmas Eve', iso(year, 12, 24), 'CHRISTMAS', { note: 'Vigil Masses of Christmas' }),
-    feast(`${year}-christmas`, 'Christmas', iso(year, 12, 25), 'CHRISTMAS', { obligation: true }),
+    feast(year, 'mary-mother-of-god', iso(year, 1, 1), 'HOLY_DAY', { obligation: true }),
+    feast(year, 'epiphany', epiphanySunday(year), 'OTHER'),
+    feast(year, 'ash-wednesday', e(-46), 'ASH_WEDNESDAY'),
+    feast(year, 'holy-week', e(-7), 'HOLY_WEEK', { endDate: e(-1) }),
+    feast(year, 'palm-sunday', e(-7), 'HOLY_WEEK'),
+    feast(year, 'holy-thursday', e(-3), 'TRIDUUM'),
+    feast(year, 'good-friday', e(-2), 'TRIDUUM'),
+    feast(year, 'easter-vigil', e(-1), 'TRIDUUM'),
+    feast(year, 'easter', easter, 'EASTER'),
+    feast(year, 'ascension', e(42), 'OTHER'),
+    feast(year, 'pentecost', e(49), 'OTHER'),
+    feast(year, 'corpus-christi', e(63), 'OTHER'),
+    feast(year, 'assumption', iso(year, 8, 15), 'OTHER'),
+    feast(year, 'all-saints', iso(year, 11, 1), 'OTHER'),
+    feast(year, 'all-souls', iso(year, 11, 2), 'OTHER'),
+    feast(year, 'immaculate-conception', iso(year, 12, 8), 'OTHER'),
+    feast(year, 'christmas-eve', iso(year, 12, 24), 'CHRISTMAS'),
+    feast(year, 'christmas', iso(year, 12, 25), 'CHRISTMAS', { obligation: true }),
   ];
   return list.sort((a, b) => a.date.localeCompare(b.date) || b.endDate.localeCompare(a.endDate));
 }

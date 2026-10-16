@@ -10,17 +10,18 @@ import {
   showsRange,
 } from '@parish/shared/display';
 import { liturgicalYear } from '@parish/shared/liturgical';
+import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LocationGate, LocationRow } from '@/components/LocationGate';
 import { TrustBadge } from '@/components/TrustBadge';
-import { Banner, Button, Chip, Pill } from '@/components/ui';
+import { Banner, Button, Chip, Loading, Pill } from '@/components/ui';
 import { addToCalendar } from '@/lib/calendar';
 import { fetchDaySchedule, type DayScheduleRow } from '@/lib/api';
 import type { Origin } from '@/lib/location';
-import { radius, serif, space, type, useColors } from '@/lib/theme';
+import { font, radius, serif, space, type, useColors } from '@/lib/theme';
 
 const TYPES: (ServiceType | null)[] = [null, 'MASS', 'CONFESSION', 'ADORATION'];
 
@@ -29,7 +30,7 @@ export default function FeastScreen() {
   const year = Number(id.slice(0, 4));
   const feast = liturgicalYear(year).find((f) => f.id === id);
   const [changing, setChanging] = useState(false);
-  if (!feast) return <Banner icon="alert-circle" text="This day wasn't found." />;
+  if (!feast) return <Banner icon="alert-circle" text={t.errors.dayNotFound} />;
   return (
     <>
       <Stack.Screen options={{ title: feast.name }} />
@@ -99,38 +100,38 @@ function FeastSchedule({ origin, feastId, onChangeLocation }: { origin: Origin; 
         <Text style={[type.body, { color: c.muted }]}>
           {feast.endDate === feast.date ? formatDay(feast.date, today) : `${formatDay(feast.date, today)} – ${formatDay(feast.endDate, today)}`}
         </Text>
-        {feast.obligation ? <Pill label="Holy day of obligation" tone="accent" /> : null}
+        {feast.obligation ? <Pill label={t.common.holyDayOfObligation} tone="accent" /> : null}
         {feast.note ? <Text style={[type.small, { color: c.muted }]}>{feast.note}</Text> : null}
         <LocationRow origin={origin} onChange={onChangeLocation} />
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-        {TYPES.map((t) => (
-          <Chip key={t ?? 'all'} label={t ? serviceLabel(t) : 'Everything'} selected={serviceType === t} onPress={() => setServiceType(t)} />
+        {TYPES.map((st) => (
+          <Chip key={st ?? 'all'} label={st ? serviceLabel(st) : t.service.everything} selected={serviceType === st} onPress={() => setServiceType(st)} />
         ))}
-        <Chip label="Special times only" icon="star-outline" selected={specialOnly} onPress={() => setSpecialOnly(!specialOnly)} />
+        <Chip label={t.holyDays.specialOnly} icon="star-outline" selected={specialOnly} onPress={() => setSpecialOnly(!specialOnly)} />
       </ScrollView>
 
-      {result?.savedAt ? <Banner icon="cloud-offline-outline" text="You're offline. Showing the last times we saved." /> : null}
-      {result?.error ? <Banner icon="alert-circle" text="We couldn't load times. Check your internet connection." /> : null}
-      {loading && <ActivityIndicator style={{ marginTop: space.lg }} />}
+      {result?.savedAt ? <Banner icon="cloud-offline-outline" text={t.offline.lastSaved} /> : null}
+      {result?.error ? <Banner icon="alert-circle" text={t.errors.loadTimes} /> : null}
+      {loading && <Loading style={{ marginTop: space.md }} />}
 
       {!loading && beyondWindow && (
         <Banner
           icon="information-circle-outline"
           tone="info"
-          text="These are the special times parishes have announced so far. The full schedule for these days appears here closer to the date."
+          text={t.holyDays.announcedSoFar}
         />
       )}
       {!loading && result && !result.error && groups.length === 0 && (
         <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[type.body, { color: c.text }]}>
             {specialOnly || !anySpecial
-              ? 'No special times entered nearby yet.'
-              : 'Nothing found for these days nearby.'}
+              ? t.holyDays.noneSpecial
+              : t.holyDays.nothing}
           </Text>
           <Text style={[type.small, { color: c.muted }]}>
-            Parishes usually announce Holy Week and Christmas times in their bulletin a few weeks ahead. Check back closer to the date, or call your parish.
+            {t.holyDays.hint}
           </Text>
         </View>
       )}
@@ -146,7 +147,7 @@ function FeastSchedule({ origin, feastId, onChangeLocation }: { origin: Origin; 
         </View>
       ))}
       {result && groups.length > 0 && (
-        <Text style={[type.small, { color: c.muted }]}>Within {result.radiusKm} km.</Text>
+        <Text style={[type.small, { color: c.muted }]}>{t.common.within(result.radiusKm)}</Text>
       )}
     </ScrollView>
   );
@@ -154,7 +155,7 @@ function FeastSchedule({ origin, feastId, onChangeLocation }: { origin: Origin; 
 
 function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounced: string | null }) {
   const c = useColors();
-  const label = r.type ? serviceLabel(r.type, r.rite, r.form) : 'Everything';
+  const label = r.type ? serviceLabel(r.type, r.rite, r.form) : t.service.everything;
   const open = () => router.push({ pathname: '/parish/[slug]', params: { slug: r.parish_slug } });
 
   if (r.row_kind === 'cancelled') {
@@ -163,7 +164,7 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
         <View style={styles.headRow}>
           <Ionicons name="close-circle-outline" size={22} color={c.warningText} />
           <Text style={[type.subheading, { color: c.warningText, flex: 1 }]}>
-            Cancelled: {r.type ? `${label}${r.local_start ? ` (${formatTime(r.local_start)})` : ''}` : 'all services'}
+            {t.holyDays.cancelled(r.type ? `${label}${r.local_start ? ` (${formatTime(r.local_start)})` : ''}` : t.holyDays.allServices)}
           </Text>
         </View>
         <Text style={[type.body, { color: c.text }]}>{r.parish_name} · {formatDistance(r.distance_m)}</Text>
@@ -179,11 +180,11 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
     : '';
   const lang = r.language && r.language !== 'en' ? languageName(r.language) : null;
   return (
-    <View style={[styles.card, { backgroundColor: c.surface, borderColor: r.is_special ? c.gold : c.border }]}>
+    <View style={[styles.card, { backgroundColor: c.surface, borderColor: r.is_special ? c.highlight : c.border }]}>
     <Pressable
       onPress={open}
       accessibilityRole="button"
-      accessibilityLabel={`${time} ${label} at ${r.parish_name}${r.is_special ? `, special: ${r.reason ?? ''}` : ''}`}
+      accessibilityLabel={`${time} ${label} at ${r.parish_name}${r.is_special ? t.holyDays.specialA11y(r.reason ?? '') : ''}`}
       style={({ pressed }) => [{ gap: space.xs, opacity: pressed ? 0.7 : 1 }]}
     >
       <View style={styles.headRow}>
@@ -192,8 +193,8 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
       </View>
       {r.is_special ? (
         <View style={styles.headRow}>
-          <Ionicons name="star" size={16} color={c.gold} />
-          <Text style={[type.small, { color: c.gold, fontWeight: '700', flex: 1 }]}>{r.reason ?? 'Special time'}</Text>
+          <Ionicons name="star" size={16} color={c.highlightText} />
+          <Text style={[type.small, { color: c.highlightText, fontFamily: font.bold, flex: 1 }]}>{r.reason ?? t.holyDays.specialTime}</Text>
         </View>
       ) : null}
       <Text style={[type.body, { color: c.text }]}>{r.parish_name} · {formatDistance(r.distance_m)}</Text>
@@ -201,7 +202,7 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
         <View style={styles.headRow}>
           <Ionicons name="alert-circle-outline" size={18} color={c.warningText} />
           <Text style={[type.small, { color: c.warningText, flex: 1 }]}>
-            Usual schedule. {unannounced} times not announced yet, so please call to confirm.
+            {t.holyDays.usual(unannounced)}
           </Text>
         </View>
       ) : null}
@@ -216,7 +217,7 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
     </Pressable>
       {r.row_kind === 'service' && r.starts_at && r.ends_at ? (
         <Button
-          label="Add to calendar"
+          label={t.common.addToCalendar}
           icon="calendar-outline"
           variant="secondary"
           compact
@@ -232,7 +233,7 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
               details: r.reason,
             })
           }
-          accessibilityLabel={`Add ${label} at ${r.parish_name} to your calendar`}
+          accessibilityLabel={t.card.addA11y(label, r.parish_name, time)}
         />
       ) : null}
     </View>

@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "Parish Finder",
-    "slug": "parish-finder",
-    "scheme": "parishfinder",
+    "name": "Anthony",
+    "slug": "anthony",
+    "scheme": "anthony",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.parishfinder"
+      "bundleIdentifier": "app.anthony"
     },
     "android": {
-      "package": "app.parishfinder",
+      "package": "app.anthony",
       "adaptiveIcon": {
-        "backgroundColor": "#F7F4EE",
+        "backgroundColor": "#FBF8F2",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -30,12 +30,27 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Parish Finder uses your location only to show nearby parishes. It is never stored on our servers."
+          "locationWhenInUsePermission": "Anthony uses your location only to find parishes near you. It is never stored on our servers."
         }
-      ]
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#FBF8F2",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#1A1410"
+          }
+        }
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "description": "Mass & Confession Times. Your next confession, found."
   }
 }

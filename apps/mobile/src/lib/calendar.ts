@@ -1,3 +1,4 @@
+import { t } from '@parish/shared/strings';
 import { Alert, Linking, Platform } from 'react-native';
 
 export interface CalendarItem {
@@ -26,8 +27,8 @@ function googleDate(iso: string): string {
 export async function addToCalendar(item: CalendarItem): Promise<void> {
   const details = [
     item.details,
-    'Times can change for holidays. Please check the parish bulletin.',
-    'From Parish Finder',
+    t.calendar.note,
+    t.calendar.from,
   ].filter(Boolean).join('\n');
   try {
     if (Platform.OS === 'ios' && item.occurrenceId && url && anonKey) {
@@ -45,6 +46,6 @@ export async function addToCalendar(item: CalendarItem): Promise<void> {
     });
     await Linking.openURL(`https://calendar.google.com/calendar/render?${params}`);
   } catch {
-    Alert.alert("Couldn't add to calendar", 'Your phone could not open the calendar link.');
+    Alert.alert(t.errors.calendarTitle, t.errors.calendarBody);
   }
 }

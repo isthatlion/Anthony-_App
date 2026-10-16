@@ -1,5 +1,4 @@
 import {
-  SERVICE_LABELS,
   describeWhen,
   serviceLabel,
   serviceNoun,
@@ -8,6 +7,7 @@ import {
   languageName,
   showsRange,
 } from '@parish/shared/display';
+import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
@@ -15,7 +15,7 @@ import type { NearbyParish, UpcomingService } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { addToCalendar } from '@/lib/calendar';
 import { callParish, openDirections, openWebsite } from '@/lib/links';
-import { space, type, useColors } from '@/lib/theme';
+import { font, space, type, useColors } from '@/lib/theme';
 import { TrustBadge } from './TrustBadge';
 import { Button, Card, IconButton, Pill } from './ui';
 
@@ -30,40 +30,44 @@ function nonEnglish(lang: string | null) {
 /** Shown when a parish publishes no times for the selected service. */
 function CallToConfirm({ parish, filterType }: { parish: NearbyParish; filterType: ServiceType | null }) {
   const c = useColors();
-  const what = filterType ? serviceLabel(filterType) : 'Service';
+  const what = filterType ? serviceLabel(filterType) : t.service.label.OTHER;
   const notEntered = parish.match_status === 'not_entered';
   const message = notEntered
-    ? 'We haven’t added this parish’s times yet.'
+    ? t.card.notEntered
     : parish.match_status === 'unscheduled' && parish.match_notes
       ? `${what}: ${parish.match_notes}`
-      : `${what} times aren't published online.`;
+      : t.card.notPublished(what);
   return (
     <View style={styles.confirm}>
       <Text style={[type.body, { color: c.text }]}>{message}</Text>
       <View style={styles.actions}>
         {parish.phone ? (
           <Button
-            label={notEntered ? 'Call' : 'Call to confirm'}
+            label={notEntered ? t.common.call : t.common.callToConfirm}
             icon="call"
             variant="secondary"
             compact
             onPress={() => callParish(parish.phone!, parish.name)}
-            accessibilityLabel={`Call ${parish.name}${notEntered ? '' : ` to confirm ${filterType ? serviceNoun(filterType) : 'service'} times`}`}
+            accessibilityLabel={
+              notEntered
+                ? t.common.callParish(parish.name)
+                : t.card.callToConfirmA11y(parish.name, filterType ? serviceNoun(filterType) : t.service.anyService)
+            }
           />
         ) : null}
         {notEntered && parish.website ? (
           <Button
-            label="Website"
+            label={t.common.website}
             icon="globe-outline"
             variant="secondary"
             compact
             onPress={() => openWebsite(parish.website!)}
-            accessibilityLabel={`Open ${parish.name} website`}
+            accessibilityLabel={t.common.openWebsite(parish.name)}
           />
         ) : null}
       </View>
       {!parish.phone && !notEntered ? (
-        <Text style={[type.small, { color: c.muted }]}>No phone number listed. Please check the parish website.</Text>
+        <Text style={[type.small, { color: c.muted }]}>{t.card.noPhone}</Text>
       ) : null}
     </View>
   );
@@ -89,7 +93,7 @@ export function ParishCard({ parish, filterType, now }: { parish: NearbyParish; 
       : null;
   const lang = nonEnglish(parish.next_language);
   const stale = isStale(parish.last_verified_at, now);
-  const nextLabel = when && parish.next_type ? `Next ${SERVICE_LABELS[parish.next_type].toLowerCase()}` : null;
+  const nextLabel = when && parish.next_type ? t.card.next(serviceNoun(parish.next_type)) : null;
 
   return (
     <Card
@@ -104,8 +108,8 @@ export function ParishCard({ parish, filterType, now }: { parish: NearbyParish; 
       aside={
         <IconButton
           icon={fav ? 'star' : 'star-outline'}
-          color={fav ? c.gold : c.muted}
-          accessibilityLabel={fav ? `Remove ${parish.name} from saved` : `Save ${parish.name}`}
+          color={fav ? c.highlightText : c.muted}
+          accessibilityLabel={fav ? t.common.unsaveParish(parish.name) : t.common.saveParish(parish.name)}
           onPress={() =>
             toggle({
               id: parish.id, slug: parish.slug, name: parish.name, address_line: parish.address_line,
@@ -128,17 +132,17 @@ export function ParishCard({ parish, filterType, now }: { parish: NearbyParish; 
           {when.status && <Pill label={when.status} tone={when.inProgress ? 'now' : 'accent'} />}
           <Text style={[type.body, { color: c.text }]}>
             <Text style={{ color: c.muted }}>{nextLabel}: </Text>
-            <Text style={{ fontWeight: '700' }}>
+            <Text style={{ fontFamily: font.bold }}>
               {when.day} · {when.time}
             </Text>
             {lang ? <Text style={{ color: c.muted }}> · {lang}</Text> : null}
           </Text>
-          {parish.next_note ? <Text style={[type.small, { color: c.gold }]}>{parish.next_note}</Text> : null}
+          {parish.next_note ? <Text style={[type.small, { color: c.highlightText }]}>{parish.next_note}</Text> : null}
         </View>
       ) : null}
 
       {stale && when ? (
-        <Text style={[type.small, { color: c.warningText }]}>Not verified recently, so please call to confirm.</Text>
+        <Text style={[type.small, { color: c.warningText }]}>{t.card.stale}</Text>
       ) : null}
     </Card>
   );
@@ -167,28 +171,28 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
         <View style={{ gap: space.sm, marginTop: space.xs }}>
           <View style={styles.actions}>
             <Button
-              label="Directions"
+              label={t.common.directions}
               icon="navigate"
               variant="secondary"
               compact
               style={{ flex: 1 }}
               onPress={() => openDirections(item.lat, item.lng, item.parish_name)}
-              accessibilityLabel={`Directions to ${item.parish_name}`}
+              accessibilityLabel={t.common.directionsTo(item.parish_name)}
             />
             {item.phone ? (
               <Button
-                label="Call"
+                label={t.common.call}
                 icon="call"
                 variant="secondary"
                 compact
                 style={{ flex: 1 }}
                 onPress={() => callParish(item.phone!, item.parish_name)}
-                accessibilityLabel={`Call ${item.parish_name}`}
+                accessibilityLabel={t.common.callParish(item.parish_name)}
               />
             ) : null}
           </View>
           <Button
-            label="Add to calendar"
+            label={t.common.addToCalendar}
             icon="calendar-outline"
             variant="secondary"
             compact
@@ -203,7 +207,7 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
                 details: item.note ?? item.service_notes,
               })
             }
-            accessibilityLabel={`Add ${label} at ${item.parish_name}, ${when.day} ${when.time}, to your calendar`}
+            accessibilityLabel={t.card.addA11y(label, item.parish_name, `${when.day} ${when.time}`)}
           />
         </View>
       }
@@ -226,7 +230,7 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
           {formatDistance(item.distance_m)} · {item.address_line}, {item.city}
         </Text>
       </View>
-      {item.note ? <Text style={[type.small, { color: c.gold }]}>{item.note}</Text> : null}
+      {item.note ? <Text style={[type.small, { color: c.highlightText }]}>{item.note}</Text> : null}
       {item.service_notes ? <Text style={[type.small, { color: c.muted }]}>{item.service_notes}</Text> : null}
       <TrustBadge
         state={item.verification_state}

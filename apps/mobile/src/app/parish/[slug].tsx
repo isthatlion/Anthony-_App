@@ -7,21 +7,23 @@ import {
   formatTime,
   languageName,
   serviceLabel,
+  serviceNoun,
   showsRange,
   verificationStateOf,
   weeklySchedule,
 } from '@parish/shared/display';
+import { t } from '@parish/shared/strings';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SmallMap } from '@/components/MapPane';
 import { TrustBadge } from '@/components/TrustBadge';
-import { Banner, Button, Card, IconButton, Pill } from '@/components/ui';
+import { Banner, Button, Card, IconButton, Loading, Pill } from '@/components/ui';
 import { addToCalendar } from '@/lib/calendar';
 import { fetchParish, type ParishDetail, type ParishException } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { callParish, openDirections, openWebsite } from '@/lib/links';
-import { space, type, useColors } from '@/lib/theme';
+import { font, space, type, useColors } from '@/lib/theme';
 
 function hostOf(url: string) {
   return url.replace(/^https?:\/\//, '').split('/')[0];
@@ -29,14 +31,14 @@ function hostOf(url: string) {
 
 function exceptionText(e: ParishException): string {
   const date = formatDate(e.start_date) + (e.end_date !== e.start_date ? ` – ${formatDate(e.end_date)}` : '');
-  const what = e.service_type ? SERVICE_LABELS[e.service_type] : null;
+  const what = e.service_type ? serviceNoun(e.service_type) : t.service.anyService;
   switch (e.kind) {
     case 'CANCELLED':
-      return `${date}: ${e.reason ?? 'Cancelled'}`;
+      return `${date}: ${e.reason ?? t.parish.cancelled}`;
     case 'REPLACED':
-      return `${date}: ${e.reason ?? `Time changed to ${formatTime(e.start_local!)}`}`;
+      return `${date}: ${e.reason ?? t.parish.timeChanged(formatTime(e.start_local!))}`;
     case 'ADDED':
-      return `${date}: ${e.reason ?? `Extra ${what?.toLowerCase() ?? 'service'}`}${e.start_local ? ` at ${formatTime(e.start_local)}` : ''}`;
+      return `${date}: ${e.reason ?? t.parish.extra(what)}${e.start_local ? t.parish.at(formatTime(e.start_local)) : ''}`;
   }
 }
 
@@ -70,7 +72,7 @@ export default function ParishScreen() {
             key: requestKey,
             parish: cur?.parish ?? null,
             savedAt: null,
-            error: "We couldn't load this parish. Check your internet connection.",
+            error: t.errors.loadParish,
           }));
         }
       });
@@ -120,7 +122,7 @@ export default function ParishScreen() {
     return (
       <View style={[styles.screen, styles.center, { backgroundColor: c.background }]}>
         <Stack.Screen options={{ title: '' }} />
-        {loading ? <ActivityIndicator /> : <View style={styles.pad}><Banner icon="alert-circle" text={error ?? 'Not found'} /></View>}
+        {loading ? <Loading /> : <View style={styles.pad}><Banner icon="alert-circle" text={error ?? t.errors.parishNotFound} /></View>}
       </View>
     );
   }
@@ -151,21 +153,21 @@ export default function ParishScreen() {
         ) : null}
       </View>
 
-      {savedAt ? <Banner icon="cloud-offline-outline" text="You're offline. Showing the last saved copy." /> : null}
+      {savedAt ? <Banner icon="cloud-offline-outline" text={t.offline.parishCopy} /> : null}
 
       <View style={styles.actions}>
         {parish.phone ? (
-          <Button label="Call" icon="call" style={styles.action} onPress={() => callParish(parish.phone!, parish.name)}
-            accessibilityLabel={`Call ${parish.name}, ${parish.phone}`} />
+          <Button label={t.common.call} icon="call" style={styles.action} onPress={() => callParish(parish.phone!, parish.name)}
+            accessibilityLabel={t.parish.call(parish.name, parish.phone)} />
         ) : null}
-        <Button label="Directions" icon="navigate" style={styles.action} onPress={() => openDirections(parish.lat, parish.lng, parish.name)} />
+        <Button label={t.common.directions} icon="navigate" style={styles.action} onPress={() => openDirections(parish.lat, parish.lng, parish.name)} />
       </View>
       <View style={styles.actions}>
         {parish.website ? (
-          <Button label="Website" icon="globe-outline" variant="secondary" style={styles.action} onPress={() => openWebsite(parish.website!)} />
+          <Button label={t.common.website} icon="globe-outline" variant="secondary" style={styles.action} onPress={() => openWebsite(parish.website!)} />
         ) : null}
         <Button
-          label={fav ? 'Saved' : 'Save'}
+          label={fav ? t.common.saved : t.common.save}
           icon={fav ? 'star' : 'star-outline'}
           variant="secondary"
           style={styles.action}
@@ -175,7 +177,7 @@ export default function ParishScreen() {
               city: parish.city, phone: parish.phone, lat: parish.lat, lng: parish.lng,
             })
           }
-          accessibilityLabel={fav ? `Remove ${parish.name} from saved` : `Save ${parish.name}`}
+          accessibilityLabel={fav ? t.common.unsaveParish(parish.name) : t.common.saveParish(parish.name)}
         />
       </View>
 
@@ -184,8 +186,8 @@ export default function ParishScreen() {
       {upcomingExceptions.length ? (
         <Card>
           <View style={styles.sectionTitle}>
-            <Ionicons name="calendar-outline" size={20} color={c.gold} />
-            <Text style={[type.subheading, { color: c.text }]}>Schedule changes</Text>
+            <Ionicons name="calendar-outline" size={20} color={c.highlightText} />
+            <Text style={[type.subheading, { color: c.text }]}>{t.parish.changes}</Text>
           </View>
           {upcomingExceptions.map((e) => (
             <Text key={e.id} style={[type.body, { color: c.text }]}>{exceptionText(e)}</Text>
@@ -195,7 +197,7 @@ export default function ParishScreen() {
 
       {parish.upcoming.length ? (
         <Card>
-          <Text style={[type.subheading, { color: c.text }]}>Coming up</Text>
+          <Text style={[type.subheading, { color: c.text }]}>{t.parish.comingUp}</Text>
           {parish.upcoming.map((o, i) => {
             const w = describeWhen(
               { startsAt: o.starts_at, endsAt: o.ends_at, localDate: o.local_date, localStart: o.local_start, localEnd: o.local_end, showRange: showsRange(o.type) },
@@ -204,18 +206,18 @@ export default function ParishScreen() {
             return (
               <View key={i} style={styles.upRow}>
                 <Text style={[type.body, { color: c.text, flex: 1 }]}>
-                  <Text style={{ fontWeight: '700' }}>{w.day} · {w.time}</Text>
+                  <Text style={{ fontFamily: font.bold }}>{w.day} · {w.time}</Text>
                   {'  '}
                   <Text style={{ color: c.muted }}>
                     {SERVICE_LABELS[o.type]}
                     {o.language && o.language !== 'en' ? ` · ${languageName(o.language)}` : ''}
                   </Text>
-                  {o.note ? <Text style={{ color: c.gold }}>{`\n${o.note}`}</Text> : null}
+                  {o.note ? <Text style={{ color: c.highlightText }}>{`\n${o.note}`}</Text> : null}
                 </Text>
-                {w.inProgress ? <Pill label="Now" tone="now" /> : null}
+                {w.inProgress ? <Pill label={t.common.now} tone="now" /> : null}
                 <IconButton
                   icon="calendar-outline"
-                  accessibilityLabel={`Add ${SERVICE_LABELS[o.type]} ${w.day} ${w.time} to your calendar`}
+                  accessibilityLabel={t.parish.addA11y(SERVICE_LABELS[o.type], `${w.day} ${w.time}`)}
                   onPress={() =>
                     void addToCalendar({
                       occurrenceId: o.id,
@@ -234,34 +236,34 @@ export default function ParishScreen() {
         </Card>
       ) : null}
 
-      <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">Weekly schedule</Text>
-      {(['MASS', 'CONFESSION', 'ADORATION', 'ROSARY'] as const).map((t) => {
-        const section = sections.find((s) => s.type === t);
-        const services = parish.service.filter((s) => s.type === t && !s.season_id);
+      <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">{t.parish.weekly}</Text>
+      {(['MASS', 'CONFESSION', 'ADORATION', 'ROSARY'] as const).map((st) => {
+        const section = sections.find((s) => s.type === st);
+        const services = parish.service.filter((s) => s.type === st && !s.season_id);
         // The badge describes the least recently checked time in the section.
         const oldestService = services
           .filter((s) => s.last_verified_at)
           .sort((a, b) => a.last_verified_at!.localeCompare(b.last_verified_at!))[0];
         const rites = [...new Set(services.map((s) => serviceLabel(s.type, s.rite ?? parish.rite, s.form)))];
         if (!section) {
-          if (t === 'ROSARY' || t === 'ADORATION') return null;
+          if (st === 'ROSARY' || st === 'ADORATION') return null;
           return (
-            <Card key={t}>
-              <Text style={[type.subheading, { color: c.text }]}>{SERVICE_LABELS[t]}</Text>
-              <Text style={[type.body, { color: c.muted }]}>Times aren’t published online.</Text>
+            <Card key={st}>
+              <Text style={[type.subheading, { color: c.text }]}>{SERVICE_LABELS[st]}</Text>
+              <Text style={[type.body, { color: c.muted }]}>{t.parish.notOnline}</Text>
               {parish.phone ? (
-                <Button label="Call to confirm" icon="call" variant="secondary" compact style={{ alignSelf: 'flex-start' }}
-                  onPress={() => callParish(parish.phone!, parish.name)} accessibilityLabel={`Call ${parish.name} to confirm ${SERVICE_LABELS[t].toLowerCase()} times`} />
+                <Button label={t.common.callToConfirm} icon="call" variant="secondary" compact style={{ alignSelf: 'flex-start' }}
+                  onPress={() => callParish(parish.phone!, parish.name)} accessibilityLabel={t.parish.callToConfirmA11y(parish.name, serviceNoun(st))} />
               ) : null}
             </Card>
           );
         }
         return (
-          <Card key={t}>
-            <Text style={[type.subheading, { color: c.text }]}>{t === 'MASS' ? rites.join(' & ') : section.title}</Text>
+          <Card key={st}>
+            <Text style={[type.subheading, { color: c.text }]}>{st === 'MASS' ? rites.join(` ${t.days.and} `) : section.title}</Text>
             {section.rows.map((row, i) => (
               <View key={i} style={styles.schedRow}>
-                <Text style={[type.body, styles.dayCol, { color: c.text, fontWeight: '600' }]}>{row.entries.length ? row.label : ''}</Text>
+                <Text style={[type.body, styles.dayCol, { color: c.text, fontFamily: font.bold }]}>{row.entries.length ? row.label : ''}</Text>
                 <View style={{ flex: 1, gap: 2 }}>
                   {row.entries.length ? (
                     row.entries.map((e, j) => (
@@ -293,7 +295,7 @@ export default function ParishScreen() {
 
       {upcomingSeasons.length ? (
         <>
-          <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">Special schedules</Text>
+          <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">{t.parish.special}</Text>
           {upcomingSeasons.map((season) => {
             const rows = weeklySchedule(
               parish.service
@@ -307,20 +309,20 @@ export default function ParishScreen() {
             return (
               <Card key={season.id}>
                 <View style={styles.sectionTitle}>
-                  <Ionicons name="calendar-outline" size={20} color={c.gold} />
+                  <Ionicons name="calendar-outline" size={20} color={c.highlightText} />
                   <Text style={[type.subheading, { color: c.text, flex: 1 }]}>{season.name}</Text>
                 </View>
                 <Text style={[type.small, { color: c.muted }]}>
                   {formatDate(season.start_date)}
                   {season.end_date !== season.start_date ? ` – ${formatDate(season.end_date)}` : ''}
-                  {season.replaces_regular ? ' · Replaces the regular schedule' : ''}
+                  {season.replaces_regular ? t.parish.replacesRegular : ''}
                 </Text>
                 {rows.length === 0 ? (
-                  <Text style={[type.body, { color: c.muted }]}>Times to be announced.</Text>
+                  <Text style={[type.body, { color: c.muted }]}>{t.parish.tba}</Text>
                 ) : (
                   rows.map((sec) => (
                     <View key={sec.type} style={{ gap: 2 }}>
-                      <Text style={[type.body, { color: c.text, fontWeight: '700' }]}>{sec.title}</Text>
+                      <Text style={[type.body, { color: c.text, fontFamily: font.bold }]}>{sec.title}</Text>
                       {sec.rows.map((row, i) => (
                         <Text key={i} style={[type.body, { color: c.text }]}>
                           {row.entries.length ? `${row.label}: ${row.entries.map((e) => e.time).join(', ')}` : row.label}
@@ -338,22 +340,22 @@ export default function ParishScreen() {
       {parish.notes ? <Text style={[type.body, { color: c.muted }]}>{parish.notes}</Text> : null}
 
       <Button
-        label="Report a wrong time"
+        label={t.parish.report}
         icon="flag-outline"
         variant="secondary"
         onPress={() => router.push({ pathname: '/report', params: { slug: parish.slug } })}
-        accessibilityLabel={`Report a wrong time at ${parish.name}`}
+        accessibilityLabel={t.parish.reportA11y(parish.name)}
       />
 
       <View style={{ gap: space.sm }}>
-        <Text style={[type.subheading, { color: c.text }]}>Sources</Text>
+        <Text style={[type.subheading, { color: c.text }]}>{t.parish.sources}</Text>
         <Text style={[type.small, { color: c.muted }]}>
-          Times come from the parish’s own website and bulletins. Holy days and holidays can differ.
+          {t.parish.sourcesNote}
         </Text>
         {sources.map((u) => (
           <Pressable key={u} onPress={() => openWebsite(u)} accessibilityRole="link" style={styles.sourceRow}>
-            <Ionicons name="document-text-outline" size={18} color={c.accent} />
-            <Text style={[type.small, { color: c.accent, flex: 1 }]} numberOfLines={1}>
+            <Ionicons name="document-text-outline" size={18} color={c.primary} />
+            <Text style={[type.small, { color: c.primary, flex: 1 }]} numberOfLines={1}>
               {hostOf(u)} · {u.split('/').filter(Boolean).pop()}
             </Text>
           </Pressable>

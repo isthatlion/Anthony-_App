@@ -2,7 +2,7 @@
  * Polite HTTP fetching for directory indexing: identifies itself, waits between requests to the
  * same site, and honours robots.txt (a missing or non-text robots.txt allows crawling, per RFC 9309).
  */
-export const USER_AGENT = 'ParishFinderIndexer/0.1 (+parish schedule app; contact leo.a.bakhshi01@gmail.com)';
+export const USER_AGENT = 'AnthonyIndexer/0.1 (+Anthony, a Mass and confession times app; contact leo.a.bakhshi01@gmail.com)';
 
 export class PoliteFetcher {
   private lastRequest = new Map<string, number>();
@@ -25,7 +25,7 @@ export class PoliteFetcher {
       await this.wait(host);
       const res = await fetch(`${origin}/robots.txt`, { headers: { 'User-Agent': USER_AGENT } });
       if (res.ok && (res.headers.get('content-type') ?? '').includes('text/plain')) {
-        rules = parseRobots(await res.text(), 'ParishFinderIndexer');
+        rules = parseRobots(await res.text(), 'AnthonyIndexer');
       }
     } catch {
       rules = [];

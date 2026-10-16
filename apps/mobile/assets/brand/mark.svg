@@ -1,0 +1,16 @@
+<!-- Anthony placeholder mark: a map pin shaped like a lily (St. Anthony's flower).
+     Franciscan brown; the pin's hole is lily cream. Replace with the final logo (see assets/README.md). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <path fill="#6B4A2E" fill-rule="evenodd" d="M512 892
+    C470 826 360 724 318 622
+    C292 556 282 486 266 432
+    C252 384 222 352 176 336
+    C262 316 352 340 418 410
+    C420 310 452 214 512 132
+    C572 214 604 310 606 410
+    C672 340 762 316 848 336
+    C802 352 772 384 758 432
+    C742 486 732 556 706 622
+    C664 724 554 826 512 892 Z
+    M512 520 a70 70 0 1 0 0.1 0 Z"/>
+</svg>

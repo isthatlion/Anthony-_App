@@ -2,6 +2,7 @@ import * as Location from 'expo-location';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { looksLikePostal, lookupPostal, searchPlaces, type Place } from '@parish/shared/places';
+import { t } from '@parish/shared/strings';
 import { readJson, writeJson } from './storage';
 
 /** Where results are measured from. Always rounded to ~100 m before use or storage. */
@@ -25,7 +26,7 @@ export async function deviceOrigin(): Promise<Origin> {
   let perm = await Location.getForegroundPermissionsAsync();
   if (!perm.granted && perm.canAskAgain) perm = await Location.requestForegroundPermissionsAsync();
   if (!perm.granted) {
-    throw new LocationError('Location is turned off for Parish Finder. You can type a postal code instead.');
+    throw new LocationError(t.location.deniedError);
   }
   const pos =
     (await Location.getLastKnownPositionAsync({ maxAge: 5 * 60_000, requiredAccuracy: 500 })) ??
@@ -33,7 +34,7 @@ export async function deviceOrigin(): Promise<Origin> {
   return {
     lat: roundCoord(pos.coords.latitude),
     lng: roundCoord(pos.coords.longitude),
-    label: 'Your location',
+    label: t.location.yourLocation,
     source: 'device',
   };
 }
@@ -66,7 +67,7 @@ async function deviceGeocoderAvailable(): Promise<boolean> {
  */
 export async function searchOrigin(query: string, near: { lat: number; lng: number } = DEFAULT_CENTRE): Promise<Origin> {
   const q = query.trim();
-  if (!q) throw new LocationError('Type an address, postal code or neighbourhood.');
+  if (!q) throw new LocationError(t.location.emptyQuery);
 
   const postal = lookupPostal(q);
   if (postal) return fromPlace(postal);
@@ -87,10 +88,10 @@ export async function searchOrigin(query: string, near: { lat: number; lng: numb
   if (place) return fromPlace(place);
   if (Platform.OS === 'android' && !(await deviceGeocoderAvailable())) {
     throw new LocationError(
-      'To search by street address on Android, allow location access. Or type a postal code (like M5B 1X5) or a neighbourhood.',
+      t.location.androidStreet,
     );
   }
-  throw new LocationError(`We couldn't find "${q}". Try a postal code (like M5B 1X5) or a neighbourhood name.`);
+  throw new LocationError(t.location.notFound(q));
 }
 
 /** Suggestions while typing: a postal area, or matching neighbourhoods and towns. */
@@ -129,7 +130,7 @@ export function OriginProvider({ children }: { children: ReactNode }) {
       void writeJson(STORAGE_KEY, o);
       return true;
     } catch (e) {
-      setError(e instanceof LocationError ? e.message : "Couldn't get your location. Try a postal code instead.");
+      setError(e instanceof LocationError ? e.message : t.location.failed);
       return false;
     } finally {
       setBusy(false);

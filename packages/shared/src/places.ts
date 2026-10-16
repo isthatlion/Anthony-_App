@@ -9,6 +9,7 @@
  * Data: GeoNames (https://www.geonames.org), CC BY 4.0. Attribution is shown in the app.
  */
 import data from './data/ca-fsa.json';
+import { t } from './strings';
 
 export interface Place {
   /** What to show: "M5B 1X5", "Riverdale, East Toronto", "Mississauga". */
@@ -24,7 +25,7 @@ type Row = [fsa: string, place: string, province: string, lat: number, lng: numb
 const ROWS = data.rows as Row[];
 const BY_FSA = new Map(ROWS.map((r) => [r[0], r]));
 
-export const PLACES_ATTRIBUTION = 'Postal area data © GeoNames (geonames.org), CC BY 4.0';
+export const PLACES_ATTRIBUTION = t.placesAttribution;
 
 /** Canadian FSAs never use D, F, I, O, Q, U, and never start with W or Z. */
 const FSA_RE = /^([ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z])(?:[ -]?(\d[ABCEGHJ-NPRSTV-Z]\d))?$/;

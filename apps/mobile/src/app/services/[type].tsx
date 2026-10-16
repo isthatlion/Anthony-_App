@@ -1,11 +1,12 @@
-import { languageName, serviceNoun } from '@parish/shared/display';
+import { languageName, serviceCount, serviceNoun } from '@parish/shared/display';
+import { t } from '@parish/shared/strings';
 import { SERVICE_TYPES, type ServiceType } from '@parish/shared/types';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { OccurrenceCard, UnlistedRow } from '@/components/cards';
 import { LocationGate, LocationRow } from '@/components/LocationGate';
-import { Banner, Button, Chip, Segmented } from '@/components/ui';
+import { Banner, Button, Chip, Loading, Segmented } from '@/components/ui';
 import { fetchNearby, fetchUpcoming, type Filters, type NearbyParish, type UpcomingService } from '@/lib/api';
 import type { Origin } from '@/lib/location';
 import { radius, serif, space, type, useColors } from '@/lib/theme';
@@ -13,22 +14,12 @@ import { radius, serif, space, type, useColors } from '@/lib/theme';
 type Window = 'now' | '2h' | 'today' | 'week';
 type Sort = 'soonest' | 'nearest';
 
-const WINDOWS: { value: Window; label: string }[] = [
-  { value: 'now', label: 'Now' },
-  { value: '2h', label: 'Next 2 hours' },
-  { value: 'today', label: 'Today' },
-  { value: 'week', label: 'This week' },
-];
+const WINDOWS: { value: Window; label: string }[] = (['now', '2h', 'today', 'week'] as const).map((value) => ({
+  value,
+  label: t.results.windows[value],
+}));
 
 const EASTERN = ['BYZANTINE', 'MARONITE', 'CHALDEAN', 'SYRO_MALABAR', 'SYRO_MALANKARA', 'ARMENIAN', 'COPTIC'];
-
-const TITLES: Record<ServiceType, string> = {
-  MASS: 'Next Mass',
-  CONFESSION: 'Next Confession',
-  ADORATION: 'Adoration',
-  ROSARY: 'Rosary',
-  OTHER: 'Other services',
-};
 
 /** "Now" = happening now or starting within 30 minutes. "Today" = until local midnight. */
 function horizonFor(w: Window, now: Date): string {
@@ -46,7 +37,7 @@ export default function ServicesScreen() {
   const [changing, setChanging] = useState(false);
   return (
     <>
-      <Stack.Screen options={{ title: TITLES[serviceType] }} />
+      <Stack.Screen options={{ title: t.results.titles[serviceType] }} />
       <LocationGate changing={changing} onDoneChanging={() => setChanging(false)}>
         {(origin) => <Results origin={origin} serviceType={serviceType} onChangeLocation={() => setChanging(true)} />}
       </LocationGate>
@@ -119,7 +110,7 @@ function Results({ origin, serviceType, onChangeLocation }: { origin: Origin; se
         if (!live) return;
         setResult((r) => ({
           key, rows: r?.rows ?? null, radiusKm: r?.radiusKm ?? 15, unlisted: r?.unlisted ?? [], savedAt: null,
-          error: "We couldn't load times. Check your internet connection and try again.",
+          error: t.errors.loadTimes,
         }));
       });
     return () => {
@@ -145,13 +136,15 @@ function Results({ origin, serviceType, onChangeLocation }: { origin: Origin; se
     return [...all].sort((a, b) => languageName(a).localeCompare(languageName(b)));
   }, [result, language]);
 
-  const label = serviceNoun(serviceType, eastern ? 'BYZANTINE' : null, latin ? 'EXTRAORDINARY' : null);
-  const windowText = { now: 'right now or in the next 30 minutes', '2h': 'in the next 2 hours', today: 'later today', week: 'in the next 7 days' }[window];
+  const rite = eastern ? 'BYZANTINE' : null;
+  const form = latin ? 'EXTRAORDINARY' : null;
+  const label = serviceNoun(serviceType, rite, form);
+  const windowText = t.results.windowPhrase[window];
 
   const header = (
     <View style={{ gap: space.md, paddingBottom: space.sm }}>
       <LocationRow origin={origin} onChange={onChangeLocation} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityLabel="When">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityLabel={t.results.when}>
         {WINDOWS.map((w) => (
           <Chip key={w.value} label={w.label} selected={window === w.value} onPress={() => setWindow(w.value)} />
         ))}
@@ -160,46 +153,49 @@ function Results({ origin, serviceType, onChangeLocation }: { origin: Origin; se
         value={sort}
         onChange={setSort}
         options={[
-          { value: 'soonest', label: 'Soonest', icon: 'time-outline' },
-          { value: 'nearest', label: 'Nearest', icon: 'navigate-outline' },
+          { value: 'soonest', label: t.results.soonest, icon: 'time-outline' },
+          { value: 'nearest', label: t.results.nearest, icon: 'navigate-outline' },
         ]}
       />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityLabel="Filters">
-        <Chip label={language ? languageName(language) : 'Any language'} icon="language" selected={!!language} onPress={() => setShowLanguages((s) => !s)} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityLabel={t.results.filters}>
+        <Chip label={language ? languageName(language) : t.common.anyLanguage} icon="language" selected={!!language} onPress={() => setShowLanguages((s) => !s)} />
         {serviceType === 'MASS' && (
           <>
-            <Chip label="Traditional Latin Mass" selected={latin} onPress={() => { setLatin(!latin); if (!latin) setEastern(false); }} />
-            <Chip label="Eastern Catholic" selected={eastern} onPress={() => { setEastern(!eastern); if (!eastern) setLatin(false); }} />
+            <Chip label={t.service.latinMass} selected={latin} onPress={() => { setLatin(!latin); if (!latin) setEastern(false); }} />
+            <Chip label={t.results.eastern} selected={eastern} onPress={() => { setEastern(!eastern); if (!eastern) setLatin(false); }} />
           </>
         )}
       </ScrollView>
       {showLanguages && (
         <View style={[styles.langBox, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Chip label="Any language" selected={!language} onPress={() => { setLanguage(null); setShowLanguages(false); }} />
+          <Chip label={t.common.anyLanguage} selected={!language} onPress={() => { setLanguage(null); setShowLanguages(false); }} />
           {languages.map((l) => (
             <Chip key={l} label={languageName(l)} selected={language === l} onPress={() => { setLanguage(l); setShowLanguages(false); }} />
           ))}
         </View>
       )}
-      {result?.savedAt ? <Banner icon="cloud-offline-outline" text="You're offline. Showing the last times we saved." /> : null}
+      {result?.savedAt ? <Banner icon="cloud-offline-outline" text={t.offline.lastSaved} /> : null}
       {result?.error ? <Banner icon="alert-circle" text={result.error} /> : null}
-      {result && result.rows && result.rows.length > 0 && (
-        <Text style={[type.small, { color: c.muted }]}>
-          {rows.length} {rows.length === 1 ? 'time' : 'times'} {windowText}, within {result.radiusKm} km.
-        </Text>
+      {!loading && result?.rows && result.rows.length > 0 && (
+        <View style={{ gap: 2 }}>
+          <Text style={[type.subheading, { color: c.text }]} accessibilityRole="header">
+            {t.results.found(rows.length, serviceCount(rows.length, serviceType, rite, form))}
+          </Text>
+          <Text style={[type.small, { color: c.muted }]}>{t.results.detail(windowText, result.radiusKm)}</Text>
+        </View>
       )}
     </View>
   );
 
   const empty = loading ? (
-    <ActivityIndicator style={{ marginTop: space.xl }} />
+    <Loading style={{ marginTop: space.lg, alignSelf: 'center' }} />
   ) : (
     <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.border }]}>
       <Text style={[type.body, { color: c.text, textAlign: 'center' }]}>
-        No {label} {windowText} within {result?.radiusKm ?? 15} km that we know of.
+        {t.results.nothing(windowText)}
       </Text>
       {window !== 'week' && (
-        <Button label="Show the next 7 days" variant="secondary" onPress={() => setWindow('week')} />
+        <Button label={t.results.showWeek} variant="secondary" onPress={() => setWindow('week')} />
       )}
     </View>
   );
@@ -217,8 +213,8 @@ function Results({ origin, serviceType, onChangeLocation }: { origin: Origin; se
       ListFooterComponent={
         result && result.unlisted.length > 0 ? (
           <View style={{ gap: space.md, marginTop: space.lg }}>
-            <Text style={[type.heading, { color: c.text, fontFamily: serif }]}>Also nearby</Text>
-            <Text style={[type.small, { color: c.muted }]}>We don’t have {label} times for these parishes. Call to check.</Text>
+            <Text style={[type.heading, { color: c.text, fontFamily: serif }]}>{t.common.alsoNearby}</Text>
+            <Text style={[type.small, { color: c.muted }]}>{t.results.unlisted(label)}</Text>
             {result.unlisted.map((p) => <UnlistedRow key={p.id} parish={p} filterType={serviceType} />)}
           </View>
         ) : undefined
