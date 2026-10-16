@@ -13,12 +13,16 @@ export const configError = !url || !anonKey ? 'Not configured. From the project 
 
 export const supabase = createClient(url ?? 'http://invalid.localhost', anonKey ?? 'missing');
 
+export type DioceseKind = 'archdiocese' | 'diocese' | 'eparchy' | 'archeparchy' | 'exarchate' | 'ordinariate';
+
 export interface Diocese {
   id: string;
   slug: string;
   name: string;
   timezone: string;
   directory_url: string | null;
+  kind: DioceseKind;
+  rite: Rite;
 }
 
 export interface ParishRow {
