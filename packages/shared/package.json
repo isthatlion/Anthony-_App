@@ -26,6 +26,7 @@
     "./schedule-form": "./src/schedule-form.ts",
     "./sources": "./src/sources.ts",
     "./liturgical": "./src/liturgical.ts",
-    "./changes": "./src/changes.ts"
+    "./changes": "./src/changes.ts",
+    "./readers/archtoronto": "./src/readers/archtoronto.ts"
   }
 }

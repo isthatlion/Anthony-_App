@@ -16,7 +16,9 @@
     "mobile": "node scripts/mobile-env.mjs && npm run -w @parish/mobile start",
     "mobile:web": "node scripts/mobile-env.mjs && npm run -w @parish/mobile web",
     "admin": "node scripts/admin-env.mjs && npm run -w @parish/admin dev",
-    "admin:create-user": "node scripts/create-admin.mjs"
+    "admin:create-user": "node scripts/create-admin.mjs",
+    "indexer": "npm run -w @parish/ingest indexer",
+    "index": "npm run -w @parish/ingest index --"
   },
   "devDependencies": {
     "supabase": "^2.121.0",

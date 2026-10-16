@@ -158,6 +158,13 @@ describe('trustBadge', () => {
       .toBe('Updated by the parish, Oct 12');
   });
 
+  it('cautions on times taken from a diocesan directory that nobody has checked', () => {
+    expect(trustBadge({ state: 'never', sourceType: 'diocesan_directory', sourceDate: '2026-10-16', verifiedAt: null }, today)).toEqual({
+      text: 'From the diocesan directory (Oct 16), not yet checked against the parish bulletin, so please call to confirm',
+      tone: 'warning',
+    });
+  });
+
   it('warns when stale or never verified', () => {
     expect(trustBadge({ state: 'stale', sourceType: 'bulletin', sourceDate: '2026-08-30', verifiedAt: '2026-08-30T00:00:00Z' }, today))
       .toEqual({ text: 'Last verified 6 weeks ago, so please call to confirm', tone: 'warning' });

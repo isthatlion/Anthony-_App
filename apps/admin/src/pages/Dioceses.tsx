@@ -1,5 +1,89 @@
+import { ARCHTORONTO } from '@parish/shared/readers/archtoronto';
+import { formatDate } from '@parish/shared/display';
 import { useEffect, useState } from 'react';
 import { must, slugify, supabase, type Diocese, type DioceseKind, type Rite } from '../lib/db';
+
+/** Directory hosts the indexer has a reader for (see workers/ingest/src/indexer.ts). */
+const READABLE_HOSTS = [...ARCHTORONTO.hosts];
+
+function hasReader(url: string | null): boolean {
+  if (!url) return false;
+  try {
+    return READABLE_HOSTS.includes(new URL(url).host);
+  } catch {
+    return false;
+  }
+}
+
+interface IndexRun {
+  id: number;
+  diocese_id: string;
+  status: 'queued' | 'running' | 'done' | 'failed';
+  requested_at: string;
+  finished_at: string | null;
+  error: string | null;
+  /** Queued for over a minute: the indexer probably isn't running. Set while polling. */
+  stuck?: boolean;
+  summary: {
+    pagesRead: number; parishesSeen: number; parishesAdded: number; timesAdded: number; timesChanged: number;
+    timesUnchanged: number; skippedChecked: number; noTimesListed: number; missingFromDirectory: string[];
+  } | null;
+}
+
+/** "Index now" and the result of the last run, for one diocese. */
+function IndexPanel({ diocese, run, onQueued }: { diocese: Diocese; run: IndexRun | undefined; onQueued: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const active = run && (run.status === 'queued' || run.status === 'running');
+  const s = run?.summary;
+  if (!hasReader(diocese.directory_url)) {
+    return (
+      <p className="small muted" style={{ margin: 0 }}>
+        {diocese.directory_url
+          ? 'No reader for this directory yet. Each diocese’s directory is built differently, so one has to be written before it can be indexed.'
+          : 'Add a directory link to index this diocese.'}
+      </p>
+    );
+  }
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <div className="row">
+        <button
+          className="secondary"
+          disabled={busy || !!active}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              must(await supabase.from('directory_index_run').insert({ diocese_id: diocese.id }));
+              onQueued();
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {active ? (run!.status === 'queued' ? 'Waiting for the indexer…' : 'Indexing… (about a minute)') : 'Index now'}
+        </button>
+        {run && !active && (
+          <span className="small muted">Last run {formatDate(run.requested_at)}: {run.status === 'done' ? 'finished' : 'failed'}</span>
+        )}
+      </div>
+      {run?.stuck && (
+        <div className="banner warn small">The indexer doesn’t seem to be running. On the Mac, run <code>npm run indexer</code>.</div>
+      )}
+      {run?.status === 'failed' && <div className="banner error small">{run.error}</div>}
+      {run?.status === 'done' && s && (
+        <div className="banner ok small">
+          Read {s.pagesRead} pages, {s.parishesSeen} parishes: {s.parishesAdded} new parishes, {s.timesAdded} times added,{' '}
+          {s.timesChanged} times updated, {s.timesUnchanged} unchanged. {s.skippedChecked} parishes skipped because a person has
+          checked their times{s.noTimesListed ? `; ${s.noTimesListed} list no times` : ''}.
+          {s.missingFromDirectory.length > 0 && (
+            <div>No longer in the directory (not removed): {s.missingFromDirectory.join(', ')}.</div>
+          )}
+          <div>New times appear in the app with a “from the diocesan directory” caution until checked in <a href="/checks?tab=missing">Checks</a>.</div>
+        </div>
+      )}
+    </div>
+  );
+}
 import { RITE_LABELS } from '../lib/labels';
 
 /** Canadian zones are all under America/; any IANA zone could be added here later. */
@@ -95,12 +179,40 @@ function DioceseForm({
 
 export function Dioceses() {
   const [list, setList] = useState<Row[]>([]);
+  const [runs, setRuns] = useState<Record<string, IndexRun>>({});
+  const [runTick, setRunTick] = useState(0);
   const [editing, setEditing] = useState<string | null>(null);
   const [addKey, setAddKey] = useState(0);
   const [message, setMessage] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null);
 
   const fetchList = async () => must(await supabase.from('diocese').select('*, parish(count)').order('name')) as Row[];
   const load = async () => setList(await fetchList());
+
+  // Latest indexing run per diocese; polls while one is queued or running.
+  useEffect(() => {
+    let live = true;
+    let timer: number | undefined;
+    const poll = async () => {
+      const rows = must(await supabase.from('directory_index_run').select('*').order('requested_at', { ascending: false }).limit(50)) as IndexRun[];
+      if (!live) return;
+      const latest: Record<string, IndexRun> = {};
+      const now = Date.now();
+      for (const r of rows) {
+        if (!latest[r.diocese_id]) latest[r.diocese_id] = { ...r, stuck: r.status === 'queued' && now - Date.parse(r.requested_at) > 60_000 };
+      }
+      setRuns(latest);
+      if (Object.values(latest).some((r) => r.status === 'queued' || r.status === 'running')) {
+        timer = window.setTimeout(() => void poll(), 3000);
+      } else if (runTick > 0) {
+        void load();
+      }
+    };
+    void poll();
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [runTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let live = true;
@@ -136,21 +248,24 @@ export function Dioceses() {
               />
             </div>
           ) : (
-            <div key={d.id} className="service">
-              <div style={{ flex: 1 }}>
+            <div key={d.id} className="service" style={{ flexWrap: 'wrap' }}>
+              <div style={{ flex: 1, minWidth: 280 }}>
                 <strong>{d.name}</strong>
                 <div className="small muted">
                   {KINDS[d.kind]} · {RITE_LABELS[d.rite]} · {d.timezone} · {d.parish[0]?.count ?? 0} parishes
                 </div>
-                <div className="small">
+                <div className="small" style={{ marginBottom: 8 }}>
                   {d.directory_url ? (
                     <a href={d.directory_url} target="_blank" rel="noreferrer">{d.directory_url}</a>
                   ) : (
                     <span className="muted">No directory link</span>
                   )}
                 </div>
+                <IndexPanel diocese={d} run={runs[d.id]} onQueued={() => setRunTick((t) => t + 1)} />
               </div>
-              <button className="secondary" onClick={() => setEditing(d.id)} disabled={editing !== null}>Edit</button>
+              <div className="stack" style={{ justifyItems: 'end', gap: 8, maxWidth: 520 }}>
+                <button className="secondary" onClick={() => setEditing(d.id)} disabled={editing !== null}>Edit</button>
+              </div>
             </div>
           ),
         )}

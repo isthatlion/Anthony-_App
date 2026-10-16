@@ -9,7 +9,7 @@ type Tab = 'due' | 'missing' | 'reports' | 'done';
 
 const TABS: { value: Tab; label: string; help: string }[] = [
   { value: 'due', label: 'Due now', help: 'User reports first, then parishes that are unverified or haven’t been checked this week. Oldest first.' },
-  { value: 'missing', label: 'Times not entered', help: 'Parishes with no times yet. Open the bulletin, enter the times, then record the check.' },
+  { value: 'missing', label: 'To confirm or enter', help: 'Parishes with times from the diocesan directory that nobody has checked yet, or with no times at all. Open the bulletin, fix or add times, then record the check.' },
   { value: 'reports', label: 'User reports', help: 'Problems reported from the app. Each one also puts its parish at the top of “Due now”.' },
   { value: 'done', label: 'Up to date', help: 'Checked within the last week.' },
 ];

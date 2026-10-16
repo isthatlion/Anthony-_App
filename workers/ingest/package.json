@@ -6,7 +6,9 @@
   "scripts": {
     "occurrences": "tsx src/occurrences.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "indexer": "tsx src/indexer.ts",
+    "index": "tsx src/indexer.ts"
   },
   "dependencies": {
     "@parish/shared": "*",

@@ -382,6 +382,13 @@ function shortDate(d: LocalDate): string {
  * "Last verified 5 weeks ago, so please call to confirm"…
  */
 export function trustBadge(t: TrustInput, today: LocalDate): TrustBadge {
+  // Taken from a diocesan directory and not yet checked by a person: always a caution.
+  if (t.sourceType === 'diocesan_directory' && (t.state === 'never' || !t.verifiedAt)) {
+    return {
+      text: `From the diocesan directory${t.sourceDate ? ` (${shortDate(t.sourceDate)})` : ''}, not yet checked against the parish bulletin, so please call to confirm`,
+      tone: 'warning',
+    };
+  }
   if (t.state === 'never' || !t.verifiedAt) return { text: 'Not yet verified, so please call to confirm', tone: 'warning' };
   if (t.state === 'stale') {
     const w = weeksAgo(t.verifiedAt, today);

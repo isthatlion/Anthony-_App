@@ -132,6 +132,39 @@ an official source are listed in `docs/coverage-todo.md`.
 - `schedule_exception.occasion` tags one-offs (Holy Week, Christmas, holy days…) for the
   upcoming Holy Days view.
 
+## Indexing a diocese's directory
+
+Dioceses can be edited at any time (**Dioceses → Edit**: name, type, rite, time zone, directory link).
+
+If a diocese's directory link points to a directory the app has a **reader** for, **Index now**
+reads it (decided 2026-10-16: on request only, never on a schedule):
+
+1. The admin site queues a run (`directory_index_run`); the **indexer** picks it up:
+   ```bash
+   npm run indexer          # keep running in a terminal while using the admin site
+   npm run index -- toronto # or index one diocese directly
+   ```
+2. It reads the directory **politely**: robots.txt honoured, an identifying user agent with a
+   contact address, 5 seconds between pages.
+3. It adds parishes that are new (address, phone, website, email, map pin, where to check), and
+   turns each parish's listed **Mass times** into regular times. Notes such as "Confessions 30
+   minutes before each Mass" become an untimed confession entry.
+4. **Safety rules:** times are saved with `source_type = diocesan_directory` and *no* verification
+   date, so the app shows "From the diocesan directory (date), not yet checked against the parish
+   bulletin, so please call to confirm". **Parishes whose times a person has entered or checked are
+   never changed.** Nothing is deleted; parishes missing from the directory are only reported.
+   Running it again updates only directory-sourced times that changed.
+5. These parishes appear in **Checks → To confirm or enter**. Recording a check against the
+   bulletin turns them into normal verified times.
+
+**Readers** (`packages/shared/src/readers/`): each diocese's directory is built differently.
+- `archtoronto`: the Archdiocese of Toronto's *Find a Parish* (Mass times only; it doesn't list
+  confession or adoration). Tested against all 256 entries: 1,321 times, no unrecognised lines.
+
+To support another diocese, add a reader (parse its pages into `DirectoryEntry` + Mass-time text),
+register it in `workers/ingest/src/indexer.ts` (`READERS`) and in the admin's `READABLE_HOSTS`, and
+add tests with a saved sample of its pages.
+
 ## Entering and updating data: the weekly routine
 
 All times are entered and checked by hand in the admin site, from each parish's own bulletin or
