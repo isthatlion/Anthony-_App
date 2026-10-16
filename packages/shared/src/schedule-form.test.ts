@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkServiceForm, durationBetween, endTime, patternToRrule, rruleToPattern, type Pattern } from './schedule-form.js';
+import { checkServiceForm, durationBetween, endTime, patternToRrule, rruleToPattern, type Pattern } from './schedule-form';
 
 describe('pattern ⇄ RRULE', () => {
   const cases: [Pattern, string | null][] = [

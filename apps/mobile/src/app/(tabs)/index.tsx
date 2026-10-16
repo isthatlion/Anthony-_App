@@ -2,14 +2,16 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { describeWhen, deviceLocalDate, formatDay, formatDistance, serviceLabel, showsRange } from '@parish/shared/display';
 import { upcomingFeasts } from '@parish/shared/liturgical';
 import type { ServiceType } from '@parish/shared/types';
-import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LocationGate, LocationRow } from '@/components/LocationGate';
 import type { IconName } from '@/components/ui';
 import { Banner, Button } from '@/components/ui';
 import { fetchUpcoming, type UpcomingService } from '@/lib/api';
+import { checkSavedChanges } from '@/lib/changes';
+import { useFavourites } from '@/lib/favourites';
 import type { Origin } from '@/lib/location';
 import { configError } from '@/lib/supabase';
 import { radius, space, TAP, type, useColors } from '@/lib/theme';
@@ -59,6 +61,19 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
   const key = `${origin.lat},${origin.lng},${tick}`;
   const loading = summary?.key !== key;
 
+  // Changes at saved parishes since the user last looked (checked whenever Home is shown).
+  const { favourites } = useFavourites();
+  const [changedCount, setChangedCount] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void checkSavedChanges(favourites).then((ch) => live && setChangedCount(ch.length));
+      return () => {
+        live = false;
+      };
+    }, [favourites]),
+  );
+
   // One request answers all four questions: everything in the next 7 days nearby, soonest first.
   useEffect(() => {
     let live = true;
@@ -103,6 +118,19 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
           <LocationRow origin={origin} onChange={onChangeLocation} />
         </View>
 
+        {changedCount > 0 ? (
+          <Pressable
+            onPress={() => router.push('/favourites')}
+            accessibilityRole="button"
+            style={[styles.changes, { backgroundColor: c.warningBg, borderColor: c.gold }]}
+          >
+            <Ionicons name="notifications-outline" size={22} color={c.warningText} />
+            <Text style={[type.body, { color: c.warningText, flex: 1, fontWeight: '600' }]}>
+              Times changed at {changedCount} of your saved parishes. Tap to see.
+            </Text>
+            <Ionicons name="chevron-forward" size={20} color={c.warningText} />
+          </Pressable>
+        ) : null}
         {summary?.savedAt ? <Banner icon="cloud-offline-outline" text="You're offline. Showing the last times we saved." /> : null}
         {summary?.error && !summary.rows ? (
           <Banner icon="alert-circle" text="We couldn't load times. Check your internet connection." />
@@ -196,5 +224,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1.5,
   },
+  changes: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1.5 },
   iconWrap: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
 });

@@ -16,7 +16,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SmallMap } from '@/components/MapPane';
 import { TrustBadge } from '@/components/TrustBadge';
-import { Banner, Button, Card, Pill } from '@/components/ui';
+import { Banner, Button, Card, IconButton, Pill } from '@/components/ui';
+import { addToCalendar } from '@/lib/calendar';
 import { fetchParish, type ParishDetail, type ParishException } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { callParish, openDirections, openWebsite } from '@/lib/links';
@@ -212,6 +213,21 @@ export default function ParishScreen() {
                   {o.note ? <Text style={{ color: c.gold }}>{`\n${o.note}`}</Text> : null}
                 </Text>
                 {w.inProgress ? <Pill label="Now" tone="now" /> : null}
+                <IconButton
+                  icon="calendar-outline"
+                  accessibilityLabel={`Add ${SERVICE_LABELS[o.type]} ${w.day} ${w.time} to your calendar`}
+                  onPress={() =>
+                    void addToCalendar({
+                      occurrenceId: o.id,
+                      title: serviceLabel(o.type, parish.rite, null),
+                      parishName: parish.name,
+                      location: `${parish.name}, ${parish.address_line}, ${parish.city}`,
+                      startsAt: o.starts_at,
+                      endsAt: o.ends_at,
+                      details: o.note,
+                    })
+                  }
+                />
               </View>
             );
           })}

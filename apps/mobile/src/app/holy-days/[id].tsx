@@ -16,7 +16,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LocationGate, LocationRow } from '@/components/LocationGate';
 import { TrustBadge } from '@/components/TrustBadge';
-import { Banner, Chip, Pill } from '@/components/ui';
+import { Banner, Button, Chip, Pill } from '@/components/ui';
+import { addToCalendar } from '@/lib/calendar';
 import { fetchDaySchedule, type DayScheduleRow } from '@/lib/api';
 import type { Origin } from '@/lib/location';
 import { radius, serif, space, type, useColors } from '@/lib/theme';
@@ -178,11 +179,12 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
     : '';
   const lang = r.language && r.language !== 'en' ? languageName(r.language) : null;
   return (
+    <View style={[styles.card, { backgroundColor: c.surface, borderColor: r.is_special ? c.gold : c.border }]}>
     <Pressable
       onPress={open}
       accessibilityRole="button"
       accessibilityLabel={`${time} ${label} at ${r.parish_name}${r.is_special ? `, special: ${r.reason ?? ''}` : ''}`}
-      style={({ pressed }) => [styles.card, { backgroundColor: c.surface, borderColor: r.is_special ? c.gold : c.border, opacity: pressed ? 0.85 : 1 }]}
+      style={({ pressed }) => [{ gap: space.xs, opacity: pressed ? 0.7 : 1 }]}
     >
       <View style={styles.headRow}>
         <Text style={[type.heading, { color: c.text }]}>{time}</Text>
@@ -212,6 +214,28 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
         now={now}
       />
     </Pressable>
+      {r.row_kind === 'service' && r.starts_at && r.ends_at ? (
+        <Button
+          label="Add to calendar"
+          icon="calendar-outline"
+          variant="secondary"
+          compact
+          style={{ alignSelf: 'flex-start', marginTop: space.xs }}
+          onPress={() =>
+            void addToCalendar({
+              occurrenceId: r.occurrence_id,
+              title: label,
+              parishName: r.parish_name,
+              location: `${r.parish_name}, ${r.address_line}, ${r.city}`,
+              startsAt: r.starts_at!,
+              endsAt: r.ends_at!,
+              details: r.reason,
+            })
+          }
+          accessibilityLabel={`Add ${label} at ${r.parish_name} to your calendar`}
+        />
+      ) : null}
+    </View>
   );
 }
 

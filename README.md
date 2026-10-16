@@ -243,6 +243,27 @@ forward. Locally, run it by hand. In production, schedule it (see PLAN.md, hosti
 - The occurrence window is **120 days**, so Christmas times show from late August and Holy Week
   times about four months ahead.
 
+## Reasons to keep the app (work in Expo Go)
+
+- **Add to calendar** on every listed time (results, feast days, a parish's *Coming up*). Expo Go
+  can't ask for calendar permission, so:
+  - **iPhone:** the app opens `GET /rest/v1/rpc/occurrence_ics?p_occurrence_id=…&apikey=<anon key>`.
+    That SQL function returns an RFC 5545 `.ics` file (`Content-Type: text/calendar`, via a PostgREST
+    `*/*` media handler), and Safari offers **Add to Calendar**.
+  - **Android / web:** Google Calendar's prefilled "new event" page.
+  - In a future native build this can switch to `expo-calendar`'s system dialog.
+- **What changed** at saved parishes: when a parish is saved, the app keeps a readable snapshot of
+  its schedule *on the phone*. Each time Home or Saved is shown, it compares that with the current
+  schedule and lists the differences ("Confession · Saturday: was 4:00–4:45 PM, now 3:30–4:45 PM";
+  new schedule changes; new seasons) until the user taps **Got it**. One-off events that have simply
+  passed aren't reported. Nothing about the user is sent anywhere. This stands in for push alerts
+  until the app has developer accounts. (`packages/shared/src/changes.ts`, tested.)
+- **Offline:** checking for changes also refreshes the saved copy of every saved parish, so their
+  pages and times are available without a connection.
+
+> Shared code uses extensionless imports (`'./display'`, not `'./display.js'`): Metro, the phone
+> app's bundler, doesn't map `.js` to `.ts` across workspace packages.
+
 ## Privacy
 
 - The app sends coordinates (rounded to about 100 m) only as query parameters. They are never

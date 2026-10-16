@@ -5,7 +5,9 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ChangesCard } from '@/components/ChangesCard';
 import { Banner, Button, Card, Chip, IconButton } from '@/components/ui';
+import { acknowledgeChanges, checkSavedChanges, type ParishChanges } from '@/lib/changes';
 import { fetchNextForParishes, type FavouriteNext } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { callParish, openDirections } from '@/lib/links';
@@ -20,10 +22,13 @@ export default function FavouritesScreen() {
   const [next, setNext] = useState<Record<string, FavouriteNext>>({});
   const [offline, setOffline] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const [changes, setChanges] = useState<ParishChanges[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       const ids = favourites.map((f) => f.id);
+      // Also loads every saved parish (keeping it available offline) and finds schedule changes.
+      void checkSavedChanges(favourites).then(setChanges);
       fetchNextForParishes(ids, serviceType)
         .then((r) => {
           setNext(Object.fromEntries(r.data.map((n) => [n.parish_id, n])));
@@ -43,6 +48,13 @@ export default function FavouritesScreen() {
         ListHeaderComponent={
           <View style={{ gap: space.md, paddingBottom: space.sm }}>
             <Text style={[type.title, { color: c.text }]}>Saved</Text>
+            <ChangesCard
+              changes={changes}
+              onAcknowledge={(ch) => {
+                void acknowledgeChanges(ch);
+                setChanges((cur) => cur.filter((x) => x.slug !== ch.slug));
+              }}
+            />
             {favourites.length ? (
               <View style={styles.chips}>
                 <Chip label="Anything" selected={!serviceType} onPress={() => setServiceType(null)} />

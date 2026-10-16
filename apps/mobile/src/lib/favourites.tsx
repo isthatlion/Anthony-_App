@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { checkSavedChanges, forgetSnapshot } from './changes';
 import { readJson, writeJson } from './storage';
 
 /** Saved on this device only. */
@@ -32,8 +33,12 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
 
   const toggle = useCallback((p: Favourite) => {
     setFavourites((cur) => {
-      const next = cur.some((f) => f.slug === p.slug) ? cur.filter((f) => f.slug !== p.slug) : [...cur, p];
+      const adding = !cur.some((f) => f.slug === p.slug);
+      const next = adding ? [...cur, p] : cur.filter((f) => f.slug !== p.slug);
       void writeJson(KEY, next);
+      // Record what the schedule looks like now, so later changes can be pointed out.
+      if (adding) void checkSavedChanges([p]);
+      else void forgetSnapshot(p.slug);
       return next;
     });
   }, []);

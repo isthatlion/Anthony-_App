@@ -13,6 +13,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import type { NearbyParish, UpcomingService } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
+import { addToCalendar } from '@/lib/calendar';
 import { callParish, openDirections, openWebsite } from '@/lib/links';
 import { space, type, useColors } from '@/lib/theme';
 import { TrustBadge } from './TrustBadge';
@@ -163,27 +164,47 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
       onPress={() => openParish(item.parish_slug)}
       accessibilityLabel={`${label} ${when.day} ${when.time}${when.status ? `, ${when.status}` : ''}, at ${item.parish_name}, ${formatDistance(item.distance_m)}`}
       footer={
-        <View style={styles.actions}>
-          <Button
-            label="Directions"
-            icon="navigate"
-            variant="secondary"
-            compact
-            style={{ flex: 1 }}
-            onPress={() => openDirections(item.lat, item.lng, item.parish_name)}
-            accessibilityLabel={`Directions to ${item.parish_name}`}
-          />
-          {item.phone ? (
+        <View style={{ gap: space.sm, marginTop: space.xs }}>
+          <View style={styles.actions}>
             <Button
-              label="Call"
-              icon="call"
+              label="Directions"
+              icon="navigate"
               variant="secondary"
               compact
               style={{ flex: 1 }}
-              onPress={() => callParish(item.phone!, item.parish_name)}
-              accessibilityLabel={`Call ${item.parish_name}`}
+              onPress={() => openDirections(item.lat, item.lng, item.parish_name)}
+              accessibilityLabel={`Directions to ${item.parish_name}`}
             />
-          ) : null}
+            {item.phone ? (
+              <Button
+                label="Call"
+                icon="call"
+                variant="secondary"
+                compact
+                style={{ flex: 1 }}
+                onPress={() => callParish(item.phone!, item.parish_name)}
+                accessibilityLabel={`Call ${item.parish_name}`}
+              />
+            ) : null}
+          </View>
+          <Button
+            label="Add to calendar"
+            icon="calendar-outline"
+            variant="secondary"
+            compact
+            onPress={() =>
+              void addToCalendar({
+                occurrenceId: item.occurrence_id,
+                title: label,
+                parishName: item.parish_name,
+                location: `${item.parish_name}, ${item.address_line}, ${item.city}`,
+                startsAt: item.starts_at,
+                endsAt: item.ends_at,
+                details: item.note ?? item.service_notes,
+              })
+            }
+            accessibilityLabel={`Add ${label} at ${item.parish_name}, ${when.day} ${when.time}, to your calendar`}
+          />
         </View>
       }
     >

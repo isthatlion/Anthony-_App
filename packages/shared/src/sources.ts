@@ -3,7 +3,7 @@
  * `https://holynameto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf`,
  * where the date is the bulletin's Sunday.
  */
-import type { LocalDate } from './types.js';
+import type { LocalDate } from './types';
 
 function parts(d: LocalDate): [number, number, number] {
   const [y, m, day] = d.split('-').map(Number) as [number, number, number];

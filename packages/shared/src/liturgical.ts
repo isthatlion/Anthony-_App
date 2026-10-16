@@ -11,7 +11,7 @@
  * Eparchy of Toronto use. Parishes on the Julian calendar can enter their own dates as
  * schedule changes.
  */
-import type { LocalDate } from './types.js';
+import type { LocalDate } from './types';
 
 export type FeastOccasion = 'HOLY_WEEK' | 'TRIDUUM' | 'EASTER' | 'CHRISTMAS' | 'HOLY_DAY' | 'ASH_WEDNESDAY' | 'OTHER';
 

@@ -5,8 +5,8 @@ import {
   RecurrenceError,
   toInstant,
   validateRrule,
-} from './recurrence.js';
-import type { RecurringService, ScheduleException, Season } from './types.js';
+} from './recurrence';
+import type { RecurringService, ScheduleException, Season } from './types';
 
 const TZ = 'America/Toronto';
 // Toronto DST: ends Sun 2026-11-01 02:00 EDT → 01:00 EST; starts Sun 2027-03-14 02:00 EST → 03:00 EDT.

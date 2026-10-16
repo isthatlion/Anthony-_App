@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulletinCandidates, fillPattern } from './sources.js';
+import { bulletinCandidates, fillPattern } from './sources';
 
 const P = 'https://holynameto.archtoronto.org/siteassets/bulletins/{YYYY}_{MM}_{DD}.pdf';
 

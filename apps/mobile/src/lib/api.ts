@@ -218,6 +218,7 @@ export interface ParishException {
 }
 
 export interface ParishOccurrence {
+  id: number;
   type: ServiceType;
   language: string | null;
   starts_at: string;
@@ -252,7 +253,7 @@ export interface ParishDetail {
 }
 
 export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
-  return withOfflineCache(`parish:v4:${slug}`, async () => {
+  return withOfflineCache(`parish:v5:${slug}`, async () => {
     const { data, error } = await supabase
       .from('parish')
       .select(
@@ -270,7 +271,7 @@ export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
     const now = new Date().toISOString();
     const occ = await supabase
       .from('service_occurrence')
-      .select('type, language, starts_at, ends_at, local_date, local_start, local_end, note')
+      .select('id, type, language, starts_at, ends_at, local_date, local_start, local_end, note')
       .eq('parish_id', data.id)
       .gt('ends_at', now)
       .order('starts_at')

@@ -25,6 +25,7 @@
     "./recurrence": "./src/recurrence.ts",
     "./schedule-form": "./src/schedule-form.ts",
     "./sources": "./src/sources.ts",
-    "./liturgical": "./src/liturgical.ts"
+    "./liturgical": "./src/liturgical.ts",
+    "./changes": "./src/changes.ts"
   }
 }

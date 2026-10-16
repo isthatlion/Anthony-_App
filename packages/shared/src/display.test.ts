@@ -12,7 +12,7 @@ import {
   verificationStateOf,
   weeklySchedule,
   type ScheduleService,
-} from './display.js';
+} from './display';
 
 const svc = (over: Partial<ScheduleService>): ScheduleService => ({
   type: 'MASS', rrule: 'FREQ=WEEKLY;BYDAY=SU', startLocal: '10:00:00', durationMin: 60,

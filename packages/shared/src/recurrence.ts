@@ -22,7 +22,7 @@ import type {
   RecurringService,
   ScheduleException,
   Season,
-} from './types.js';
+} from './types';
 
 // rrule is CommonJS under Node and ESM under bundlers (Vite, Metro); accept either shape.
 type RRuleModule = typeof import('rrule');

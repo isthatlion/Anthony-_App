@@ -3,8 +3,8 @@
  * nobody has to type RRULE syntax. Anything the form can't express round-trips as
  * `custom` and is edited as raw text.
  */
-import { validateRrule } from './recurrence.js';
-import type { LocalTime } from './types.js';
+import { validateRrule } from './recurrence';
+import type { LocalTime } from './types';
 
 export const DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as const;
 export type Day = (typeof DAYS)[number];

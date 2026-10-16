@@ -3,7 +3,7 @@
  * the server supplies parish-local dates/times (`local_date`, `local_start`, `local_end`),
  * so these work the same on any device without relying on Intl timezone support.
  */
-import type { LocalDate, LocalTime, ServiceType } from './types.js';
+import type { LocalDate, LocalTime, ServiceType } from './types';
 
 export const SERVICE_LABELS: Record<ServiceType, string> = {
   MASS: 'Mass',

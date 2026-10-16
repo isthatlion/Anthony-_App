@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { looksLikePostal, lookupPostal, parsePostal, searchPlaces } from './places.js';
+import { looksLikePostal, lookupPostal, parsePostal, searchPlaces } from './places';
 
 describe('postal codes', () => {
   it('parses full codes and FSAs in any common format', () => {
