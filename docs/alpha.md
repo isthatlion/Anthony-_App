@@ -1,5 +1,7 @@
 # Anthony alpha: a link anyone can open on their iPhone
 
+**Live at https://anthonyalpha.netlify.app** (Supabase project `moyxfmfzkjudgnsfcqua`, Toronto only).
+
 The alpha is the web version of Anthony, published at a Netlify address and backed by a hosted
 copy of the database. Testers open the link in Safari, tap **Share → Add to Home Screen**, and
 Anthony appears on their home screen with its own icon. No App Store and no Expo Go.
@@ -55,6 +57,8 @@ Run `alpha:web` again whenever the app changes; run `alpha:db` again to send new
 
 - **Daily refresh of upcoming times.** The copy holds about 4 months of upcoming times, so the
   alpha stays current until roughly mid-February 2027. A scheduled nightly job comes with phase 6.
+- **Netlify badge.** The free plan shows a "Powered by Netlify" badge in the bottom-right corner
+  (it partly covers the More tab). Moving to Cloudflare Pages (also free) would remove it.
 - **Editing online.** The admin site on this Mac edits the local database; send changes with
   `alpha:db`. Pointing the admin site at the online database (with your own admin login there)
   comes with phase 6.
