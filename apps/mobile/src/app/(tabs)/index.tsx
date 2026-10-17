@@ -79,13 +79,18 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
     }, [favourites]),
   );
 
-  // One request answers all four questions: everything in the next 7 days nearby, soonest first.
+  // One small request per question (the next few of each kind in the next 7 days). A single
+  // "soonest 200 of anything" request fills up with Masses downtown and misses Monday's adoration.
   useEffect(() => {
     let live = true;
-    fetchUpcoming(origin, { type: null, language: null }, { horizon: '7 days', limit: 200 })
-      .then((r) => {
+    Promise.all(
+      QUESTIONS.map((q) => fetchUpcoming(origin, { type: q.type, language: null }, { horizon: '7 days', limit: 3 })),
+    )
+      .then((results) => {
         if (!live) return;
-        setSummary({ key, rows: r.data.rows, savedAt: r.savedAt, error: false });
+        const rows = results.flatMap((r) => r.data.rows);
+        const savedAt = results.find((r) => r.savedAt)?.savedAt ?? null;
+        setSummary({ key, rows, savedAt, error: false });
         setNow(new Date());
       })
       .catch(() => live && setSummary((s) => ({ key, rows: s?.rows ?? null, savedAt: null, error: true })));

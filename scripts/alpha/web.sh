@@ -14,11 +14,18 @@ KEY="$(npx supabase projects api-keys --project-ref "$REF" -o json | node -e '
   if (!k) { console.error("No public (anon) key found"); process.exit(1); }
   process.stdout.write(k.api_key);')"
 # Public by design: the app reads only what row-level security allows anyone to read.
-printf 'EXPO_PUBLIC_SUPABASE_URL=https://%s.supabase.co\nEXPO_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$REF" "$KEY" > apps/mobile/.env.production.local
+# Passed as environment variables, which take precedence over apps/mobile/.env (this Mac's local database).
+export EXPO_PUBLIC_SUPABASE_URL="https://$REF.supabase.co"
+export EXPO_PUBLIC_SUPABASE_ANON_KEY="$KEY"
+rm -f apps/mobile/.env.production.local
 
 echo "2/3  Building the web app"
 rm -rf apps/mobile/dist
-(cd apps/mobile && npx expo export --platform web >/dev/null)
+(cd apps/mobile && npx expo export --platform web --clear >/dev/null)
+# This Mac's database is at :54321 (localhost or the Wi-Fi address); the online one never is.
+if grep -rqE ":54321|//192\.168\." apps/mobile/dist/_expo/static/js/web/; then
+  echo "The build still points at this Mac's database; not publishing."; exit 1
+fi
 
 echo "3/3  Publishing on Netlify"
 npx --yes netlify-cli deploy --prod --no-build --filter @parish/mobile --dir apps/mobile/dist
