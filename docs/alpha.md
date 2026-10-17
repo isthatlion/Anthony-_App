@@ -6,8 +6,8 @@ The alpha is the web version of Anthony, published at a Netlify address and back
 copy of the database. Testers open the link in Safari, tap **Share → Add to Home Screen**, and
 Anthony appears on their home screen with its own icon. No App Store and no Expo Go.
 
-What's different from the phone app: there's no map view (lists, Directions and Call all work),
-and it runs inside Safari underneath. TestFlight (the real app) comes later and uses the same
+What's different from the phone app: maps are OpenStreetMap (Leaflet) instead of Apple/Google
+Maps, and it runs inside Safari underneath. TestFlight (the real app) comes later and uses the same
 online database.
 
 ## One-time setup (about 20 minutes)

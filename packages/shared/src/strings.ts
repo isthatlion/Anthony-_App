@@ -305,7 +305,9 @@ export const en = {
     widened: (distance: string) => `Few parishes nearby, so Anthony looked up to ${distance} away.`,
     upNextDetail: (what: string, distance: string) => `${what} in the next 7 days within ${distance}, soonest first.`,
     nothing: 'Nothing nearby. Try another filter or location.',
-    mapWebOnly: (n: number) => `The map is available in the mobile app (${n} ${n === 1 ? 'parish' : 'parishes'}).`,
+    /** Required credit for the OpenStreetMap map tiles used on the web. */
+    mapAttribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    youAreHere: 'Where you’re searching from',
     mapA11y: (name: string) => `Map showing ${name}`,
   },
 

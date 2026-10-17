@@ -33,6 +33,10 @@
       body {
         overflow: hidden;
       }
+      /* Map pins (Leaflet): no browser focus box after tapping one. */
+      .leaflet-interactive:focus {
+        outline: none;
+      }
       /* These styles make the root element full-height */
       #root {
         display: flex;
