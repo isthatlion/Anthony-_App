@@ -33,6 +33,8 @@ export const light = {
   /** Mid blue, for decoration only (borders, dividers). */
   highlight: '#6F9AC4',
   highlightText: '#1D4E9E',
+  /** Gold, for the Holy Days & Holy Week outline only. Decoration, never text. */
+  gold: '#C9A227',
 
   success: '#2E6B3C',
   warningBg: '#FFF2D9',
@@ -65,6 +67,7 @@ export const dark: typeof light = {
 
   highlight: '#5C7FB8',
   highlightText: '#B9DDF2',
+  gold: '#D4B044',
 
   success: '#9CC9A6',
   warningBg: '#3A3018',

@@ -191,7 +191,7 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
           onPress={() => router.push('/holy-days')}
           accessibilityRole="button"
           accessibilityLabel={t.home.holyDaysA11y(nextFeast.name, feastWhen)}
-          style={({ pressed }) => [styles.question, { backgroundColor: c.surface, borderColor: c.highlight, opacity: pressed ? 0.8 : 1 }]}
+          style={({ pressed }) => [styles.question, { backgroundColor: c.surface, borderColor: c.gold, opacity: pressed ? 0.8 : 1 }]}
         >
           <View style={[styles.iconWrap, { backgroundColor: c.primarySoft }]}>
             <Ionicons name="calendar-outline" size={28} color={c.highlightText} />
