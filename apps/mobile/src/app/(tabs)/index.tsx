@@ -4,9 +4,10 @@ import { upcomingFeasts } from '@parish/shared/liturgical';
 import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MonstranceIcon, RosaryIcon } from '@/components/icons';
 import { LocationGate, LocationRow } from '@/components/LocationGate';
 import type { IconName } from '@/components/ui';
 import { Banner, Button, Loading } from '@/components/ui';
@@ -21,14 +22,15 @@ import { font, radius, space, TAP, type, useColors } from '@/lib/theme';
 interface Question {
   type: ServiceType;
   title: string;
-  icon: IconName;
+  /** An Ionicons name, or a custom icon component (monstrance, rosary). */
+  icon: IconName | ((p: { size: number; color: string }) => ReactNode);
 }
 
 const QUESTIONS: Question[] = [
   { type: 'MASS', title: t.home.questions.MASS!, icon: 'book-outline' },
   { type: 'CONFESSION', title: t.home.questions.CONFESSION!, icon: 'chatbubbles-outline' },
-  { type: 'ADORATION', title: t.home.questions.ADORATION!, icon: 'sunny-outline' },
-  { type: 'ROSARY', title: t.home.questions.ROSARY!, icon: 'ellipse-outline' },
+  { type: 'ADORATION', title: t.home.questions.ADORATION!, icon: MonstranceIcon },
+  { type: 'ROSARY', title: t.home.questions.ROSARY!, icon: RosaryIcon },
 ];
 
 export default function HomeScreen() {
@@ -167,7 +169,11 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
               ]}
             >
               <View style={[styles.iconWrap, { backgroundColor: c.primarySoft }]}>
-                <Ionicons name={q.icon} size={28} color={c.primary} />
+                {typeof q.icon === 'string' ? (
+                  <Ionicons name={q.icon} size={28} color={c.primary} />
+                ) : (
+                  <q.icon size={34} color={c.primary} />
+                )}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[type.heading, { color: c.text }]}>{q.title}</Text>
