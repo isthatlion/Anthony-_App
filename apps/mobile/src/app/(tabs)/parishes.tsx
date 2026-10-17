@@ -18,6 +18,7 @@ import {
 } from '@/lib/api';
 import type { Origin } from '@/lib/location';
 import { configError } from '@/lib/supabase';
+import { useDistance, useSettings } from '@/lib/settings';
 import { radius, serif, space, type, useColors } from '@/lib/theme';
 
 type View_ = 'parishes' | 'upcoming';
@@ -64,10 +65,11 @@ export default function ParishesScreen() {
 /** Parishes near the user, by distance, as a list or map. Secondary to the question-first home. */
 function ParishesView({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: () => void }) {
   const c = useColors();
+  const { radiusLabel } = useDistance();
   const [view, setView] = useState<View_>('parishes');
   const [layout, setLayout] = useState<Layout>('list');
   const [serviceType, setServiceType] = useState<ServiceType | null>(null);
-  const [language, setLanguage] = useState<string | null>(null);
+  const [language, setLanguage] = useState<string | null>(useSettings().settings.language);
   const [showLanguages, setShowLanguages] = useState(false);
 
   const [refreshTick, setRefreshTick] = useState(0);
@@ -204,14 +206,14 @@ function ParishesView({ origin, onChangeLocation }: { origin: Origin; onChangeLo
 
       {view === 'parishes' && result && result.nearbyKm > NEARBY_RADII_KM[0]! && (
         <Text style={[type.small, { color: c.muted }]}>
-          {t.parishes.widened(result.nearbyKm)}
+          {t.parishes.widened(radiusLabel(result.nearbyKm))}
         </Text>
       )}
       {savedAt ? <Banner icon="cloud-offline-outline" text={t.offline.lastSavedAgo(timeAgo(savedAt))} /> : null}
       {error ? <Banner icon="alert-circle" text={error} /> : null}
       {view === 'upcoming' && (
         <Text style={[type.small, { color: c.muted }]}>
-          {t.parishes.upNextDetail(serviceType ? SERVICE_LABELS[serviceType] : t.service.everything, result?.upcomingKm ?? UPCOMING_RADII_KM[0]!)}
+          {t.parishes.upNextDetail(serviceType ? SERVICE_LABELS[serviceType] : t.service.everything, radiusLabel(result?.upcomingKm ?? UPCOMING_RADII_KM[0]!))}
         </Text>
       )}
     </View>

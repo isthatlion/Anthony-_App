@@ -1,10 +1,11 @@
-import { useColorScheme } from 'react-native';
 import { dark, light, type Colors } from './palette';
+import { useSettings } from './settings';
 
 export type { Colors };
 
+/** Colours for the current scheme: the phone's, unless Settings → Appearance overrides it. */
 export function useColors(): Colors {
-  return useColorScheme() === 'dark' ? dark : light;
+  return useSettings().scheme === 'dark' ? dark : light;
 }
 
 /**

@@ -8,12 +8,22 @@ import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { FavouritesProvider } from '@/lib/favourites';
 import { OriginProvider } from '@/lib/location';
+import { SettingsProvider, useSettings } from '@/lib/settings';
 import { font, useColors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <SettingsProvider>
+      <App />
+    </SettingsProvider>
+  );
+}
+
+function App() {
   const c = useColors();
+  const { scheme } = useSettings();
   // If a font fails to load, carry on with the system font rather than hang on the splash.
   const [loaded, error] = useFonts({ Merriweather_700Bold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
   const ready = loaded || !!error;
@@ -24,7 +34,7 @@ export default function RootLayout() {
   return (
     <OriginProvider>
       <FavouritesProvider>
-        <StatusBar style="auto" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: c.background },
@@ -41,6 +51,10 @@ export default function RootLayout() {
           <Stack.Screen name="services/[type]" options={{ title: '' }} />
           <Stack.Screen name="holy-days/index" options={{ title: '' }} />
           <Stack.Screen name="holy-days/[id]" options={{ title: '' }} />
+          <Stack.Screen name="settings" options={{ title: t.settings.title }} />
+          <Stack.Screen name="faq" options={{ title: t.faq.title }} />
+          <Stack.Screen name="account" options={{ title: t.account.title }} />
+          <Stack.Screen name="about" options={{ title: t.about.title }} />
         </Stack>
       </FavouritesProvider>
     </OriginProvider>

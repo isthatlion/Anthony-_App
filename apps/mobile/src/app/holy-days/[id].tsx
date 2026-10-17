@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   deviceLocalDate,
   formatDay,
-  formatDistance,
   formatTime,
   formatTimeRange,
   languageName,
@@ -21,6 +20,7 @@ import { Banner, Button, Chip, Loading, Pill } from '@/components/ui';
 import { addToCalendar } from '@/lib/calendar';
 import { fetchDaySchedule, type DayScheduleRow } from '@/lib/api';
 import type { Origin } from '@/lib/location';
+import { useDistance } from '@/lib/settings';
 import { font, radius, serif, space, type, useColors } from '@/lib/theme';
 
 const TYPES: (ServiceType | null)[] = [null, 'MASS', 'CONFESSION', 'ADORATION'];
@@ -51,6 +51,7 @@ interface Result {
 
 function FeastSchedule({ origin, feastId, onChangeLocation }: { origin: Origin; feastId: string; onChangeLocation: () => void }) {
   const c = useColors();
+  const { radiusLabel } = useDistance();
   const year = Number(feastId.slice(0, 4));
   const days = useMemo(() => liturgicalYear(year), [year]);
   const feast = days.find((f) => f.id === feastId)!;
@@ -147,7 +148,7 @@ function FeastSchedule({ origin, feastId, onChangeLocation }: { origin: Origin; 
         </View>
       ))}
       {result && groups.length > 0 && (
-        <Text style={[type.small, { color: c.muted }]}>{t.common.within(result.radiusKm)}</Text>
+        <Text style={[type.small, { color: c.muted }]}>{t.common.within(radiusLabel(result.radiusKm))}</Text>
       )}
     </ScrollView>
   );
@@ -155,6 +156,7 @@ function FeastSchedule({ origin, feastId, onChangeLocation }: { origin: Origin; 
 
 function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounced: string | null }) {
   const c = useColors();
+  const { distance } = useDistance();
   const label = r.type ? serviceLabel(r.type, r.rite, r.form) : t.service.everything;
   const open = () => router.push({ pathname: '/parish/[slug]', params: { slug: r.parish_slug } });
 
@@ -167,7 +169,7 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
             {t.holyDays.cancelled(r.type ? `${label}${r.local_start ? ` (${formatTime(r.local_start)})` : ''}` : t.holyDays.allServices)}
           </Text>
         </View>
-        <Text style={[type.body, { color: c.text }]}>{r.parish_name} · {formatDistance(r.distance_m)}</Text>
+        <Text style={[type.body, { color: c.text }]}>{r.parish_name} · {distance(r.distance_m)}</Text>
         {r.reason ? <Text style={[type.small, { color: c.warningText }]}>{r.reason}</Text> : null}
       </Pressable>
     );
@@ -197,7 +199,7 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
           <Text style={[type.small, { color: c.highlightText, fontFamily: font.bold, flex: 1 }]}>{r.reason ?? t.holyDays.specialTime}</Text>
         </View>
       ) : null}
-      <Text style={[type.body, { color: c.text }]}>{r.parish_name} · {formatDistance(r.distance_m)}</Text>
+      <Text style={[type.body, { color: c.text }]}>{r.parish_name} · {distance(r.distance_m)}</Text>
       {unannounced ? (
         <View style={styles.headRow}>
           <Ionicons name="alert-circle-outline" size={18} color={c.warningText} />

@@ -2,7 +2,6 @@ import {
   describeWhen,
   serviceLabel,
   serviceNoun,
-  formatDistance,
   isStale,
   languageName,
   showsRange,
@@ -15,6 +14,7 @@ import type { NearbyParish, UpcomingService } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { addToCalendar } from '@/lib/calendar';
 import { callParish, openDirections, openWebsite } from '@/lib/links';
+import { useDistance } from '@/lib/settings';
 import { font, space, type, useColors } from '@/lib/theme';
 import { TrustBadge } from './TrustBadge';
 import { Button, Card, IconButton, Pill } from './ui';
@@ -75,6 +75,7 @@ function CallToConfirm({ parish, filterType }: { parish: NearbyParish; filterTyp
 
 export function ParishCard({ parish, filterType, now }: { parish: NearbyParish; filterType: ServiceType | null; now: Date }) {
   const c = useColors();
+  const { distance } = useDistance();
   const { isFavourite, toggle } = useFavourites();
   const fav = isFavourite(parish.slug);
   const when =
@@ -100,7 +101,7 @@ export function ParishCard({ parish, filterType, now }: { parish: NearbyParish; 
       onPress={() => openParish(parish.slug)}
       accessibilityLabel={[
         parish.name,
-        formatDistance(parish.distance_m),
+        distance(parish.distance_m),
         when && nextLabel ? `${nextLabel} ${when.day} ${when.time}` : null,
       ]
         .filter(Boolean)
@@ -123,7 +124,7 @@ export function ParishCard({ parish, filterType, now }: { parish: NearbyParish; 
       <View style={{ gap: 2 }}>
         <Text style={[type.subheading, { color: c.text }]}>{parish.name}</Text>
         <Text style={[type.small, { color: c.muted }]}>
-          {formatDistance(parish.distance_m)} · {parish.address_line}, {parish.city}
+          {distance(parish.distance_m)} · {parish.address_line}, {parish.city}
         </Text>
       </View>
 
@@ -150,6 +151,7 @@ export function ParishCard({ parish, filterType, now }: { parish: NearbyParish; 
 
 export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date }) {
   const c = useColors();
+  const { distance } = useDistance();
   const when = describeWhen(
     {
       startsAt: item.starts_at,
@@ -166,7 +168,7 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
   return (
     <Card
       onPress={() => openParish(item.parish_slug)}
-      accessibilityLabel={`${label} ${when.day} ${when.time}${when.status ? `, ${when.status}` : ''}, at ${item.parish_name}, ${formatDistance(item.distance_m)}`}
+      accessibilityLabel={`${label} ${when.day} ${when.time}${when.status ? `, ${when.status}` : ''}, at ${item.parish_name}, ${distance(item.distance_m)}`}
       footer={
         <View style={{ gap: space.sm, marginTop: space.xs }}>
           <View style={styles.actions}>
@@ -227,7 +229,7 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
       <View style={{ gap: 2 }}>
         <Text style={[type.subheading, { color: c.text }]}>{item.parish_name}</Text>
         <Text style={[type.small, { color: c.muted }]}>
-          {formatDistance(item.distance_m)} · {item.address_line}, {item.city}
+          {distance(item.distance_m)} · {item.address_line}, {item.city}
         </Text>
       </View>
       {item.note ? <Text style={[type.small, { color: c.highlightText }]}>{item.note}</Text> : null}
@@ -247,15 +249,16 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
 /** Compact row for parishes without published times, under the "Up next" list. */
 export function UnlistedRow({ parish, filterType }: { parish: NearbyParish; filterType: ServiceType | null }) {
   const c = useColors();
+  const { distance } = useDistance();
   return (
     <Card
       onPress={() => openParish(parish.slug)}
-      accessibilityLabel={`${parish.name}, ${formatDistance(parish.distance_m)}`}
+      accessibilityLabel={`${parish.name}, ${distance(parish.distance_m)}`}
       footer={<CallToConfirm parish={parish} filterType={filterType} />}
     >
       <Text style={[type.subheading, { color: c.text }]}>{parish.name}</Text>
       <Text style={[type.small, { color: c.muted }]}>
-        {formatDistance(parish.distance_m)} · {parish.address_line}
+        {distance(parish.distance_m)} · {parish.address_line}
       </Text>
     </Card>
   );

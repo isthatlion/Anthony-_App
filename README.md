@@ -316,4 +316,5 @@ forward. Locally, run it by hand. In production, schedule it (see PLAN.md, hosti
 | Every user-facing string (ready for French) | `packages/shared/src/strings.ts` |
 | App icon, splash, favicon (placeholders) | `apps/mobile/assets/`; see `apps/mobile/assets/README.md` |
 | Store listing text | `apps/mobile/store/metadata.md` |
+| More tab: Account (placeholder), App settings, FAQ, About | `apps/mobile/src/app/(tabs)/more.tsx`, `settings.tsx`, `faq.tsx`, `account.tsx`, `about.tsx`; settings in `src/lib/settings.tsx` |
 | App name, bundle ID `app.anthony`, URL scheme `anthony://` | `apps/mobile/app.json` |

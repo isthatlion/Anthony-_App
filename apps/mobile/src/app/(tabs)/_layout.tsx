@@ -31,8 +31,8 @@ export default function TabsLayout() {
         options={{ title: t.tabs.saved, tabBarIcon: ({ color, size }) => <Ionicons name="star-outline" color={color as string} size={size} /> }}
       />
       <Tabs.Screen
-        name="about"
-        options={{ title: t.tabs.about, tabBarIcon: ({ color, size }) => <Ionicons name="information-circle-outline" color={color as string} size={size} /> }}
+        name="more"
+        options={{ title: t.tabs.more, tabBarIcon: ({ color, size }) => <Ionicons name="ellipsis-horizontal-circle-outline" color={color as string} size={size} /> }}
       />
     </Tabs>
   );

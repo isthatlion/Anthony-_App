@@ -52,11 +52,24 @@ export function formatTimeRange(start: LocalTime, end: LocalTime): string {
   return `${a}–${b}`;
 }
 
-/** Metres → `350 m`, `1.2 km`, `14 km`. */
-export function formatDistance(m: number): string {
+export type Units = 'km' | 'mi';
+
+const METRES_PER_MILE = 1609.344;
+
+/** Metres → `350 m`, `1.2 km`, `14 km`; or in miles `0.2 mi`, `3.4 mi`, `12 mi`. */
+export function formatDistance(m: number, units: Units = 'km'): string {
+  if (units === 'mi') {
+    const mi = m / METRES_PER_MILE;
+    return mi < 10 ? `${Math.max(0.1, mi).toFixed(1)} mi` : `${Math.round(mi)} mi`;
+  }
   if (m < 950) return `${Math.max(50, Math.round(m / 50) * 50)} m`;
   const km = m / 1000;
   return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
+}
+
+/** A search radius: `15 km` or `9 mi`. */
+export function formatRadius(km: number, units: Units = 'km'): string {
+  return units === 'mi' ? `${Math.round((km * 1000) / METRES_PER_MILE)} mi` : `${km} km`;
 }
 
 /** Local calendar date of `now` on this device, `YYYY-MM-DD`. */

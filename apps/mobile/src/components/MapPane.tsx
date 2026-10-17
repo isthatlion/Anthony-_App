@@ -1,10 +1,10 @@
-import { formatDistance } from '@parish/shared/display';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { t } from '@parish/shared/strings';
 import type { Origin } from '@/lib/location';
+import { useDistance } from '@/lib/settings';
 import { radius, space, type, useColors } from '@/lib/theme';
 import { Button } from './ui';
 
@@ -21,6 +21,7 @@ export interface MapPin {
 /** Native map (Apple Maps on iOS, Google Maps on Android). See MapPane.web.tsx for web. */
 export function MapPane({ origin, pins }: { origin: Origin; pins: MapPin[] }) {
   const c = useColors();
+  const { distance } = useDistance();
   const [selected, setSelected] = useState<MapPin | null>(null);
 
   const region = useMemo(() => {
@@ -54,7 +55,7 @@ export function MapPane({ origin, pins }: { origin: Origin; pins: MapPin[] }) {
         <View style={[styles.sheet, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[type.subheading, { color: c.text }]}>{selected.name}</Text>
           <Text style={[type.small, { color: c.muted }]}>
-            {formatDistance(selected.distance_m)} · {selected.subtitle}
+            {distance(selected.distance_m)} · {selected.subtitle}
           </Text>
           <Button
             label={t.common.viewParish}

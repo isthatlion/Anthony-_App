@@ -3,6 +3,7 @@ import {
   describeWhen,
   formatDay,
   formatDistance,
+  formatRadius,
   formatTime,
   formatTimeRange,
   isStale,
@@ -206,5 +207,16 @@ describe('serviceCount', () => {
     expect(serviceCount(2, 'MASS', 'BYZANTINE')).toBe('Divine Liturgies');
     expect(serviceCount(1, 'MASS', null, 'EXTRAORDINARY')).toBe('Traditional Latin Mass');
     expect(serviceCount(4, 'ADORATION')).toBe('adoration times');
+  });
+});
+
+describe('distances in miles', () => {
+  it('formats distances and radii in the chosen units', () => {
+    expect(formatDistance(1609.344 * 3.42, 'mi')).toBe('3.4 mi');
+    expect(formatDistance(50, 'mi')).toBe('0.1 mi');
+    expect(formatDistance(1609.344 * 12.4, 'mi')).toBe('12 mi');
+    expect(formatDistance(1200)).toBe('1.2 km');
+    expect(formatRadius(15)).toBe('15 km');
+    expect(formatRadius(15, 'mi')).toBe('9 mi');
   });
 });

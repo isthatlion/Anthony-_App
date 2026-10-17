@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { describeWhen, deviceLocalDate, formatDay, formatDistance, serviceLabel, showsRange } from '@parish/shared/display';
+import { describeWhen, deviceLocalDate, formatDay, serviceLabel, showsRange } from '@parish/shared/display';
 import { upcomingFeasts } from '@parish/shared/liturgical';
 import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
@@ -15,6 +15,7 @@ import { checkSavedChanges } from '@/lib/changes';
 import { useFavourites } from '@/lib/favourites';
 import type { Origin } from '@/lib/location';
 import { configError } from '@/lib/supabase';
+import { useDistance } from '@/lib/settings';
 import { font, radius, space, TAP, type, useColors } from '@/lib/theme';
 
 interface Question {
@@ -56,6 +57,7 @@ interface Summary {
 
 function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: () => void }) {
   const c = useColors();
+  const { distance } = useDistance();
   const [tick, setTick] = useState(0);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [now, setNow] = useState(() => new Date());
@@ -151,7 +153,7 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
           const hint = !summary
             ? null
             : when && next
-              ? `${when.inProgress ? t.when.happeningNow : `${when.day} · ${when.time}`} · ${next.parish_name} · ${formatDistance(next.distance_m)}`
+              ? `${when.inProgress ? t.when.happeningNow : `${when.day} · ${when.time}`} · ${next.parish_name} · ${distance(next.distance_m)}`
               : t.home.nothingThisWeek;
           return (
             <Pressable

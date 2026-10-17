@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Platform } from 'react-native';
 import { looksLikePostal, lookupPostal, searchPlaces, type Place } from '@parish/shared/places';
 import { t } from '@parish/shared/strings';
-import { readJson, writeJson } from './storage';
+import { readJson, removeKey, writeJson } from './storage';
 
 /** Where results are measured from. Always rounded to ~100 m before use or storage. */
 export interface Origin {
@@ -111,6 +111,8 @@ interface OriginState {
   search: (q: string) => Promise<boolean>;
   choosePlace: (p: Place) => Promise<boolean>;
   clearError: () => void;
+  /** Forget the saved starting point; the app asks again next time. */
+  forget: () => void;
 }
 
 const Ctx = createContext<OriginState | null>(null);
@@ -168,6 +170,10 @@ export function OriginProvider({ children }: { children: ReactNode }) {
       search: (q: string) => apply(() => searchOrigin(q, origin ?? DEFAULT_CENTRE)),
       choosePlace: (p: Place) => apply(async () => fromPlace(p)),
       clearError: () => setError(null),
+      forget: () => {
+        setOrigin(null);
+        void removeKey(STORAGE_KEY);
+      },
     }),
     [origin, loaded, busy, error, apply],
   );

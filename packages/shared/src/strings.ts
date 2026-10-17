@@ -165,7 +165,7 @@ export const en = {
     anyLanguage: 'Any language',
     alsoNearby: 'Also nearby',
     holyDayOfObligation: 'Holy day of obligation',
-    within: (km: number) => `Within ${km} km.`,
+    within: (distance: string) => `Within ${distance}.`,
     opensParish: 'Opens the parish page',
     selected: (label: string) => `${label}, selected`,
     near: (place: string) => `Near ${place} · Change`,
@@ -242,7 +242,7 @@ export const en = {
   // ---------------------------------------------------------------------------------
   // Screens
   // ---------------------------------------------------------------------------------
-  tabs: { find: 'Find', parishes: 'Parishes', saved: 'Saved', about: 'About' },
+  tabs: { find: 'Find', parishes: 'Parishes', saved: 'Saved', more: 'More' },
 
   home: {
     title: 'What can Anthony help you find?',
@@ -283,7 +283,7 @@ export const en = {
     filters: 'Filters',
     eastern: 'Eastern Catholic',
     found: (count: number, noun: string) => `Found ${count} ${noun} near you.`,
-    detail: (window: string, km: number) => `${window[0]!.toUpperCase()}${window.slice(1)}, within ${km} km.`,
+    detail: (window: string, distance: string) => `${window[0]!.toUpperCase()}${window.slice(1)}, within ${distance}.`,
     nothing: (window: string) => `Nothing nearby ${window}. Try widening the time or distance.`,
     showWeek: 'Show the next 7 days',
     unlisted: (noun: string) => `Anthony doesn’t have ${noun} times for these parishes yet. Call to check.`,
@@ -296,8 +296,8 @@ export const en = {
     list: 'List',
     map: 'Map',
     upNext: 'Up next',
-    widened: (km: number) => `Few parishes nearby, so Anthony looked up to ${km} km away.`,
-    upNextDetail: (what: string, km: number) => `${what} in the next 7 days within ${km} km, soonest first.`,
+    widened: (distance: string) => `Few parishes nearby, so Anthony looked up to ${distance} away.`,
+    upNextDetail: (what: string, distance: string) => `${what} in the next 7 days within ${distance}, soonest first.`,
     nothing: 'Nothing nearby. Try another filter or location.',
     mapWebOnly: (n: number) => `The map is available in the mobile app (${n} ${n === 1 ? 'parish' : 'parishes'}).`,
     mapA11y: (name: string) => `Map showing ${name}`,
@@ -384,6 +384,92 @@ export const en = {
     thanksTitle: 'Thank you',
     thanksBody: (parish: string) => `Thank you for helping. We’ll check ${parish}’s bulletin and correct the times.`,
     back: 'Back to the parish',
+  },
+
+  more: {
+    title: 'More',
+    account: 'Account',
+    accountHint: 'Coming soon',
+    help: 'Help',
+    faq: 'Questions & answers',
+    settingsGroup: 'Settings',
+    settings: 'App settings',
+    aboutGroup: 'About',
+    about: 'About Anthony',
+    version: (v: string) => `Anthony ${v}`,
+  },
+
+  account: {
+    title: 'Account',
+    heading: 'Accounts are on the way',
+    body: 'Right now Anthony works without an account. Your saved parishes and settings stay on this phone.',
+    later: 'Later, you’ll be able to sign in to keep your saved parishes on all your devices.',
+  },
+
+  settings: {
+    title: 'App settings',
+    appearance: 'Appearance',
+    appearanceSystem: 'Auto',
+    appearanceHint: 'Auto follows your phone’s light or dark setting.',
+    appearanceLight: 'Light',
+    appearanceDark: 'Dark',
+    search: 'Default search',
+    window: 'Start searches with',
+    windowAuto: 'Anthony’s choice',
+    windowAutoHint: '“Today” for adoration, “This week” for everything else.',
+    language: 'Preferred language',
+    languageHint: 'Results start filtered to this language. You can still change it on each search.',
+    units: 'Distances',
+    km: 'Kilometres',
+    mi: 'Miles',
+    data: 'Location & data',
+    dataHint: 'Everything here is stored only on this phone.',
+    forgetLocation: 'Forget my location',
+    forgetLocationConfirm: 'Anthony will ask where to look next time.',
+    clearSaved: 'Clear saved parishes',
+    clearSavedConfirm: (n: number) => `Remove ${n} saved ${n === 1 ? 'parish' : 'parishes'} from this phone?`,
+    clearOffline: 'Clear offline copies',
+    clearOfflineConfirm: 'Remove the times Anthony keeps for when you’re offline? They’ll be saved again as you use the app.',
+    confirm: 'Remove',
+    done: 'Done.',
+  },
+
+  faq: {
+    title: 'Questions & answers',
+    items: [
+      {
+        q: 'Where do the times come from?',
+        a: 'From each parish’s own bulletin and website, entered and checked by people, not guessed by a computer. Some parishes start from the diocesan directory until their bulletin has been checked; Anthony always tells you which.',
+      },
+      {
+        q: 'What does “Verified from this week’s bulletin” mean?',
+        a: 'Someone checked the times against the parish’s bulletin for this week. Every listing says where its time came from and when it was last confirmed, and links to the source.',
+      },
+      {
+        q: 'Why does Anthony sometimes say “Call ahead to be sure”?',
+        a: 'When a parish hasn’t confirmed its times in the last four weeks, or the times came only from a directory, they might be out of date. A quick call is the surest way to know.',
+      },
+      {
+        q: 'A time is wrong. How do I fix it?',
+        a: 'Open the parish and tap “Report a wrong time”. Tell us what’s different, ideally from the bulletin, and we’ll correct it. You don’t need an account.',
+      },
+      {
+        q: 'Why is my parish missing, or showing no times?',
+        a: 'Anthony is adding parishes one diocese at a time, starting with the Archdiocese of Toronto and the Eastern Catholic parishes nearby. If a parish shows no times, they haven’t been entered yet. Tap “Call” to ask the parish directly.',
+      },
+      {
+        q: 'Does Anthony show Eastern Catholic liturgies and the Traditional Latin Mass?',
+        a: 'Yes. On “Next Mass”, use the Eastern Catholic or Traditional Latin Mass filters. Divine Liturgy and Holy Qurbana are named as each parish celebrates them.',
+      },
+      {
+        q: 'What about holy days, Holy Week and Christmas?',
+        a: 'Open “Holy Days & Holy Week” on the Find tab. Parishes usually announce special times in the bulletin a few weeks ahead, and Anthony shows them as they’re announced.',
+      },
+      {
+        q: 'Does Anthony track my location?',
+        a: 'No. Your location is used only on your phone, rounded to about 100 metres, and never stored on our servers. You can make Anthony forget it in App settings.',
+      },
+    ],
   },
 
   about: {

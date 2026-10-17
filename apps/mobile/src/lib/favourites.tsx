@@ -20,6 +20,8 @@ interface FavState {
   favourites: Favourite[];
   isFavourite: (slug: string) => boolean;
   toggle: (p: Favourite) => void;
+  /** Remove every saved parish (and the snapshots used to spot schedule changes). */
+  clearAll: () => void;
 }
 
 const Ctx = createContext<FavState | null>(null);
@@ -43,9 +45,17 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const clearAll = useCallback(() => {
+    setFavourites((cur) => {
+      cur.forEach((f) => void forgetSnapshot(f.slug));
+      void writeJson(KEY, []);
+      return [];
+    });
+  }, []);
+
   const value = useMemo<FavState>(
-    () => ({ favourites, toggle, isFavourite: (slug) => favourites.some((f) => f.slug === slug) }),
-    [favourites, toggle],
+    () => ({ favourites, toggle, clearAll, isFavourite: (slug) => favourites.some((f) => f.slug === slug) }),
+    [favourites, toggle, clearAll],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

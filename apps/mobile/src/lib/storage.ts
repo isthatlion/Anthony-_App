@@ -40,3 +40,21 @@ export async function withOfflineCache<T>(key: string, fetcher: () => Promise<T>
     throw e;
   }
 }
+
+/** Removes every stored key starting with `prefix` (e.g. all offline copies). Never throws. */
+export async function removeKeysWithPrefix(prefix: string): Promise<void> {
+  try {
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(prefix));
+    if (keys.length) await AsyncStorage.multiRemove(keys);
+  } catch {
+    // Non-fatal.
+  }
+}
+
+export async function removeKey(key: string): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(key);
+  } catch {
+    // Non-fatal.
+  }
+}

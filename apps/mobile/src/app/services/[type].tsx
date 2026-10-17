@@ -9,6 +9,7 @@ import { LocationGate, LocationRow } from '@/components/LocationGate';
 import { Banner, Button, Chip, Loading, Segmented } from '@/components/ui';
 import { fetchNearby, fetchUpcoming, type Filters, type NearbyParish, type UpcomingService } from '@/lib/api';
 import type { Origin } from '@/lib/location';
+import { useDistance, useSettings } from '@/lib/settings';
 import { radius, serif, space, type, useColors } from '@/lib/theme';
 
 type Window = 'now' | '2h' | 'today' | 'week';
@@ -56,10 +57,12 @@ interface Result {
 
 function Results({ origin, serviceType, onChangeLocation }: { origin: Origin; serviceType: ServiceType; onChangeLocation: () => void }) {
   const c = useColors();
+  const { radiusLabel } = useDistance();
   // Adoration is usually asked as "is there adoration now or soon?"; the rest as "when's the next one?".
-  const [window, setWindow] = useState<Window>(serviceType === 'ADORATION' ? 'today' : 'week');
+  const { settings } = useSettings();
+  const [window, setWindow] = useState<Window>(settings.defaultWindow ?? (serviceType === 'ADORATION' ? 'today' : 'week'));
   const [sort, setSort] = useState<Sort>('soonest');
-  const [language, setLanguage] = useState<string | null>(null);
+  const [language, setLanguage] = useState<string | null>(settings.language);
   const [latin, setLatin] = useState(false);
   const [eastern, setEastern] = useState(false);
   const [showLanguages, setShowLanguages] = useState(false);
@@ -181,7 +184,7 @@ function Results({ origin, serviceType, onChangeLocation }: { origin: Origin; se
           <Text style={[type.subheading, { color: c.text }]} accessibilityRole="header">
             {t.results.found(rows.length, serviceCount(rows.length, serviceType, rite, form))}
           </Text>
-          <Text style={[type.small, { color: c.muted }]}>{t.results.detail(windowText, result.radiusKm)}</Text>
+          <Text style={[type.small, { color: c.muted }]}>{t.results.detail(windowText, radiusLabel(result.radiusKm))}</Text>
         </View>
       )}
     </View>
