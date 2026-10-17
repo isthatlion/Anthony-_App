@@ -123,7 +123,7 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
           <Pressable
             onPress={() => router.push('/favourites')}
             accessibilityRole="button"
-            style={[styles.changes, { backgroundColor: c.warningBg, borderColor: c.highlight }]}
+            style={[styles.changes, { backgroundColor: c.warningBg, borderColor: c.warningText }]}
           >
             <Ionicons name="notifications-outline" size={22} color={c.warningText} />
             <Text style={[type.body, { color: c.warningText, flex: 1, fontFamily: font.bold }]}>

@@ -13,7 +13,7 @@ export function ChangesCard({ changes, onAcknowledge }: { changes: ParishChanges
   return (
     <View style={{ gap: space.md }} accessibilityRole="summary">
       {changes.map((p) => (
-        <View key={p.slug} style={[styles.card, { backgroundColor: c.warningBg, borderColor: c.highlight }]}>
+        <View key={p.slug} style={[styles.card, { backgroundColor: c.warningBg, borderColor: c.warningText }]}>
           <View style={styles.head}>
             <Ionicons name="notifications-outline" size={22} color={c.warningText} />
             <Text style={[type.subheading, { color: c.warningText, flex: 1 }]}>{t.saved.changedAt(p.name)}</Text>

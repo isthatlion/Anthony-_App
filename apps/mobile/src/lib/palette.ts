@@ -1,70 +1,70 @@
 /**
  * Anthony's colours: the single source for every colour in the app.
- * From the "church aesthetic" palette: near-black #0C0E0C, olive #333223, deep green #2A3A2F
- * and antique gold #A08B63. Dark mode uses them almost as they are; light mode adds a
- * parchment background tinted from the gold, with deep green as the main colour.
+ * A Marian palette: white #FFFFFF, light grey #ECECEC, pale sky blue #D1EAF6, black #000000
+ * and navy #11255A. Light mode is a grey page with white cards and navy; dark mode is black
+ * with navy and pale blue. A brighter blue marks "Happening now" in both.
  *
  * Kept free of React Native imports so `npm run contrast` can check every
  * text/background pair against WCAG AA in both modes.
  */
 
 export const light = {
-  /** Parchment: the page. */
-  background: '#F4F1EA',
+  /** Light grey: the page. */
+  background: '#ECECEC',
   surface: '#FFFFFF',
-  surfaceAlt: '#E9E4D8',
-  text: '#0C0E0C',
-  muted: '#5E5A4A',
-  border: '#DDD6C6',
+  surfaceAlt: '#DCDCDC',
+  text: '#000000',
+  muted: '#4B5160',
+  border: '#D3D3D3',
 
-  /** Deep green: headers, links, selected controls, icons. */
-  primary: '#2A3A2F',
+  /** Navy: headers, links, selected controls, icons. */
+  primary: '#11255A',
   onPrimary: '#FFFFFF',
-  primarySoft: '#E3E8E1',
+  /** Pale sky blue. */
+  primarySoft: '#D1EAF6',
 
-  /** Primary buttons. */
-  accent: '#2A3A2F',
+  /** Navy primary buttons. */
+  accent: '#11255A',
   onAccent: '#FFFFFF',
-  /** Antique gold, darkened to read on parchment: "Happening now". */
-  accentSoft: '#EFE8D8',
-  accentText: '#6E5A36',
+  accentSoft: '#D1EAF6',
+  /** A brighter blue for "Happening now", so it stands apart from navy links. */
+  accentText: '#1D4E9E',
 
-  /** Antique gold, for decoration only (borders, dividers): too light for text on parchment. */
-  highlight: '#A08B63',
-  /** Darker gold for small gold text and icons. */
-  highlightText: '#6E5A36',
+  /** Mid blue, for decoration only (borders, dividers). */
+  highlight: '#6F9AC4',
+  highlightText: '#1D4E9E',
 
   success: '#2E6B3C',
   warningBg: '#FFF2D9',
   warningText: '#6E4B00',
   danger: '#A12219',
-  shadow: '#0C0E0C',
+  shadow: '#000000',
 };
 
 export const dark: typeof light = {
-  /** Near-black. */
-  background: '#0C0E0C',
-  surface: '#171A16',
-  /** Olive. */
-  surfaceAlt: '#333223',
-  text: '#EDE8DC',
-  muted: '#B5AC98',
-  border: '#333223',
+  /** Black. */
+  background: '#000000',
+  surface: '#0D1220',
+  surfaceAlt: '#1A2340',
+  /** Light grey text. */
+  text: '#ECECEC',
+  muted: '#A9B4C8',
+  border: '#1E2A4A',
 
-  /** Antique gold, lightened for text on black. */
-  primary: '#C2AE86',
-  onPrimary: '#0C0E0C',
-  /** Deep green. */
-  primarySoft: '#2A3A2F',
+  /** Pale sky blue. */
+  primary: '#D1EAF6',
+  onPrimary: '#000000',
+  /** Navy. */
+  primarySoft: '#11255A',
 
-  /** Antique gold buttons with black text. */
-  accent: '#A08B63',
-  onAccent: '#0C0E0C',
-  accentSoft: '#2A3A2F',
-  accentText: '#D9C79F',
+  /** Pale-blue buttons with navy text. */
+  accent: '#D1EAF6',
+  onAccent: '#11255A',
+  accentSoft: '#11255A',
+  accentText: '#9FD3F2',
 
-  highlight: '#A08B63',
-  highlightText: '#C2AE86',
+  highlight: '#5C7FB8',
+  highlightText: '#B9DDF2',
 
   success: '#9CC9A6',
   warningBg: '#3A3018',
