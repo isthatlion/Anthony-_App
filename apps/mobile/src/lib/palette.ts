@@ -1,69 +1,75 @@
 /**
  * Anthony's colours: the single source for every colour in the app.
- * Franciscan brown, lily cream, sanctuary-lamp red and a little gold.
+ * From the "church aesthetic" palette: near-black #0C0E0C, olive #333223, deep green #2A3A2F
+ * and antique gold #A08B63. Dark mode uses them almost as they are; light mode adds a
+ * parchment background tinted from the gold, with deep green as the main colour.
  *
  * Kept free of React Native imports so `npm run contrast` can check every
  * text/background pair against WCAG AA in both modes.
  */
 
 export const light = {
-  /** Lily cream: the page. */
-  background: '#FBF8F2',
+  /** Parchment: the page. */
+  background: '#F4F1EA',
   surface: '#FFFFFF',
-  surfaceAlt: '#F3ECDF',
-  text: '#2B2018',
-  muted: '#6B5E52',
-  border: '#E5DACA',
+  surfaceAlt: '#E9E4D8',
+  text: '#0C0E0C',
+  muted: '#5E5A4A',
+  border: '#DDD6C6',
 
-  /** Franciscan brown: headers, links, selected controls, icons. */
-  primary: '#6B4A2E',
+  /** Deep green: headers, links, selected controls, icons. */
+  primary: '#2A3A2F',
   onPrimary: '#FFFFFF',
-  primarySoft: '#F1E7DA',
+  primarySoft: '#E3E8E1',
 
-  /** Sanctuary-lamp red: primary buttons and "Happening now". */
-  accent: '#B3261E',
+  /** Primary buttons. */
+  accent: '#2A3A2F',
   onAccent: '#FFFFFF',
-  accentSoft: '#FBE6E3',
-  /** Red for text (e.g. "Happening now") on background, surface or accentSoft. */
-  accentText: '#A12219',
+  /** Antique gold, darkened to read on parchment: "Happening now". */
+  accentSoft: '#EFE8D8',
+  accentText: '#6E5A36',
 
-  /** Soft gold, for decoration only (borders, dividers): too light for text on cream. */
-  highlight: '#C9A227',
+  /** Antique gold, for decoration only (borders, dividers): too light for text on parchment. */
+  highlight: '#A08B63',
   /** Darker gold for small gold text and icons. */
-  highlightText: '#7D6114',
+  highlightText: '#6E5A36',
 
   success: '#2E6B3C',
   warningBg: '#FFF2D9',
   warningText: '#6E4B00',
   danger: '#A12219',
-  shadow: '#2B2018',
+  shadow: '#0C0E0C',
 };
 
 export const dark: typeof light = {
-  /** Deep warm brown-black. */
-  background: '#1A1410',
-  surface: '#241C16',
-  surfaceAlt: '#2F251D',
-  text: '#F4EDE3',
-  muted: '#BFB1A2',
-  border: '#3B2F25',
+  /** Near-black. */
+  background: '#0C0E0C',
+  surface: '#171A16',
+  /** Olive. */
+  surfaceAlt: '#333223',
+  text: '#EDE8DC',
+  muted: '#B5AC98',
+  border: '#333223',
 
-  primary: '#E0BE98',
-  onPrimary: '#1A1410',
-  primarySoft: '#3A2C20',
+  /** Antique gold, lightened for text on black. */
+  primary: '#C2AE86',
+  onPrimary: '#0C0E0C',
+  /** Deep green. */
+  primarySoft: '#2A3A2F',
 
-  accent: '#C4342A',
-  onAccent: '#FFFFFF',
-  accentSoft: '#3D1E1A',
-  accentText: '#FF9A8F',
+  /** Antique gold buttons with black text. */
+  accent: '#A08B63',
+  onAccent: '#0C0E0C',
+  accentSoft: '#2A3A2F',
+  accentText: '#D9C79F',
 
-  highlight: '#D4B044',
-  highlightText: '#E2C468',
+  highlight: '#A08B63',
+  highlightText: '#C2AE86',
 
-  success: '#8FD19E',
-  warningBg: '#3A2F14',
+  success: '#9CC9A6',
+  warningBg: '#3A3018',
   warningText: '#F2D58C',
-  danger: '#FF9A8F',
+  danger: '#F2A08F',
   shadow: '#000000',
 };
 
@@ -83,7 +89,7 @@ export const CONTRAST_PAIRS: { fg: Token; bg: Token; min: number; use: string }[
     { fg: 'highlightText' as Token, bg, min: 4.5, use: 'gold notes' },
     { fg: 'success' as Token, bg, min: 4.5, use: 'verified badge' },
     { fg: 'danger' as Token, bg, min: 4.5, use: 'errors' },
-    { fg: 'accent' as Token, bg, min: 3, use: 'red button edge vs page' },
+    { fg: 'accent' as Token, bg, min: 3, use: 'button edge vs page' },
   ]),
   { fg: 'muted', bg: 'surfaceAlt', min: 4.5, use: 'segmented control, neutral pill' },
   { fg: 'text', bg: 'surfaceAlt', min: 4.5, use: 'segmented control' },

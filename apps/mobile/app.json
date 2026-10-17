@@ -14,7 +14,7 @@
     "android": {
       "package": "app.anthony",
       "adaptiveIcon": {
-        "backgroundColor": "#FBF8F2",
+        "backgroundColor": "#0C0E0C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -39,10 +39,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#FBF8F2",
+          "backgroundColor": "#F4F1EA",
           "dark": {
             "image": "./assets/splash-icon-dark.png",
-            "backgroundColor": "#1A1410"
+            "backgroundColor": "#0C0E0C"
           }
         }
       ],
