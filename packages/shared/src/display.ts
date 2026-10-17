@@ -175,6 +175,20 @@ export interface ScheduleService {
   /** When both are the same date, the service happens on that one date (e.g. Christmas Eve). */
   validFrom?: LocalDate | null;
   validUntil?: LocalDate | null;
+  /** Set when the time is worked out from a Mass ("following the 12:10 PM Mass"). */
+  linked?: Linked | null;
+}
+
+export interface Linked {
+  relation: 'before' | 'after';
+  /** The Mass's start, `HH:MM[:SS]`. */
+  massStart: LocalTime;
+}
+
+/** "After the 12:10 PM Mass · approximate time", for a time worked out from a Mass. */
+export function linkedNote(l: { relation: string | null; massStart: string | null } | null | undefined): string | null {
+  if (!l?.relation || !l.massStart) return null;
+  return t.linked.note(l.relation === 'before' ? 'before' : 'after', formatTime(l.massStart.slice(0, 5)));
 }
 
 /** A service that happens on exactly one date: `FREQ=DAILY` limited to a single day. */
@@ -291,6 +305,7 @@ export function weeklySchedule(services: ScheduleService[]): ScheduleSection[] {
         rule.byMonth.length ? monthsLabel(rule.byMonth) : null,
         rule.interval === 2 ? t.schedule.everyOtherWeek : rule.interval > 2 ? t.schedule.everyNWeeks(rule.interval) : null,
         s.notes,
+        s.linked ? linkedNote(s.linked) : null,
       );
       const entry: Timed = { time, language: s.language, note, sort: minutesOf(start) };
 

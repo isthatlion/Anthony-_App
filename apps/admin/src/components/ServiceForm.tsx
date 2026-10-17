@@ -17,6 +17,7 @@ import { useState } from 'react';
 import type { ServiceRow } from '../lib/db';
 import type { LiturgicalForm, Rite, SourceType } from '../lib/db';
 import type { ServiceDraft } from '../lib/drafts';
+import { describeService } from '../lib/describe';
 import { FORM_LABELS, RITE_LABELS, SOURCE_LABELS } from '../lib/labels';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -32,6 +33,7 @@ export function ServiceForm({
   onSave,
   onCancel,
   defaultDate,
+  masses = [],
 }: {
   initial: ServiceDraft;
   title: string;
@@ -39,6 +41,8 @@ export function ServiceForm({
   defaultDate?: string;
   onSave: (row: Omit<ServiceRow, 'id' | 'parish_id' | 'confidence'>) => Promise<void>;
   onCancel: () => void;
+  /** The parish's Masses, so a time can be set "after the 12:10 PM Mass". */
+  masses?: ServiceRow[];
 }) {
   const [type, setType] = useState<ServiceType>(initial.type);
   const initialDate = singleDate({ rrule: initial.rrule, validFrom: initial.valid_from, validUntil: initial.valid_until });
@@ -63,6 +67,21 @@ export function ServiceForm({
   const [showSeason, setShowSeason] = useState(
     (pattern.kind === 'weekly' || pattern.kind === 'monthly') && pattern.months.length > 0 ? true : !!(initial.valid_from || initial.valid_until),
   );
+  // "Before or after a Mass": the database works out the clock time from the Mass.
+  const linkable = masses.filter((m) => m.type === 'MASS' && m.rrule && m.start_local && !m.anchor_service_id && m.status === 'live');
+  const [linked, setLinked] = useState(!!initial.anchor_service_id);
+  const [anchorId, setAnchorId] = useState(initial.anchor_service_id ?? linkable[0]?.id ?? '');
+  const [relation, setRelation] = useState<'before' | 'after'>(initial.anchor_relation ?? 'after');
+  const [lead, setLead] = useState(initial.anchor_offset_min ?? 30);
+  const [linkedEnd, setLinkedEnd] = useState(initial.end_local ?? '');
+  const canLink = type !== 'MASS' && linkable.length > 0;
+  const isLinked = canLink && linked;
+  const chooseMass = (id: string) => {
+    setAnchorId(id);
+    // Start from the Mass's own days; narrow them after if needed.
+    const m = linkable.find((x) => x.id === id);
+    if (m?.rrule) setPattern(rruleToPattern(m.rrule));
+  };
   const [problems, setProblems] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -82,10 +101,12 @@ export function ServiceForm({
     e.preventDefault();
     const checked: Pattern = oneDate !== null ? { kind: 'custom', rrule: 'FREQ=DAILY' } : pattern;
     const issues = checkServiceForm({
-      pattern: checked, startLocal: start, durationMin: duration, notes,
+      pattern: checked, startLocal: isLinked ? '00:00' : start, durationMin: isLinked ? 30 : duration, notes,
       validFrom: oneDate ?? (validFrom || null), validUntil: oneDate ?? (validUntil || null),
     });
     if (oneDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(oneDate)) issues.push('Choose the date.');
+    if (isLinked && !anchorId) issues.push('Choose the Mass.');
+    if (isLinked && relation === 'before' && !(lead > 0 && lead <= 180)) issues.push('Enter how many minutes before Mass (1–180).');
     setProblems(issues);
     if (issues.length) return;
     setSaving(true);
@@ -96,6 +117,10 @@ export function ServiceForm({
         rrule: oneDate !== null ? 'FREQ=DAILY' : patternToRrule(pattern),
         start_local: none ? null : start,
         duration_min: none ? 30 : duration,
+        anchor_service_id: isLinked ? anchorId : null,
+        anchor_relation: isLinked ? relation : null,
+        anchor_offset_min: isLinked && relation === 'before' ? lead : null,
+        end_local: isLinked && relation === 'after' && linkedEnd ? linkedEnd : null,
         language: language || null,
         notes: notes.trim() || null,
         is_vigil: type === 'MASS' && vigil,
@@ -213,7 +238,49 @@ export function ServiceForm({
         </label>
       )}
 
-      {pattern.kind !== 'none' && (
+      {canLink && pattern.kind !== 'none' && oneDate === null && (
+        <div className="row">
+          <label className="check">
+            <input type="radio" checked={!linked} onChange={() => setLinked(false)} />
+            At a set time
+          </label>
+          <label className="check">
+            <input type="radio" checked={linked} onChange={() => { setLinked(true); chooseMass(anchorId || linkable[0]!.id); }} />
+            Before or after a Mass (e.g. “following the 12:10 PM Mass”)
+          </label>
+        </div>
+      )}
+
+      {isLinked && pattern.kind !== 'none' && (
+        <div className="stack">
+          <div className="row">
+            <select aria-label="Before or after" value={relation} onChange={(e) => setRelation(e.target.value as 'before' | 'after')} style={{ width: 120 }}>
+              <option value="after">After</option>
+              <option value="before">Before</option>
+            </select>
+            <select aria-label="Which Mass" value={anchorId} onChange={(e) => chooseMass(e.target.value)}>
+              {linkable.map((m) => <option key={m.id} value={m.id}>{describeService(m)}</option>)}
+            </select>
+          </div>
+          {relation === 'before' ? (
+            <label className="field" style={{ maxWidth: 260 }}>
+              Starts this many minutes before Mass <span className="hint">Ends when Mass begins</span>
+              <input type="number" min={1} max={180} value={lead} onChange={(e) => setLead(Number(e.target.value))} />
+            </label>
+          ) : (
+            <label className="field" style={{ maxWidth: 260 }}>
+              Ends at <span className="hint">Optional. If blank: adoration 1 hour, confession 30 min, Rosary 20 min</span>
+              <input type="time" value={linkedEnd} onChange={(e) => setLinkedEnd(e.target.value)} />
+            </label>
+          )}
+          <span className="small muted">
+            Starts when the Mass ends: weekday Masses are taken as 30 minutes, Saturday-evening and Sunday Masses as 60.
+            If the Mass time changes, this time follows it. The app marks it as approximate.
+          </span>
+        </div>
+      )}
+
+      {pattern.kind !== 'none' && !isLinked && (
         <div className="grid2">
           <label className="field">
             Starts
@@ -234,7 +301,7 @@ export function ServiceForm({
       )}
 
       <label className="field">
-        Note shown to people <span className="hint">Optional. e.g. “Also by appointment”, “Before each Mass”, “Tamil/English”</span>
+        Note shown to people <span className="hint">Optional. e.g. “Also by appointment”, “Tamil/English”. For “before/after Mass”, choose that option above instead.</span>
         <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={pattern.kind === 'none' ? 'Required: e.g. By appointment' : ''} />
       </label>
 

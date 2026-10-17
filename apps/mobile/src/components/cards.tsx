@@ -4,6 +4,7 @@ import {
   serviceNoun,
   isStale,
   languageName,
+  linkedNote,
   showsRange,
 } from '@parish/shared/display';
 import { t } from '@parish/shared/strings';
@@ -233,6 +234,11 @@ export function OccurrenceCard({ item, now }: { item: UpcomingService; now: Date
         </Text>
       </View>
       {item.note ? <Text style={[type.small, { color: c.highlightText }]}>{item.note}</Text> : null}
+      {linkedNote({ relation: item.linked_relation, massStart: item.linked_mass_start }) ? (
+        <Text style={[type.small, { color: c.muted }]}>
+          {linkedNote({ relation: item.linked_relation, massStart: item.linked_mass_start })}
+        </Text>
+      ) : null}
       {item.service_notes ? <Text style={[type.small, { color: c.muted }]}>{item.service_notes}</Text> : null}
       <TrustBadge
         state={item.verification_state}

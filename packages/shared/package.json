@@ -28,6 +28,7 @@
     "./liturgical": "./src/liturgical.ts",
     "./changes": "./src/changes.ts",
     "./readers/archtoronto": "./src/readers/archtoronto.ts",
-    "./strings": "./src/strings.ts"
+    "./strings": "./src/strings.ts",
+    "./linked-times": "./src/linked-times.ts"
   }
 }

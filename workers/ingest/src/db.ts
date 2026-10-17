@@ -8,3 +8,5 @@ export function connect(url = process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL) 
 }
 
 export type Sql = ReturnType<typeof connect>;
+/** A connection or an open transaction: anything you can run queries on. */
+export type Tx = Sql | postgres.TransactionSql;

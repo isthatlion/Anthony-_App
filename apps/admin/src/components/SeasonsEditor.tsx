@@ -225,6 +225,7 @@ export function SeasonsEditor({
                 title={`Add a time to ${s.name}`}
                 defaultDate={s.start_date}
                 initial={{ ...emptyDraft('MASS', parishLanguage), season_id: s.id }}
+                masses={services.filter((x) => x.season_id === s.id)}
                 onCancel={() => setAddingTimeTo(null)}
                 onSave={async (row) => {
                   must(await supabase.from('service').insert({ ...row, parish_id: parishId, season_id: s.id }));

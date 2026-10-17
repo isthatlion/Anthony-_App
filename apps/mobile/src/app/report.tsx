@@ -5,7 +5,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Banner, Button } from '@/components/ui';
-import { fetchParish, submitCorrection, type ParishDetail, type ReportKind } from '@/lib/api';
+import { fetchParish, submitCorrection, toScheduleService, type ParishDetail, type ReportKind } from '@/lib/api';
 import { radius, space, TAP, type, useColors } from '@/lib/theme';
 
 const KINDS: { value: ReportKind; label: string }[] = (['wrong_time', 'missing_time', 'cancelled', 'closed', 'other'] as const).map(
@@ -13,14 +13,8 @@ const KINDS: { value: ReportKind; label: string }[] = (['wrong_time', 'missing_t
 );
 
 /** One line per service, e.g. "Confession · Saturday 3:00–4:45 PM". */
-function describe(s: ParishDetail['service'][number]): string {
-  const [section] = weeklySchedule([
-    {
-      type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
-      language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
-      validFrom: s.valid_from, validUntil: s.valid_until,
-    },
-  ]);
+function describe(s: ParishDetail['service'][number], all: ParishDetail['service']): string {
+  const [section] = weeklySchedule([toScheduleService(s, all)]);
   const rows = section?.rows ?? [];
   const when = rows.map((r) => (r.entries.length ? `${r.label} ${r.entries.map((e) => e.time).join(', ')}` : r.label)).join('; ');
   return `${SERVICE_LABELS[s.type]} · ${when}`;
@@ -132,7 +126,7 @@ export default function ReportScreen() {
                     style={[styles.option, { borderColor: selected ? c.primary : c.border, backgroundColor: c.surface }]}
                   >
                     <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={22} color={selected ? c.primary : c.muted} />
-                    <Text style={[type.body, { color: c.text, flex: 1 }]}>{describe(s)}</Text>
+                    <Text style={[type.body, { color: c.text, flex: 1 }]}>{describe(s, services)}</Text>
                   </Pressable>
                 );
               })}

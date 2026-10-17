@@ -5,6 +5,7 @@ import {
   formatTime,
   formatTimeRange,
   languageName,
+  linkedNote,
   serviceLabel,
   showsRange,
 } from '@parish/shared/display';
@@ -200,6 +201,9 @@ function Row({ r, now, unannounced }: { r: DayScheduleRow; now: Date; unannounce
         </View>
       ) : null}
       <Text style={[type.body, { color: c.text }]}>{r.parish_name} · {distance(r.distance_m)}</Text>
+      {r.linked_relation ? (
+        <Text style={[type.small, { color: c.muted }]}>{linkedNote({ relation: r.linked_relation, massStart: r.linked_mass_start })}</Text>
+      ) : null}
       {unannounced ? (
         <View style={styles.headRow}>
           <Ionicons name="alert-circle-outline" size={18} color={c.warningText} />

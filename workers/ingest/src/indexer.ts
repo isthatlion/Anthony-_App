@@ -149,7 +149,9 @@ export async function applyEntries(
       }
       const existing = await tx<{ type: string; rrule: string | null; start: string | null; language: string | null; notes: string | null; vigil: boolean }[]>`
         select type::text, rrule, start_local::text as start, language, notes, is_vigil as vigil
-        from service where parish_id = ${parish!.id} and source_type = 'diocesan_directory' and status = 'live'`;
+        from service where parish_id = ${parish!.id} and source_type = 'diocesan_directory'
+          -- Linked times are made from these rows, and text-only rows they replaced are retired.
+          and anchor_service_id is null and (status = 'live' or (status = 'retired' and rrule is null))`;
       const incoming = services.map((x) => ({ type: x.type, rrule: x.rrule, start: x.startLocal, language: x.language, notes: x.notes, vigil: x.isVigil }));
       if (existing.length && signature(existing) === signature(incoming)) {
         s.timesUnchanged += services.length;

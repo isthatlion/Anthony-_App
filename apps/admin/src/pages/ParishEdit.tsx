@@ -329,6 +329,7 @@ export function ParishEdit() {
               <ServiceForm
                 title="Add a time"
                 initial={emptyDraft('MASS', details.languages[0] ?? 'en')}
+                masses={services.filter((x) => !x.season_id)}
                 onCancel={() => setEditing(null)}
                 onSave={async (row) => {
                   must(await supabase.from('service').insert({ ...row, parish_id: id }));
@@ -348,8 +349,9 @@ export function ParishEdit() {
                     editing !== 'new' && editing?.id === s.id ? (
                       <ServiceForm
                         key={s.id}
-                        title={`Change: ${describeService(s)}`}
+                        title={`Change: ${describeService(s, services)}`}
                         initial={draftFrom(s)}
+                        masses={services.filter((x) => !x.season_id && x.id !== s.id)}
                         onCancel={() => setEditing(null)}
                         onSave={async (row) => {
                           must(await supabase.from('service').update(row).eq('id', s.id));
@@ -360,7 +362,7 @@ export function ParishEdit() {
                     ) : (
                       <div key={s.id} className="service">
                         <div style={{ flex: 1 }}>
-                          <div className="when">{describeService(s).replace(`${SERVICE_LABELS[s.type]} · `, '')}</div>
+                          <div className="when">{describeService(s, services).replace(`${SERVICE_LABELS[s.type]} · `, '')}</div>
                           <div className="small muted">
                             {[s.language && languageName(s.language), s.is_vigil && 'Vigil', s.notes].filter(Boolean).join(' · ')}
                           </div>
@@ -377,7 +379,7 @@ export function ParishEdit() {
                             className="danger"
                             disabled={editing !== null}
                             onClick={async () => {
-                              if (!window.confirm(`Delete “${describeService(s)}”? To keep a record instead, edit it and tick “Hide from the app”.`)) return;
+                              if (!window.confirm(`Delete “${describeService(s, services)}”? To keep a record instead, edit it and tick “Hide from the app”.`)) return;
                               must(await supabase.from('service').delete().eq('id', s.id));
                               await afterScheduleChange('Time deleted.');
                             }}

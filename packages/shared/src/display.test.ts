@@ -4,6 +4,7 @@ import {
   formatDay,
   formatDistance,
   formatRadius,
+  linkedNote,
   formatTime,
   formatTimeRange,
   isStale,
@@ -218,5 +219,24 @@ describe('distances in miles', () => {
     expect(formatDistance(1200)).toBe('1.2 km');
     expect(formatRadius(15)).toBe('15 km');
     expect(formatRadius(15, 'mi')).toBe('9 mi');
+  });
+});
+
+describe('linked times', () => {
+  it('says which Mass a time follows, and that it is approximate', () => {
+    expect(linkedNote({ relation: 'after', massStart: '12:10:00' })).toBe('After the 12:10 PM Mass · approximate time');
+    expect(linkedNote({ relation: 'before', massStart: '18:00' })).toBe('Before the 6:00 PM Mass · approximate time');
+    expect(linkedNote({ relation: null, massStart: null })).toBeNull();
+  });
+
+  it('puts the note on the weekly schedule', () => {
+    const [section] = weeklySchedule([{
+      type: 'ADORATION', rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', startLocal: '12:40', durationMin: 60, language: null,
+      notes: null, isVigil: false, byAppointment: false, linked: { relation: 'after', massStart: '12:10' },
+    }]);
+    expect(section!.rows[0]).toEqual({
+      label: 'Mon–Fri',
+      entries: [{ time: '12:40–1:40 PM', language: null, note: 'After the 12:10 PM Mass · approximate time' }],
+    });
   });
 });

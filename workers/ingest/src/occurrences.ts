@@ -16,6 +16,7 @@ import {
   type ExceptionKind,
 } from '@parish/shared';
 import { connect, type Sql } from './db.js';
+import { linkParishTimes } from './linking.js';
 
 export const WINDOW_PAST_DAYS = 1;
 // 120 days so Christmas and Holy Week schedules show well ahead of time.
@@ -69,6 +70,8 @@ export function windowFor(timezone: string, now: Date) {
 export async function regenerateParish(sql: Sql, parishId: string, timezone: string, now = new Date()): Promise<number> {
   const window = windowFor(timezone, now);
   return sql.begin(async (tx) => {
+    // Times written relative to a Mass ("following the 12:10 PM Mass") become real times first.
+    await linkParishTimes(tx, parishId);
     const services = await tx<ServiceRow[]>`
       select id, parish_id, type, language, rrule, start_local::text, duration_min,
              valid_from::text, valid_until::text, season_id

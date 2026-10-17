@@ -87,6 +87,12 @@ export const en = {
     tba: 'Times to be announced',
   },
 
+  /** Times linked to a Mass ("following the 12:10 PM Mass"): worked out from an assumed Mass length. */
+  linked: {
+    note: (relation: 'before' | 'after', massTime: string) =>
+      `${relation === 'after' ? 'After' : 'Before'} the ${massTime} Mass · approximate time`,
+  },
+
   /** Lines in the "Times changed at…" card. */
   changes: {
     changed: (key: string, before: string | null, after: string | null) => `${key}: was ${before}, now ${after}`,

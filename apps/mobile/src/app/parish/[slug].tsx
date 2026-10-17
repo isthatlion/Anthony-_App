@@ -20,7 +20,7 @@ import { SmallMap } from '@/components/MapPane';
 import { TrustBadge } from '@/components/TrustBadge';
 import { Banner, Button, Card, IconButton, Loading, Pill } from '@/components/ui';
 import { addToCalendar } from '@/lib/calendar';
-import { fetchParish, type ParishDetail, type ParishException } from '@/lib/api';
+import { fetchParish, toScheduleService, type ParishDetail, type ParishException } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { callParish, openDirections, openWebsite } from '@/lib/links';
 import { font, space, type, useColors } from '@/lib/theme';
@@ -91,11 +91,7 @@ export default function ParishScreen() {
       parish
         ? weeklySchedule(
             // Regular schedule only; seasons are shown separately below.
-            parish.service.filter((s) => !s.season_id).map((s) => ({
-              type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
-              language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
-                  validFrom: s.valid_from, validUntil: s.valid_until,
-            })),
+            parish.service.filter((s) => !s.season_id).map((s) => toScheduleService(s, parish.service)),
           )
         : [],
     [parish],
@@ -300,11 +296,7 @@ export default function ParishScreen() {
             const rows = weeklySchedule(
               parish.service
                 .filter((s) => s.season_id === season.id)
-                .map((s) => ({
-                  type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
-                  language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
-                  validFrom: s.valid_from, validUntil: s.valid_until,
-                })),
+                .map((s) => toScheduleService(s, parish.service)),
             );
             return (
               <Card key={season.id}>

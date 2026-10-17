@@ -1,4 +1,5 @@
 import { t } from '@parish/shared/strings';
+import type { ScheduleService } from '@parish/shared/display';
 import type { ServiceType } from '@parish/shared/types';
 import { supabase } from './supabase';
 import { withOfflineCache, type Cached } from './storage';
@@ -70,6 +71,9 @@ export interface UpcomingService {
   last_verified_at: string | null;
   verification_state: VerificationState;
   confidence: number | null;
+  /** Set when the time is worked out from a Mass ("following the 12:10 PM Mass"). */
+  linked_relation: 'before' | 'after' | null;
+  linked_mass_start: string | null;
 }
 
 export interface Filters {
@@ -195,6 +199,9 @@ export interface ParishService {
   season_id: string | null;
   valid_from: string | null;
   valid_until: string | null;
+  /** The Mass this time is worked out from, if any. */
+  anchor_service_id: string | null;
+  anchor_relation: 'before' | 'after' | null;
 }
 
 export interface ParishSeason {
@@ -254,7 +261,7 @@ export interface ParishDetail {
 }
 
 export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
-  return withOfflineCache(`parish:v5:${slug}`, async () => {
+  return withOfflineCache(`parish:v6:${slug}`, async () => {
     const { data, error } = await supabase
       .from('parish')
       .select(
@@ -262,7 +269,7 @@ export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
          notes, rite, source_url, last_verified_at,
          service ( id, type, rrule, start_local, duration_min, language, notes, is_vigil, by_appointment,
                    source_url, source_type, source_date, last_verified_at, confidence, rite, form, season_id,
-                   valid_from, valid_until ),
+                   valid_from, valid_until, anchor_service_id, anchor_relation ),
          schedule_season ( id, name, occasion, start_date, end_date, replaces_regular, replaced_types ),
          schedule_exception ( id, kind, start_date, end_date, start_local, service_type, reason, source_url )`,
       )
@@ -367,6 +374,8 @@ export interface DayScheduleRow {
   source_date: string | null;
   last_verified_at: string | null;
   verification_state: VerificationState;
+  linked_relation: 'before' | 'after' | null;
+  linked_mass_start: string | null;
 }
 
 /** Everything near the user on the given dates (e.g. Christmas Eve, Holy Week), with specials and cancellations. */
@@ -391,4 +400,15 @@ export function fetchDaySchedule(
       return data as DayScheduleRow[];
     }),
   );
+}
+
+/** A parish's service in the shape the schedule helpers take, including the Mass it's linked to. */
+export function toScheduleService(s: ParishService, all: ParishService[]): ScheduleService {
+  const mass = s.anchor_service_id ? all.find((x) => x.id === s.anchor_service_id) : undefined;
+  return {
+    type: s.type, rrule: s.rrule, startLocal: s.start_local, durationMin: s.duration_min,
+    language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
+    validFrom: s.valid_from, validUntil: s.valid_until,
+    linked: s.anchor_relation && mass?.start_local ? { relation: s.anchor_relation, massStart: mass.start_local } : null,
+  };
 }

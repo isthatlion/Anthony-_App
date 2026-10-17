@@ -6,3 +6,4 @@ export * from './schedule-form';
 export * from './sources';
 export * from './liturgical';
 export * from './changes';
+export * from './linked-times';

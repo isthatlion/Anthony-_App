@@ -71,6 +71,11 @@ export interface ServiceRow {
   rite: Rite | null;
   form: LiturgicalForm | null;
   season_id: string | null;
+  /** Set when the time follows or precedes a Mass; the database then works out start and length. */
+  anchor_service_id: string | null;
+  anchor_relation: 'before' | 'after' | null;
+  anchor_offset_min: number | null;
+  end_local: string | null;
 }
 
 export interface SeasonRow {
