@@ -4,9 +4,29 @@
     {
       "name": "mobile-web",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["expo", "start", "--web", "--port", "8081"],
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8081"
+      ],
       "cwd": "apps/mobile",
       "port": 8081
+    },
+    {
+      "name": "web-alpha",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "serve@14.2.4",
+        "-s",
+        "dist",
+        "-l",
+        "4173"
+      ],
+      "cwd": "apps/mobile",
+      "port": 4173
     }
   ]
 }

@@ -18,7 +18,9 @@
     "admin": "node scripts/admin-env.mjs && npm run -w @parish/admin dev",
     "admin:create-user": "node scripts/create-admin.mjs",
     "indexer": "npm run -w @parish/ingest indexer",
-    "index": "npm run -w @parish/ingest index --"
+    "index": "npm run -w @parish/ingest index --",
+    "alpha:db": "bash scripts/alpha/database.sh",
+    "alpha:web": "bash scripts/alpha/web.sh"
   },
   "devDependencies": {
     "supabase": "^2.121.0",

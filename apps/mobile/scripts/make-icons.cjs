@@ -31,6 +31,10 @@ const out = [
   ['splash-icon.png', 1024, { scale: 0.95, fill: NAVY }],
   ['splash-icon-dark.png', 1024, { scale: 0.95, fill: PALE_BLUE }],
   ['favicon.png', 48, { scale: 0.9, bg: NAVY }, NAVY],
+  // Web app (Safari "Add to Home Screen" and the manifest). iOS rounds the corners itself.
+  ['../public/apple-touch-icon.png', 180, { scale: 0.8, bg: NAVY }, NAVY],
+  ['../public/icon-192.png', 192, { scale: 0.7, bg: NAVY }, NAVY],
+  ['../public/icon-512.png', 512, { scale: 0.7, bg: NAVY }, NAVY],
 ];
 
 (async () => {
