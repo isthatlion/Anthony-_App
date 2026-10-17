@@ -7,3 +7,6 @@ dist/
 supabase/.temp/
 supabase/.branches/
 .DS_Store
+
+# Local Netlify folder
+.netlify

@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Puts Anthony's database online (hosted Supabase): tables and functions, then a copy of the
 # parishes and times from this Mac. Run once you've done `npx supabase login`.
-#   npm run alpha:db -- <project-ref>
+#   npm run alpha:db -- <project-ref> [diocese]
+# With a diocese (e.g. `toronto`), only that diocese's parishes go online.
 # Re-running replaces the online parish data with this Mac's copy (it stops if testers have filed reports).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
-REF="${1:?Usage: npm run alpha:db -- <project-ref>   (the ref is in your Supabase project URL)}"
+REF="${1:?Usage: npm run alpha:db -- <project-ref> [diocese]   (the ref is in your Supabase project URL)}"
+DIOCESE="${2:-}"
+if [ -n "$DIOCESE" ] && ! [[ "$DIOCESE" =~ ^[a-z0-9-]+$ ]]; then
+  echo "The diocese is its short name, e.g. toronto"; exit 1
+fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -40,7 +45,12 @@ for f in "$WORK"/part-*.sql; do
 done
 # Checks were done by admin accounts that exist only on this Mac.
 npx supabase db query --linked "update public.verification set verified_by = null" >/dev/null
+if [ -n "$DIOCESE" ]; then
+  echo "     Keeping only diocese '$DIOCESE' online"
+  npx supabase db query --linked "delete from public.parish where diocese_id in (select id from public.diocese where slug <> '$DIOCESE');
+    delete from public.diocese where slug <> '$DIOCESE'" >/dev/null
+fi
 
 echo "4/4  Checking"
-npx supabase db query --linked "select (select count(*) from parish) as parishes, (select count(*) from service where status = 'live') as times, (select count(*) from service_occurrence) as upcoming"
-echo "Done. Next: npm run alpha:web -- $REF"
+npx supabase db query --linked "select (select string_agg(name, ', ') from diocese) as dioceses, (select count(*) from parish) as parishes, (select count(*) from service where status = 'live') as times, (select count(*) from service_occurrence) as upcoming"
+echo "Done. Next (if the app changed): npm run alpha:web -- $REF"

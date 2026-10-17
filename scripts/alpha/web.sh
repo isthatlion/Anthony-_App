@@ -2,6 +2,7 @@
 # Builds the web version of Anthony against the online database and publishes it on Netlify.
 #   npm run alpha:web -- <project-ref>
 # The first run asks you to log in to Netlify and to create a site (pick a name, e.g. anthony-alpha).
+# Netlify only uploads: the build is done here (its own build runs from the wrong folder).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 REF="${1:?Usage: npm run alpha:web -- <project-ref>}"
@@ -20,4 +21,4 @@ rm -rf apps/mobile/dist
 (cd apps/mobile && npx expo export --platform web >/dev/null)
 
 echo "3/3  Publishing on Netlify"
-npx --yes netlify-cli deploy --prod --dir apps/mobile/dist
+npx --yes netlify-cli deploy --prod --no-build --filter @parish/mobile --dir apps/mobile/dist

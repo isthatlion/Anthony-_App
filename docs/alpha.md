@@ -29,9 +29,10 @@ online database.
 ## Publish
 
 ```bash
-npm run alpha:db -- <project-ref>
+npm run alpha:db -- <project-ref> toronto
 ```
-Copies the tables, then the parishes and times from this Mac. It asks once for the database
+Copies the tables, then the Archdiocese of Toronto's parishes and times from this Mac (leave off
+`toronto` to copy every diocese). It asks once for the database
 password from step 1 (typed into the terminal, never saved in the project).
 
 ```bash
