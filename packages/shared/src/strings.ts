@@ -150,6 +150,12 @@ export const en = {
 
   placesAttribution: 'Postal area data © GeoNames (geonames.org), CC BY 4.0',
 
+  /** The welcome screen shown when someone comes back after a while. */
+  welcome: {
+    prayer: 'St. Anthony, pray for us.',
+    skipHint: 'Tap to continue',
+  },
+
   // ---------------------------------------------------------------------------------
   // App-wide
   // ---------------------------------------------------------------------------------

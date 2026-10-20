@@ -8,7 +8,9 @@ import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { FavouritesProvider } from '@/lib/favourites';
 import { OriginProvider } from '@/lib/location';
+import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { SettingsProvider, useSettings } from '@/lib/settings';
+import { useWelcome } from '@/lib/welcome';
 import { font, useColors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,9 +26,10 @@ export default function RootLayout() {
 function App() {
   const c = useColors();
   const { scheme } = useSettings();
+  const welcome = useWelcome();
   // If a font fails to load, carry on with the system font rather than hang on the splash.
   const [loaded, error] = useFonts({ Merriweather_700Bold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
-  const ready = loaded || !!error;
+  const ready = (loaded || !!error) && welcome.decided;
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
@@ -56,6 +59,7 @@ function App() {
           <Stack.Screen name="account" options={{ title: t.account.title }} />
           <Stack.Screen name="about" options={{ title: t.about.title }} />
         </Stack>
+        {welcome.show ? <WelcomeScreen onDone={welcome.dismiss} /> : null}
       </FavouritesProvider>
     </OriginProvider>
   );
