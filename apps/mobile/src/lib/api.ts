@@ -258,10 +258,20 @@ export interface ParishDetail {
   schedule_exception: ParishException[];
   schedule_season: ParishSeason[];
   upcoming: ParishOccurrence[];
+  sources: PublicSource[];
+}
+
+/** A link shown in a parish's Sources section (all passed the latest weekly link check). */
+export interface PublicSource {
+  kind: 'website' | 'website_schedule' | 'bulletin_listing' | 'bulletin';
+  url: string;
+  label: string | null;
+  bulletin_date: string | null;
+  checked_at: string | null;
 }
 
 export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
-  return withOfflineCache(`parish:v6:${slug}`, async () => {
+  return withOfflineCache(`parish:v7:${slug}`, async () => {
     const { data, error } = await supabase
       .from('parish')
       .select(
@@ -285,7 +295,17 @@ export function fetchParish(slug: string): Promise<Cached<ParishDetail>> {
       .order('starts_at')
       .limit(6);
     if (occ.error) throw occ.error;
-    return { ...(data as Omit<ParishDetail, 'upcoming'>), upcoming: occ.data as ParishOccurrence[] };
+    // Only links that passed the latest weekly check, plus the newest dated bulletin.
+    const src = await supabase
+      .from('parish_public_sources')
+      .select('kind, url, label, bulletin_date, checked_at')
+      .eq('parish_id', data.id);
+    if (src.error) throw src.error;
+    return {
+      ...(data as Omit<ParishDetail, 'upcoming' | 'sources'>),
+      upcoming: occ.data as ParishOccurrence[],
+      sources: src.data as PublicSource[],
+    };
   });
 }
 

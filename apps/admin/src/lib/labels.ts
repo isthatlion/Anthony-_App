@@ -33,3 +33,14 @@ export const REPORT_KIND_LABELS: Record<ReportRow['kind'], string> = {
   closed: 'Parish closed or moved',
   other: 'Something else',
 };
+
+/** Weekly link check results, as shown next to each source. Tone picks the pill colour. */
+export const HEALTH_LABELS: Record<string, { label: string; tone: 'ok' | 'warn' | 'bad' | 'muted' }> = {
+  unchecked: { label: 'Not checked yet', tone: 'muted' },
+  ok: { label: 'Link OK', tone: 'ok' },
+  fixed: { label: 'Fixed automatically', tone: 'ok' },
+  broken: { label: 'Broken', tone: 'bad' },
+  moved: { label: 'Moved to another site', tone: 'warn' },
+  not_parish: { label: 'No longer about this parish', tone: 'warn' },
+  stale: { label: 'No recent bulletin', tone: 'warn' },
+};

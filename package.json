@@ -20,7 +20,8 @@
     "indexer": "npm run -w @parish/ingest indexer",
     "index": "npm run -w @parish/ingest index --",
     "alpha:db": "bash scripts/alpha/database.sh",
-    "alpha:web": "bash scripts/alpha/web.sh"
+    "alpha:web": "bash scripts/alpha/web.sh",
+    "pipeline": "npm run -w @parish/ingest pipeline --"
   },
   "devDependencies": {
     "supabase": "^2.121.0",

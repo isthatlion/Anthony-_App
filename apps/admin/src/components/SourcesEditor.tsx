@@ -2,7 +2,7 @@ import { formatDate } from '@parish/shared/display';
 import { bulletinCandidates } from '@parish/shared/sources';
 import { useState } from 'react';
 import { must, supabase, type SourceKind, type SourceRow } from '../lib/db';
-import { SOURCE_KIND_LABELS } from '../lib/labels';
+import { HEALTH_LABELS, SOURCE_KIND_LABELS } from '../lib/labels';
 
 /** Where to check this parish: bulletin (link or dated pattern), schedule page, directory entry. */
 export function SourcesEditor({ parishId, sources, onChange }: { parishId: string; sources: SourceRow[]; onChange: () => void }) {
@@ -58,6 +58,10 @@ export function SourcesEditor({ parishId, sources, onChange }: { parishId: strin
             <div className="row" style={{ gap: 8 }}>
               <strong>{s.label ?? SOURCE_KIND_LABELS[s.kind]}</strong>
               {s.is_primary && <span className="pill accent">Main</span>}
+              <span className={`pill ${HEALTH_LABELS[s.health]?.tone ?? 'muted'}`} title={s.health_note ?? undefined}>
+                {HEALTH_LABELS[s.health]?.label ?? s.health}
+              </span>
+              {s.found_by ? <span className="small muted">found by {s.found_by}{s.platform ? ` · ${s.platform}` : ''}</span> : null}
               {s.confirmed ? <span className="pill ok">Works</span> : <span className="pill">Not confirmed</span>}
             </div>
             <div className="small muted" style={{ overflowWrap: 'anywhere' }}>
@@ -68,6 +72,7 @@ export function SourcesEditor({ parishId, sources, onChange }: { parishId: strin
               )}
               {s.last_checked_at ? ` · used ${formatDate(s.last_checked_at)}` : ''}
             </div>
+            {s.health_note && s.health !== 'ok' ? <div className="small" style={{ color: 'var(--warn-text)' }}>{s.health_note}</div> : null}
           </div>
           <div className="row" style={{ gap: 4 }}>
             {!s.is_primary && <button className="quiet" onClick={() => void update(s, { is_primary: true })}>Make main</button>}

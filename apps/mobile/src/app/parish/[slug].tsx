@@ -106,12 +106,14 @@ export default function ParishScreen() {
     .filter((x) => x.end_date >= today)
     .sort((a, b) => a.start_date.localeCompare(b.start_date));
 
+  // Sources section: health-checked links only, in a fixed order.
   const sources = useMemo(() => {
-    const urls = new Set<string>();
-    parish?.service.forEach((s) => s.source_url && urls.add(s.source_url));
-    parish?.schedule_exception.forEach((e) => e.source_url && urls.add(e.source_url));
-    if (parish?.source_url) urls.add(parish.source_url);
-    return [...urls];
+    const order = { website: 0, website_schedule: 1, bulletin: 2, bulletin_listing: 3 } as const;
+    return [...(parish?.sources ?? [])].sort((a, b) => order[a.kind] - order[b.kind]);
+  }, [parish]);
+  const linksChecked = useMemo(() => {
+    const dates = (parish?.sources ?? []).map((x) => x.checked_at).filter((d): d is string => !!d).sort();
+    return dates.length ? formatDate(dates[dates.length - 1]!) : null;
   }, [parish]);
 
   if (!parish) {
@@ -344,14 +346,23 @@ export default function ParishScreen() {
         <Text style={[type.small, { color: c.muted }]}>
           {t.parish.sourcesNote}
         </Text>
-        {sources.map((u) => (
-          <Pressable key={u} onPress={() => openWebsite(u)} accessibilityRole="link" style={styles.sourceRow}>
-            <Ionicons name="document-text-outline" size={18} color={c.primary} />
+        {sources.map((x) => (
+          <Pressable key={x.kind + x.url} onPress={() => openWebsite(x.url)} accessibilityRole="link" style={styles.sourceRow}>
+            <Ionicons name={x.kind === 'website' ? 'globe-outline' : 'document-text-outline'} size={18} color={c.primary} />
             <Text style={[type.small, { color: c.primary, flex: 1 }]} numberOfLines={1}>
-              {hostOf(u)} · {u.split('/').filter(Boolean).pop()}
+              {x.kind === 'website'
+                ? t.parish.sourceWebsite
+                : x.kind === 'website_schedule'
+                  ? t.parish.sourceSchedule
+                  : x.kind === 'bulletin'
+                    ? t.parish.sourceBulletin(x.bulletin_date ? formatDate(x.bulletin_date) : '')
+                    : t.parish.sourceBulletins}
+              <Text style={{ color: c.muted }}> · {hostOf(x.url)}</Text>
             </Text>
           </Pressable>
         ))}
+        {sources.length === 0 ? <Text style={[type.small, { color: c.muted }]}>{t.parish.noSources}</Text> : null}
+        {linksChecked ? <Text style={[type.small, { color: c.muted }]}>{t.parish.linksChecked(linksChecked)}</Text> : null}
       </View>
     </ScrollView>
   );

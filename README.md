@@ -232,6 +232,68 @@ That's all. Specifically:
 update a parish immediately, but the job must still run **once a day** so the window moves
 forward. Locally, run it by hand. In production, schedule it (see PLAN.md, hosting).
 
+## Weekly source pipeline
+
+A weekly job that keeps every parish's sources correct and finds its newest bulletin. It is
+built in phases; **phase 1 (sources and link health) is done**. Reading bulletins with Claude
+(phase 2), finding sources for parishes that have none (3), learning and the metrics dashboard
+(4), and scheduling (5) come next.
+
+```bash
+npm run pipeline                         # every active parish (about 25 s each, polite pacing)
+npm run pipeline -- --diocese toronto    # one diocese
+npm run pipeline -- --parish <slug>      # one parish
+npm run pipeline -- --limit 10           # the first 10, for a quick check
+```
+
+Each run, for every parish (one failing never stops the rest):
+
+1. **Link check.** Every stored link is opened: status, redirects, TLS, and whether the page is
+   still about this parish (its phone or street address, or its name together with its city).
+   Simple cases fix themselves (http→https, a permanent redirect within the same site); the rest
+   are marked `broken`, `moved`, `not_parish` or `stale` and listed for review.
+2. **Newest bulletin.** The parish's *platform adapter* tries the dated bulletin address for
+   recent Sundays, then the parish's bulletin page. The file is fingerprinted (same fingerprint =
+   nothing new, and servers that support it don't even resend it) and the **date printed inside
+   is checked** against the Sunday, so an old bulletin under a new name is caught.
+3. **Source profile.** Platform, format (text PDF or scan), the weekday the parish usually posts,
+   and whether it needs a new source (no new bulletin for `rediscover_after_weeks`, default 2).
+
+The run's summary report is saved on the run (admin site → **Sources**) and in `reports/`.
+The app's Sources section shows only links that passed the latest check, and the newest bulletin
+with its date (`parish_public_sources` view).
+
+Crawling is polite: robots.txt is honoured, requests to one server are spaced
+(`PIPELINE_DELAY_MS`, default 3 s; all `*.archtoronto.org` sites count as one server), the crawler
+identifies itself with a contact address, and only parish and diocesan sites are read.
+
+Code: `workers/ingest/src/pipeline/` (`weekly.ts` runner, `health.ts` link check, `bulletins.ts`,
+`bulletin-date.ts`, `adapters/`). Tables: `parish_source` health columns, `bulletin`,
+`source_profile`, `pipeline_run`, `pipeline_event` (migration `20261026000001`).
+
+### Adding a platform adapter
+
+Many parishes share a website or bulletin platform; one adapter helps all of them. In
+`workers/ingest/src/pipeline/adapters/index.ts`, add an object with:
+
+- `matches(url)`: recognises the platform from a URL;
+- `bulletinPattern(sources, website)`: the dated bulletin address, if the platform has one
+  (`{YYYY}` `{MM}` `{DD}` = the Sunday);
+- `listingPages(sources, website)` and `isBulletinLink(href)`: the page that lists bulletins
+  newest first, and which links on it are bulletins.
+
+Put it before `storedPattern` in `ADAPTERS`, add a test in `pipeline.test.ts`, then run
+`npm run pipeline -- --limit 10` and check the Sources page.
+
+### Adding a new diocese
+
+1. Add the diocese in the admin site (**Dioceses**), with its directory link.
+2. Import its parishes with **Index now** (see "Indexing a diocese's directory"); this needs a
+   directory reader for that diocese's website.
+3. Run `npm run pipeline -- --diocese <slug>`. Parishes on known platforms get their sources
+   automatically; the rest appear under "Parishes needing a new bulletin source" until phase 3's
+   discovery (or an admin) finds them.
+
 ## App behaviour notes
 
 - **Home (Find tab)** asks the user's question directly: four large buttons (*Next Mass*,

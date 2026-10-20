@@ -114,6 +114,8 @@ tr.clickable:hover td { background: var(--surface-alt); }
 .pill.warn { background: var(--warn-bg); color: var(--warn-text); }
 .pill.ok { background: var(--ok-bg); color: var(--ok-text); }
 .pill.accent { background: var(--accent-soft); color: var(--accent); }
+.pill.bad { background: var(--danger-soft); color: var(--danger); }
+.report { white-space: pre-wrap; font-size: 14px; line-height: 1.5; margin: 0; }
 
 .banner { padding: 12px 14px; border-radius: var(--radius); background: var(--accent-soft); color: var(--accent); }
 .banner.warn { background: var(--warn-bg); color: var(--warn-text); }

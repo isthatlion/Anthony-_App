@@ -174,6 +174,31 @@ export interface SourceRow {
   confirmed: boolean;
   notes: string | null;
   last_checked_at: string | null;
+  /** Weekly link check (see workers/ingest/src/pipeline). */
+  health: SourceHealth;
+  health_note: string | null;
+  health_checked_at: string | null;
+  final_url: string | null;
+  platform: string | null;
+  found_by: string | null;
+  confidence: number | null;
+}
+
+export type SourceHealth = 'unchecked' | 'ok' | 'fixed' | 'broken' | 'moved' | 'not_parish' | 'stale';
+
+export interface PipelineRun {
+  id: number;
+  started_at: string;
+  finished_at: string | null;
+  status: 'running' | 'done' | 'failed';
+  totals: {
+    parishes?: number;
+    failed?: number;
+    links?: Record<string, number>;
+    bulletins?: Record<string, number>;
+    rediscover?: number;
+  };
+  report: string | null;
 }
 
 export interface QueueRow {

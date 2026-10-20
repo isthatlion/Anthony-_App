@@ -346,6 +346,12 @@ export const en = {
     reportA11y: (name: string) => `Report a wrong time at ${name}`,
     sources: 'Sources',
     sourcesNote: 'Times come from the parish’s own website and bulletins. Holy days and holidays can differ.',
+    sourceWebsite: 'Parish website',
+    sourceSchedule: 'Mass times page',
+    sourceBulletin: (date: string) => `Bulletin for ${date}`,
+    sourceBulletins: 'All bulletins',
+    linksChecked: (date: string) => `Links checked ${date}.`,
+    noSources: 'Anthony hasn’t confirmed this parish’s links yet.',
   },
 
   saved: {
