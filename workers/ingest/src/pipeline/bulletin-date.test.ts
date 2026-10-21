@@ -15,6 +15,14 @@ describe('readBulletinDate', () => {
     expect(readBulletinDate('Week of December 28', '2027-01-03')).toEqual({ date: '2027-01-03', confirmed: true });
   });
 
+  it('reads French, Portuguese, Spanish, Italian and Polish dates', () => {
+    expect(readBulletinDate('Bulletin paroissial — 18-octobre2026', '2026-10-18').confirmed).toBe(true);
+    expect(readBulletinDate('Domingo, 18 de outubro de 2026', '2026-10-18').confirmed).toBe(true);
+    expect(readBulletinDate('Domingo 18 de octubre', '2026-10-18').confirmed).toBe(true);
+    expect(readBulletinDate('Domenica 18 ottobre 2026', '2026-10-18').confirmed).toBe(true);
+    expect(readBulletinDate('Niedziela, 18 października 2026', '2026-10-18').confirmed).toBe(true);
+  });
+
   it('catches an old bulletin uploaded under a new name', () => {
     expect(readBulletinDate('Sunday, September 6, 2026', '2026-10-18')).toEqual({ date: '2026-09-06', confirmed: false });
   });

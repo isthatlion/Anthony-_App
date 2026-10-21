@@ -11,6 +11,7 @@
  *   npm run pipeline -- --limit 10         the first 10 (by name)
  *   npm run pipeline -- --parish <slug>    one parish
  *   npm run pipeline -- --diocese toronto  one diocese
+ *   npm run pipeline -- --recheck-dates    re-read bulletins whose date wasn't confirmed
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { connect, type Sql } from '../db.js';
@@ -54,7 +55,16 @@ function weeksBetween(a: string, b: string): number {
 
 export async function runWeekly(
   sql: Sql,
-  opts: { limit?: number; parish?: string; diocese?: string; fetcher?: PoliteFetcher; now?: Date; log?: (m: string) => void } = {},
+  opts: {
+    limit?: number;
+    parish?: string;
+    diocese?: string;
+    /** Only parishes whose newest bulletin's date wasn't confirmed; re-reads those bulletins. */
+    recheckDates?: boolean;
+    fetcher?: PoliteFetcher;
+    now?: Date;
+    log?: (m: string) => void;
+  } = {},
 ) {
   const fetcher = opts.fetcher ?? new PoliteFetcher(Number(process.env.PIPELINE_DELAY_MS ?? 3000));
   const now = opts.now ?? new Date();
@@ -68,10 +78,15 @@ export async function runWeekly(
     where p.is_active
       ${opts.parish ? sql`and p.slug = ${opts.parish}` : sql``}
       ${opts.diocese ? sql`and d.slug = ${opts.diocese}` : sql``}
+      ${opts.recheckDates ? sql`and exists (select 1 from bulletin b where b.parish_id = p.id and not b.date_confirmed)` : sql``}
     order by p.name
     ${opts.limit ? sql`limit ${opts.limit}` : sql``}`;
 
-  const [run] = await sql<{ id: number }[]>`insert into pipeline_run (kind) values ('weekly') returning id`;
+  if (opts.recheckDates) {
+    // Forget the unconfirmed files so they are downloaded and read again with the current date reader.
+    await sql`delete from bulletin where not date_confirmed and parish_id in ${sql(parishes.map((p) => p.id))}`;
+  }
+  const [run] = await sql<{ id: number }[]>`insert into pipeline_run (kind) values (${opts.recheckDates ? 'recheck' : 'weekly'}) returning id`;
   const runId = run!.id;
   const totals: Totals = { parishes: parishes.length, failed: 0, links: {}, bulletins: {}, rediscover: 0 };
   const bump = (bag: Record<string, number>, key: string) => (bag[key] = (bag[key] ?? 0) + 1);
@@ -199,14 +214,16 @@ export async function runWeekly(
         on conflict (parish_id, content_hash) do update set fetched_at = now()
         returning id`;
       bulletinId = row!.id;
-      const kind = !found.dateConfirmed ? 'date_unconfirmed' : found.format === 'pdf_scanned' ? 'new_scanned' : 'new';
+      const kind = found.dateConfirmed
+        ? found.format === 'pdf_scanned' ? 'new_scanned' : 'new'
+        : found.bulletinDate ? 'old_bulletin' : 'date_unreadable';
       bump(totals.bulletins, kind);
-      await event(p.id, 'bulletin', found.dateConfirmed ? 'new' : 'attention',
-        found.dateConfirmed
-          ? `New bulletin for ${found.sunday}${found.format === 'pdf_scanned' ? ' (scanned: lower confidence)' : ''}.`
-          : found.format === 'pdf_scanned'
-            ? `Bulletin for ${found.sunday} is a scan; its date couldn't be read yet.`
-            : `File for ${found.sunday} is dated ${found.bulletinDate ?? 'nowhere'} inside: possibly an old bulletin.`,
+      await event(p.id, 'bulletin', kind === 'old_bulletin' ? 'attention' : 'new',
+        kind === 'old_bulletin'
+          ? `The newest bulletin posted is dated ${found.bulletinDate}: the parish may have stopped posting here.`
+          : kind === 'date_unreadable'
+            ? `New bulletin for ${found.sunday}; its date is only in images, so it will be confirmed when the bulletin is read.`
+            : `New bulletin for ${found.sunday}${found.format === 'pdf_scanned' ? ' (scanned: lower confidence)' : ''}.`,
         { url: found.url, pages: found.pages, format: found.format, printed: found.bulletinDate });
     }
 
@@ -219,7 +236,11 @@ export async function runWeekly(
 
     // 3. Profile -----------------------------------------------------------------------------
     const postDow = found.lastModified ? new Date(found.lastModified).getUTCDay() : null;
-    const newDate = found.unchanged ? profile?.last_bulletin_date ?? found.sunday : found.dateConfirmed ? found.sunday : profile?.last_bulletin_date ?? null;
+    // A file at this Sunday's dated address with no readable date is taken as current until read.
+    const fromDatedAddress = !viaListing && !found.bulletinDate;
+    const newDate = found.unchanged
+      ? profile?.last_bulletin_date ?? found.sunday
+      : found.dateConfirmed || fromDatedAddress ? found.sunday : profile?.last_bulletin_date ?? null;
     const weeksOld = newDate ? weeksBetween(newDate, today) : null;
     const needsRediscovery = weeksOld === null || weeksOld >= rediscoverWeeks;
     if (needsRediscovery) totals.rediscover++;
@@ -266,7 +287,8 @@ export async function buildReport(sql: Sql, runId: number, totals: Totals, now: 
     `- New this week: ${n(totals.bulletins, 'new') + n(totals.bulletins, 'new_scanned')}` +
       (n(totals.bulletins, 'new_scanned') ? ` (${n(totals.bulletins, 'new_scanned')} scanned)` : ''),
     `- Same as last week: ${n(totals.bulletins, 'unchanged')}`,
-    `- Date inside didn't match: ${n(totals.bulletins, 'date_unconfirmed')}`,
+    `- Date only in images (to confirm when read): ${n(totals.bulletins, 'date_unreadable')}`,
+    `- Newest posted bulletin is old: ${n(totals.bulletins, 'old_bulletin')}`,
     `- Not found at the usual address: ${n(totals.bulletins, 'not_found')}`,
     `- No bulletin source known: ${n(totals.bulletins, 'no_source')}`,
     `- Parishes needing a new source: ${totals.rediscover}`,
@@ -293,6 +315,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       limit: arg('limit') ? Number(arg('limit')) : undefined,
       parish: arg('parish'),
       diocese: arg('diocese'),
+      recheckDates: args.includes('--recheck-dates'),
     });
     const dir = new URL('../../../../reports/', import.meta.url);
     mkdirSync(dir, { recursive: true });

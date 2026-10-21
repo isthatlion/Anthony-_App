@@ -244,6 +244,7 @@ npm run pipeline                         # every active parish (about 25 s each,
 npm run pipeline -- --diocese toronto    # one diocese
 npm run pipeline -- --parish <slug>      # one parish
 npm run pipeline -- --limit 10           # the first 10, for a quick check
+npm run pipeline -- --recheck-dates      # re-read bulletins whose printed date wasn't confirmed
 ```
 
 Each run, for every parish (one failing never stops the rest):
@@ -255,7 +256,9 @@ Each run, for every parish (one failing never stops the rest):
 2. **Newest bulletin.** The parish's *platform adapter* tries the dated bulletin address for
    recent Sundays, then the parish's bulletin page. The file is fingerprinted (same fingerprint =
    nothing new, and servers that support it don't even resend it) and the **date printed inside
-   is checked** against the Sunday, so an old bulletin under a new name is caught.
+   is checked** against the Sunday (English, French, Portuguese, Spanish, Italian, Polish), so an
+   old bulletin under a new name is caught. Some bulletins print their date only in images; those
+   count as current when found at the Sunday's dated address, and are confirmed when read (phase 2).
 3. **Source profile.** Platform, format (text PDF or scan), the weekday the parish usually posts,
    and whether it needs a new source (no new bulletin for `rediscover_after_weeks`, default 2).
 
