@@ -22,7 +22,8 @@
     "alpha:db": "bash scripts/alpha/database.sh",
     "alpha:web": "bash scripts/alpha/web.sh",
     "pipeline": "npm run -w @parish/ingest pipeline --",
-    "alpha:admin": "bash scripts/alpha/admin-web.sh"
+    "alpha:admin": "bash scripts/alpha/admin-web.sh",
+    "alpha:sources": "bash scripts/alpha/sources.sh"
   },
   "devDependencies": {
     "supabase": "^2.121.0",
