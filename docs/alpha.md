@@ -1,6 +1,10 @@
 # Anthony alpha: a link anyone can open on their iPhone
 
 **Live at https://anthonyalpha.netlify.app** (Supabase project `moyxfmfzkjudgnsfcqua`, Toronto only).
+**Admin site: https://anthony-admin.netlify.app**, private (Netlify sign-in, then your admin login), and edits
+the online database directly, so changes reach testers at once. Publish admin changes with
+`npm run alpha:admin -- moyxfmfzkjudgnsfcqua`. Because of this, `alpha:db` (which copies this Mac's data
+over the online copy) now refuses to run unless `ALLOW_OVERWRITE=1` is set.
 
 The alpha is the web version of Anthony, published at a Netlify address and backed by a hosted
 copy of the database. Testers open the link in Safari, tap **Share → Add to Home Screen**, and
@@ -59,6 +63,5 @@ Run `alpha:web` again whenever the app changes; run `alpha:db` again to send new
   alpha stays current until roughly mid-February 2027. A scheduled nightly job comes with phase 6.
 - **Netlify badge.** The free plan shows a "Powered by Netlify" badge in the bottom-right corner
   (it partly covers the More tab). Moving to Cloudflare Pages (also free) would remove it.
-- **Editing online.** The admin site on this Mac edits the local database; send changes with
-  `alpha:db`. Pointing the admin site at the online database (with your own admin login there)
-  comes with phase 6.
+- **Source pipeline online.** The weekly source pipeline still runs against this Mac's database,
+  so the online admin site's Sources page stays empty until the pipeline is pointed online.

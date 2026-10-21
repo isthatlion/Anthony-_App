@@ -22,6 +22,14 @@ npx supabase link --project-ref "$REF"
 echo "2/4  Creating tables and functions online"
 npx supabase db push --linked
 
+# Once the admin site edits the online database, copying this Mac's data over it would undo those
+# edits. Stop unless explicitly allowed.
+if [ "${ALLOW_OVERWRITE:-}" != "1" ]; then
+  echo "Stopped: the admin site now edits the online database directly, and this copy would replace"
+  echo "those edits with this Mac's data. If you really mean to, run it again with ALLOW_OVERWRITE=1."
+  exit 1
+fi
+
 REPORTS="$(npx supabase db query --linked -o json "select count(*)::int as n from public.correction_report" | node -e '
   const r = JSON.parse(require("fs").readFileSync(0, "utf8")); const rows = Array.isArray(r) ? r : (r.rows ?? []);
   process.stdout.write(String(rows[0]?.n ?? 0));' 2>/dev/null || echo 0)"
