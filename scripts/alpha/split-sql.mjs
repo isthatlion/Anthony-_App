@@ -50,8 +50,11 @@ function rowsOf(stmt) {
   return { head, rows };
 }
 
+// psql meta-commands (newer pg_dump adds `\restrict <token>` / `\unrestrict <token>`) aren't SQL: drop them.
+const source = readFileSync(input, 'utf8').replace(/^\\[a-z]+\b.*$/gim, '');
+
 const pieces = [];
-for (const s of statements(readFileSync(input, 'utf8'))) {
+for (const s of statements(source)) {
   if (s.length <= LIMIT || !s.startsWith('INSERT INTO')) { pieces.push(s); continue; }
   const { head, rows } = rowsOf(s);
   let batch = [];
