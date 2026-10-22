@@ -8,14 +8,16 @@ import { Coverage } from './pages/Coverage';
 import { Sources } from './pages/Sources';
 import { Dioceses } from './pages/Dioceses';
 import { Login } from './pages/Login';
+import { TwoFactor } from './pages/TwoFactor';
 import { ParishEdit } from './pages/ParishEdit';
 import { ParishList } from './pages/ParishList';
 
 function Shell() {
-  const { session, isAdmin, loading, signOut } = useAuth();
+  const { session, isAdmin, adminAccess, loading, signOut } = useAuth();
   if (configError) return <main><div className="banner error">{configError}</div></main>;
   if (loading) return <main><p className="muted">Loading…</p></main>;
   if (!session) return <Login />;
+  if (adminAccess === 'needs_mfa') return <TwoFactor />;
   if (!isAdmin) return <Login notAdmin />;
 
   return (

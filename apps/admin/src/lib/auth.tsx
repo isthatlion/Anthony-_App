@@ -1,28 +1,29 @@
 import type { Session } from '@supabase/supabase-js';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AuthContext, type AuthState } from './auth-context';
+import { AuthContext, type AdminAccess, type AuthState } from './auth-context';
 import { supabase } from './db';
 
-async function checkAdmin(): Promise<boolean> {
-  const { data } = await supabase.rpc('is_admin');
-  return data === true;
+/** Admin access is decided by the database: an active admin account AND a two-factor session. */
+async function checkAccess(): Promise<AdminAccess> {
+  const { data } = await supabase.rpc('admin_access');
+  return data === 'ok' || data === 'needs_mfa' ? data : 'none';
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminAccess, setAdminAccess] = useState<AdminAccess>('none');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const apply = (s: Session | null) => {
       setSession(s);
       if (!s) {
-        setIsAdmin(false);
+        setAdminAccess('none');
         setLoading(false);
         return;
       }
-      void checkAdmin().then((a) => {
-        setIsAdmin(a);
+      void checkAccess().then((a) => {
+        setAdminAccess(a);
         setLoading(false);
       });
     };
@@ -33,7 +34,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthState = {
     session,
-    isAdmin,
+    isAdmin: adminAccess === 'ok',
+    adminAccess,
+    refresh: async () => setAdminAccess(await checkAccess()),
     loading,
     signIn: async (email, password) => {
       const { error } = await supabase.auth.signInWithPassword({ email, password });

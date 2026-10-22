@@ -7,7 +7,7 @@ select plan(10);
 insert into auth.users (id, email, aud, role)
 values ('00000000-0000-0000-0000-0000000000a1', 'admin@example.test', 'authenticated', 'authenticated'),
        ('00000000-0000-0000-0000-0000000000b2', 'someone@example.test', 'authenticated', 'authenticated');
-insert into app_admin (user_id) values ('00000000-0000-0000-0000-0000000000a1');
+insert into account (user_id, email, role, status) values ('00000000-0000-0000-0000-0000000000a1', 'admin-a1@example.test', 'admin', 'active');
 
 insert into diocese (id, slug, name, timezone)
 values ('00000000-0000-0000-0000-0000000000d9', 'admin-test', 'Admin Test', 'America/Toronto');
@@ -26,10 +26,10 @@ select throws_ok(
   '42501', null, 'non-admin: cannot add a diocese');
 select throws_ok(
   $$select replace_parish_occurrences('00000000-0000-0000-0000-000000000901', '[]')$$,
-  '42501', 'admin only', 'non-admin: cannot replace occurrences');
+  '42501', 'not allowed for this parish', 'non-admin: cannot replace occurrences');
 
 -- An admin --------------------------------------------------------------------
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2"}';
 
 select is(is_admin(), true, 'admin: is_admin() is true');
 select is((select count(*)::int from parish where slug = 'hidden'), 1, 'admin: sees inactive parishes');

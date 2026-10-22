@@ -8,7 +8,7 @@ delete from parish;
 
 insert into auth.users (id, email, aud, role)
 values ('00000000-0000-0000-0000-0000000000a7', 'checker@example.test', 'authenticated', 'authenticated');
-insert into app_admin (user_id) values ('00000000-0000-0000-0000-0000000000a7');
+insert into account (user_id, email, role, status) values ('00000000-0000-0000-0000-0000000000a7', 'admin-a7@example.test', 'admin', 'active');
 
 insert into diocese (id, slug, name, timezone) values ('00000000-0000-0000-0000-0000000000c1', 'chk', 'Chk', 'America/Toronto');
 insert into parish (id, diocese_id, slug, name, address_line, city, province, timezone, location, last_verified_at) values
@@ -44,7 +44,7 @@ delete from correction_report where parish_id = '00000000-0000-0000-0000-0000000
 
 -- Check queue ------------------------------------------------------------------------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a7","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a7","role":"authenticated","aal":"aal2"}';
 select is(
   array(select slug || ':' || priority from check_queue order by priority, slug),
   array['checked:1', 'weekly:1', 'stale:2', 'empty:4'],
@@ -54,7 +54,7 @@ select is(
 select throws_ok(
   $$select record_check('00000000-0000-0000-0000-000000000c03', 'unchanged', 'bulletin')$$, '42501', null,
   'check: non-admins cannot record checks') from (select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000ff","role":"authenticated"}', true)) x;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a7","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a7","role":"authenticated","aal":"aal2"}', true);
 
 select isnt(record_check('00000000-0000-0000-0000-000000000c03', 'unreachable', 'bulletin', null, null, 'PDF 404', '00000000-0000-0000-0000-000000000b01'), null,
   'check: an unreachable source is logged');

@@ -85,6 +85,9 @@ if (created.error) {
   userId = created.data.user.id;
 }
 
-const { error } = await admin.from('app_admin').upsert({ user_id: userId });
+const { error } = await admin
+  .from('account')
+  .upsert({ user_id: userId, email, role: 'admin', status: 'active' }, { onConflict: 'user_id' });
 if (error) throw error;
-console.log(`${email} is an admin${onlineRef ? ' on the online database' : ''}. Sign in to the admin site with this email and password.`);
+console.log(`${email} is an admin${onlineRef ? ' on the online database' : ''}. Sign in to the admin site with this email and password;`);
+console.log('the first sign-in asks you to set up two-factor with an authenticator app.');
