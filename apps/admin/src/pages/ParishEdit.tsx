@@ -28,6 +28,7 @@ import { regenerateParish } from '../lib/regenerate';
 import { useAuth } from '../lib/auth-context';
 import { ACCOUNT_STATUS_LABELS } from '../lib/labels';
 import { TEAM_EMAIL } from '../lib/contact';
+import { ChangeRequests } from '../components/ChangeRequests';
 import { ConfirmButton } from '../components/ConfirmButton';
 
 const LANGS = ['en', 'fr', 'pl', 'pt', 'it', 'es', 'tl', 'ko', 'zh', 'yue', 'vi', 'ta', 'ml', 'uk', 'hr', 'hu', 'sk', 'lt', 'ar'];
@@ -222,6 +223,16 @@ export function ParishEdit() {
         <>
           <StillCorrect parishId={id!} services={services} onDone={async (m) => { await load(); flash(m); }} />
           <ContactDetails parishId={id!} phone={details.phone} website={details.website} onSaved={async () => { await load(); flash('Contact details saved.'); }} />
+          <section className="card">
+            <h2>Name, address and map</h2>
+            <p className="small muted" style={{ margin: 0 }}>
+              {details.name} · {details.address_line}, {details.city} · {dioceses.find((d) => d.id === details.diocese_id)?.name}
+            </p>
+            <ChangeRequests parishId={id!} dioceses={dioceses} current={{
+              name: details.name, address_line: details.address_line, city: details.city, province: details.province,
+              postal_code: details.postal_code, diocese_id: details.diocese_id, lat: details.lat, lng: details.lng,
+            }} />
+          </section>
         </>
       )}
 
@@ -469,6 +480,9 @@ export function ParishEdit() {
           </section>
 
           {/* ---------------- Delete ---------------- */}
+          {!isAdmin && (
+            <p style={{ margin: 0 }}><Link to="/request">Request access to another parish</Link></p>
+          )}
           {isAdmin && <DeleteParish id={id!} name={details.name} onDeleted={() => navigate('/', { replace: true })} />}
 
           {/* ---------------- Preview ---------------- */}
@@ -598,8 +612,7 @@ function ContactDetails({ parishId, phone, website, onSaved }: { parishId: strin
         <label className="field">Website <input type="url" value={w} onChange={(e) => setW(e.target.value)} placeholder="https://…" /></label>
       </div>
       <p className="small muted" style={{ margin: 0 }}>
-        Is the parish name, address, map location or diocese wrong? Email the Anthony team at{' '}
-        <a href={`mailto:${TEAM_EMAIL}`}>{TEAM_EMAIL}</a> and we’ll correct it.
+        Questions? Email the Anthony team at <a href={`mailto:${TEAM_EMAIL}`}>{TEAM_EMAIL}</a>.
       </p>
       {error && <div className="banner error">{error}</div>}
       <div className="row"><button type="submit" disabled={busy || !changed}>{busy ? 'Saving…' : 'Save contact details'}</button></div>

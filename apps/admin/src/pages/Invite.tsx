@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Captcha, captchaRequired, type CaptchaHandle } from '../components/Captcha';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth-context';
 import { supabase } from '../lib/db';
@@ -37,6 +38,8 @@ export function Invite({ token }: { token: string }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useRef<CaptchaHandle>(null);
 
   useEffect(() => {
     void supabase.rpc('invite_info', { p_token: token }).then(({ data, error: e }) =>
@@ -62,13 +65,17 @@ export function Invite({ token }: { token: string }) {
       if (password.length < MIN_PASSWORD) return setError(`Choose a password of at least ${MIN_PASSWORD} characters.`);
       if (password !== confirm) return setError('The two passwords don’t match.');
     }
+    if (captchaRequired && !captchaToken) return setError('Please complete the “I am human” check.');
     setBusy(true);
+    const options = { captchaToken: captchaToken ?? undefined };
     const result =
       mode === 'create'
-        ? await supabase.auth.signUp({ email: info.email, password, options: { emailRedirectTo: window.location.href } })
-        : await supabase.auth.signInWithPassword({ email: info.email, password });
+        ? await supabase.auth.signUp({ email: info.email, password, options: { ...options, emailRedirectTo: window.location.href } })
+        : await supabase.auth.signInWithPassword({ email: info.email, password, options });
     setBusy(false);
+    captcha.current?.reset();
     if (result.error) {
+      if (/captcha/i.test(result.error.message)) return setError('Please complete the “I am human” check again.');
       if (/already registered|already exists/i.test(result.error.message)) {
         setMode('signin');
         return setError('You already have a password for this email. Sign in with it below.');
@@ -143,6 +150,7 @@ export function Invite({ token }: { token: string }) {
           <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
         </label>
       )}
+      <Captcha ref={captcha} onToken={setCaptchaToken} onError={setError} />
       {error && <div className="banner error" role="alert">{error}</div>}
       {notice && <div className="banner ok" role="status">{notice}</div>}
       <button type="submit" disabled={busy}>{busy ? 'One moment…' : mode === 'create' ? 'Create my account' : 'Sign in'}</button>

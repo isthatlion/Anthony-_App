@@ -29,7 +29,7 @@ export interface AuthState {
   /** Re-checks access, e.g. right after two-factor succeeds or an invite is accepted. */
   refresh: () => Promise<void>;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<string | null>;
+  signIn: (email: string, password: string, captchaToken?: string | null) => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 

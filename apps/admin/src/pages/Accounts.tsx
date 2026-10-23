@@ -2,13 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth-context';
 import { inviteLink, must, supabase, type AccountRow, type InviteRow, type ParishRole } from '../lib/db';
+import { ParishPicker, type ParishOption } from '../components/ParishPicker';
 import { ACCOUNT_STATUS_LABELS, PARISH_ROLE_LABELS } from '../lib/labels';
-
-export interface ParishOption {
-  id: string;
-  name: string;
-  city: string;
-}
 
 interface Data {
   accounts: AccountRow[];
@@ -248,6 +243,13 @@ function AccountItem({
                 onLink(inviteLink(token));
               })}>New invite link (7 days)</button>
             )}
+            {a.status === 'rejected' && (a.may_reapply ? (
+              <span className="small muted">Allowed to apply again.</span>
+            ) : (
+              <button className="secondary" disabled={busy} onClick={() => run(async () => {
+                must(await supabase.rpc('admin_allow_reapply', { p_account_id: a.id }));
+              })}>Allow a new application</button>
+            ))}
             {a.id !== access.account_id && (a.status === 'deactivated' ? (
               <button className="secondary" disabled={busy} onClick={() => run(async () => {
                 must(await supabase.rpc('admin_set_account_status', { p_account_id: a.id, p_active: true }));
@@ -345,36 +347,5 @@ function NewAccount({ parishes, onCancel, onCreated }: {
         <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
       </div>
     </form>
-  );
-}
-
-/** Choose one or more parishes by typing part of the name or city. */
-export function ParishPicker({ parishes, value, onChange }: { parishes: ParishOption[]; value: string[]; onChange: (ids: string[]) => void }) {
-  const [q, setQ] = useState('');
-  const term = q.trim().toLowerCase();
-  const matches = term
-    ? parishes.filter((p) => !value.includes(p.id) && `${p.name} ${p.city}`.toLowerCase().includes(term)).slice(0, 8)
-    : [];
-  const byId = new Map(parishes.map((p) => [p.id, p]));
-  return (
-    <div className="stack">
-      <span className="small" style={{ fontWeight: 600 }}>Parishes</span>
-      <div className="row" style={{ gap: 6 }}>
-        {value.length === 0 && <span className="small muted">None chosen yet.</span>}
-        {value.map((id) => (
-          <span key={id} className="pill accent">
-            {byId.get(id)?.name}, {byId.get(id)?.city}{' '}
-            <button type="button" className="quiet" style={{ padding: '0 4px' }} aria-label={`Remove ${byId.get(id)?.name}`}
-              onClick={() => onChange(value.filter((x) => x !== id))}>×</button>
-          </span>
-        ))}
-      </div>
-      <input type="search" placeholder="Type a parish name or city to add it" value={q} onChange={(e) => setQ(e.target.value)} />
-      {matches.map((p) => (
-        <button key={p.id} type="button" className="quiet" style={{ justifySelf: 'start' }} onClick={() => { onChange([...value, p.id]); setQ(''); }}>
-          + {p.name}, {p.city}
-        </button>
-      ))}
-    </div>
   );
 }

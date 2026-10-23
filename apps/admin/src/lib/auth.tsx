@@ -44,9 +44,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isManager: access.role === 'parish_manager' && access.status === 'active' && mfaOk,
     refresh: async () => setAccess(await checkAccess()),
     loading,
-    signIn: async (email, password) => {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      return error ? 'That email and password did not match.' : null;
+    signIn: async (email, password, captchaToken) => {
+      const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: captchaToken ?? undefined } });
+      if (!error) return null;
+      if (/captcha/i.test(error.message)) return 'Please complete the “I am human” check.';
+      if (error.status === 429) return 'Too many attempts. Wait a few minutes, then try again.';
+      if (/not confirmed/i.test(error.message)) return 'Confirm your email first: open the link we sent you.';
+      return 'That email and password did not match.';
     },
     signOut: async () => {
       await supabase.auth.signOut();

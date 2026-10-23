@@ -265,6 +265,7 @@ export interface AccountRow {
   status: Exclude<AccountStatus, 'none'>;
   status_reason: string | null;
   status_changed_at: string;
+  may_reapply: boolean;
   last_login_at: string | null;
   created_at: string;
 }

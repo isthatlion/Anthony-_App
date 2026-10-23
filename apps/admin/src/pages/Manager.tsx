@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth, type Access } from '../lib/auth-context';
 import { TEAM_EMAIL } from '../lib/contact';
 import { supabase } from '../lib/db';
+import { RequestCard, RequestParishesForm, useMyRequests } from './MyRequests';
 import { TwoFactor } from './TwoFactor';
 import { ConfirmButton } from '../components/ConfirmButton';
 
@@ -26,6 +27,7 @@ export function MyParishes() {
           ))}
         </section>
       )}
+      <p style={{ margin: 0 }}><Link to="/request">Request access to another parish</Link></p>
     </>
   );
 }
@@ -87,21 +89,48 @@ const STATUS_TEXT: Record<string, { title: string; body: string }> = {
   pending_email_verification: { title: 'Confirm your email', body: 'Open the link we emailed you to confirm your address. Your request then goes to the Anthony team.' },
   pending_review: { title: 'Request received', body: 'Thank you. The Anthony team is checking your request and will email you when it’s approved, usually within a few days.' },
   invited: { title: 'Invite waiting', body: 'Open the invite link you were emailed to finish setting up your account.' },
-  rejected: { title: 'Request not approved', body: 'Your request to manage a parish wasn’t approved. If you think this is a mistake, contact the Anthony team.' },
+  rejected: { title: 'Request not approved', body: 'Your request to manage a parish wasn’t approved. If you think this is a mistake, write to the Anthony team; we can let you apply again.' },
   deactivated: { title: 'Account deactivated', body: 'This account can no longer change parish information. Contact the Anthony team if you need access again.' },
   none: { title: 'No parish account', body: 'This sign-in isn’t linked to a parish or admin account. If you were invited, open the invite link from your email.' },
 };
 
-/** What someone sees when their account can't do anything (yet). */
+/** What someone sees when their account can't do anything (yet): their request and its progress. */
 export function AccountStatusPage({ access }: { access: Access }) {
-  const { signOut, session } = useAuth();
+  const { signOut, session, refresh } = useAuth();
+  const { requests, names, load } = useMyRequests();
+  const [mayReapply, setMayReapply] = useState(false);
+  const [resent, setResent] = useState(false);
+  useEffect(() => {
+    if (access.status !== 'rejected') return;
+    void supabase.from('account').select('may_reapply').maybeSingle()
+      .then(({ data }) => setMayReapply(!!(data as { may_reapply?: boolean } | null)?.may_reapply));
+  }, [access.status]);
+
   const t = STATUS_TEXT[access.status] ?? STATUS_TEXT.none!;
+  const waitingForAnswer = requests?.some((r) => r.status === 'needs_info');
   return (
-    <div className="card login">
-      <h1>{t.title}</h1>
-      <p style={{ margin: 0 }}>{t.body}</p>
+    <div className="card login" style={{ maxWidth: 560 }}>
+      <h1>{waitingForAnswer ? 'We have a question' : t.title}</h1>
+      <p style={{ margin: 0 }}>{waitingForAnswer ? 'Before we can give you access, please answer the question below.' : t.body}</p>
       {access.status === 'rejected' && access.status_reason && <p className="small" style={{ margin: 0 }}>Reason: {access.status_reason}</p>}
-      <p className="small muted" style={{ margin: 0 }}>Signed in as {session?.user.email}</p>
+      {access.status === 'pending_email_verification' && (
+        resent ? <div className="banner ok">Sent. Check your inbox (and spam folder).</div> : (
+          <button className="secondary" onClick={async () => {
+            await supabase.auth.resend({ type: 'signup', email: session!.user.email!, options: { emailRedirectTo: `${window.location.origin}/` } });
+            setResent(true);
+          }}>Send the email again</button>
+        )
+      )}
+      {requests?.filter((r) => r.status !== 'pending_email_verification').map((r) => (
+        <RequestCard key={r.id} r={r} names={names} onChange={load} />
+      ))}
+      {access.status === 'rejected' && mayReapply && (
+        <div className="stack">
+          <h2>Apply again</h2>
+          <RequestParishesForm exclude={[]} onSent={async () => { await load(); await refresh(); }} />
+        </div>
+      )}
+      <p className="small muted" style={{ margin: 0 }}>Signed in as {session?.user.email} · Questions? <a href={`mailto:${TEAM_EMAIL}`}>{TEAM_EMAIL}</a></p>
       <button className="secondary" onClick={() => void signOut()}>Sign out</button>
     </div>
   );
