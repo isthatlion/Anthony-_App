@@ -151,6 +151,8 @@ function AccountItem({
 }) {
   const { access } = useAuth();
   const [editingParishes, setEditingParishes] = useState<string[] | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
+  const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const status = ACCOUNT_STATUS_LABELS[a.status];
@@ -215,6 +217,26 @@ function AccountItem({
             )
           )}
 
+          {deactivating && (
+            <div className="panel" style={{ borderColor: 'var(--danger)' }}>
+              <strong>Deactivate {a.full_name || a.email}?</strong>
+              <p className="small" style={{ margin: 0 }}>
+                They won’t be able to change anything{a.status === 'invited' ? ', and their invite link stops working' : ''}. Their past edits stay, and you can reactivate them later.
+              </p>
+              <label className="field"><span>Reason <span className="hint">(optional, kept with the account)</span></span>
+                <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Left the parish office" autoFocus />
+              </label>
+              <div className="row">
+                <button className="danger" disabled={busy} onClick={() => run(async () => {
+                  must(await supabase.rpc('admin_set_account_status', { p_account_id: a.id, p_active: false, p_reason: reason }));
+                  setDeactivating(false);
+                  setReason('');
+                })}>{busy ? 'Deactivating…' : 'Deactivate'}</button>
+                <button className="secondary" onClick={() => { setDeactivating(false); setReason(''); }}>Cancel</button>
+              </div>
+            </div>
+          )}
+
           {error && <div className="banner error">{error}</div>}
           <div className="row">
             {a.role === 'parish_manager' && !editingParishes && (
@@ -231,13 +253,7 @@ function AccountItem({
                 must(await supabase.rpc('admin_set_account_status', { p_account_id: a.id, p_active: true }));
               })}>Reactivate</button>
             ) : a.status === 'active' || a.status === 'invited' ? (
-              <button className="danger" disabled={busy} onClick={() => {
-                const reason = window.prompt(`Deactivate ${a.email}? They won’t be able to change anything. Their past edits stay.\n\nReason (optional):`);
-                if (reason === null) return;
-                void run(async () => {
-                  must(await supabase.rpc('admin_set_account_status', { p_account_id: a.id, p_active: false, p_reason: reason }));
-                });
-              }}>Deactivate</button>
+              !deactivating && <button className="danger" disabled={busy} onClick={() => setDeactivating(true)}>Deactivate</button>
             ) : null)}
           </div>
         </div>
@@ -313,7 +329,7 @@ function NewAccount({ parishes, onCancel, onCreated }: {
                 {Object.entries(PARISH_ROLE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </label>
-            <label className="field">Phone <span className="hint">Optional</span>
+            <label className="field"><span>Phone <span className="hint">(optional)</span></span>
               <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </label>
           </div>

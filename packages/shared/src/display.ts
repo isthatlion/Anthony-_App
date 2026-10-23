@@ -378,8 +378,13 @@ export interface TrustBadge {
   tone: 'good' | 'neutral' | 'warning';
 }
 
+/** The calendar day of a timestamp where the reader is ("2026-10-23T00:18Z" is Oct 22 in Toronto). */
+function localDay(iso: string): LocalDate {
+  return iso.length > 10 ? deviceLocalDate(new Date(iso)) : iso;
+}
+
 function weeksAgo(fromIso: string, today: LocalDate): number {
-  return Math.max(0, Math.floor(dayDiff(fromIso.slice(0, 10), today) / 7));
+  return Math.max(0, Math.floor(dayDiff(localDay(fromIso), today) / 7));
 }
 
 function shortDate(d: LocalDate): string {
@@ -399,7 +404,7 @@ export function trustBadge(b: TrustInput, today: LocalDate): TrustBadge {
   if (b.state === 'never' || !b.verifiedAt) return { text: t.trust.neverVerified, tone: 'warning' };
   if (b.state === 'stale') return { text: t.trust.stale(weeksAgo(b.verifiedAt, today)), tone: 'warning' };
   const tone = b.state === 'fresh' ? 'good' : 'neutral';
-  const checked = shortDate(b.verifiedAt.slice(0, 10));
+  const checked = shortDate(localDay(b.verifiedAt));
   switch (b.sourceType) {
     case 'bulletin': {
       if (!b.sourceDate) return { text: t.trust.bulletinUndated(checked), tone };

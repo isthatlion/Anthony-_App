@@ -28,7 +28,7 @@ function Shell() {
 
   const topbar = (nav: React.ReactNode) => (
     <header className="topbar">
-      <NavLink to="/" className="brand">{isAdmin ? 'Anthony · Admin' : 'Anthony · Parish'}</NavLink>
+      <NavLink to="/" className="brand">{isAdmin ? 'Anthony · Admin' : 'Anthony · Parish Manager'}</NavLink>
       <nav>{nav}</nav>
       <span className="small muted topbar-email">{session.user.email}</span>
       <button className="quiet" onClick={() => void signOut()}>Sign out</button>

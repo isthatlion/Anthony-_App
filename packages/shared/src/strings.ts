@@ -351,6 +351,7 @@ export const en = {
     sourceBulletin: (date: string) => `Bulletin for ${date}`,
     sourceBulletins: 'All bulletins',
     linksChecked: (date: string) => `Links checked ${date}.`,
+    confirmedByParish: (date: string) => `Times confirmed by the parish, ${date}.`,
     noSources: 'Anthony hasn’t confirmed this parish’s links yet.',
   },
 

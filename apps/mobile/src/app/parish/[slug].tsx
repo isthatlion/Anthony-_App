@@ -116,6 +116,15 @@ export default function ParishScreen() {
     return dates.length ? formatDate(dates[dates.length - 1]!) : null;
   }, [parish]);
 
+  // The parish's own confirmation (dashboard edit or "Times are still correct"), newest first.
+  const parishConfirmed = useMemo(() => {
+    const dates = (parish?.service ?? [])
+      .filter((x) => x.source_type === 'parish_dashboard' && x.last_verified_at)
+      .map((x) => x.last_verified_at!)
+      .sort();
+    return dates.length ? formatDate(new Date(dates[dates.length - 1]!).toLocaleDateString('en-CA')) : null;
+  }, [parish]);
+
   if (!parish) {
     return (
       <View style={[styles.screen, styles.center, { backgroundColor: c.background }]}>
@@ -361,6 +370,12 @@ export default function ParishScreen() {
             </Text>
           </Pressable>
         ))}
+        {parishConfirmed ? (
+          <View style={styles.sourceRow}>
+            <Ionicons name="checkmark-circle-outline" size={18} color={c.primary} />
+            <Text style={[type.small, { color: c.text, flex: 1 }]}>{t.parish.confirmedByParish(parishConfirmed)}</Text>
+          </View>
+        ) : null}
         {sources.length === 0 ? <Text style={[type.small, { color: c.muted }]}>{t.parish.noSources}</Text> : null}
         {linksChecked ? <Text style={[type.small, { color: c.muted }]}>{t.parish.linksChecked(linksChecked)}</Text> : null}
       </View>

@@ -7,6 +7,7 @@ import { must, supabase, type Occasion, type SeasonRow, type ServiceRow } from '
 import { emptyDraft } from '../lib/drafts';
 import { OCCASION_LABELS } from '../lib/labels';
 import { ServiceForm } from './ServiceForm';
+import { ConfirmButton } from './ConfirmButton';
 
 interface Template {
   key: string;
@@ -193,31 +194,29 @@ export function SeasonsEditor({
                     : 'In addition to the regular schedule'}
                 </div>
               </div>
-              <button
-                className="danger"
-                onClick={async () => {
-                  if (!window.confirm(`Delete “${s.name}” and its ${own.length} time(s)?`)) return;
+              <ConfirmButton
+                label="Delete season"
+                question={`Delete “${s.name}” and its ${own.length} time(s)?`}
+                onConfirm={async () => {
                   must(await supabase.from('schedule_season').delete().eq('id', s.id));
                   await onChange('Season deleted.');
                 }}
-              >
-                Delete season
-              </button>
+              />
             </div>
             {own.length === 0 && <p className="muted small" style={{ margin: 0 }}>No times yet. Add the times from the bulletin.</p>}
             {own.map((x) => (
               <div key={x.id} className="row" style={{ justifyContent: 'space-between' }}>
                 <span>{describeService(x)}{x.notes ? <span className="muted small"> · {x.notes}</span> : null}</span>
-                <button
+                <ConfirmButton
+                  label="Remove"
                   className="quiet"
-                  onClick={async () => {
-                    if (!window.confirm(`Delete “${describeService(x)}”?`)) return;
+                  question={`Delete “${describeService(x)}”?`}
+                  confirmLabel="Delete"
+                  onConfirm={async () => {
                     must(await supabase.from('service').delete().eq('id', x.id));
                     await onChange('Time deleted.');
                   }}
-                >
-                  Remove
-                </button>
+                />
               </div>
             ))}
             {addingTimeTo === s.id ? (

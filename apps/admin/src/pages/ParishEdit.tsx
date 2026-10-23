@@ -27,6 +27,8 @@ import {
 import { regenerateParish } from '../lib/regenerate';
 import { useAuth } from '../lib/auth-context';
 import { ACCOUNT_STATUS_LABELS } from '../lib/labels';
+import { TEAM_EMAIL } from '../lib/contact';
+import { ConfirmButton } from '../components/ConfirmButton';
 
 const LANGS = ['en', 'fr', 'pl', 'pt', 'it', 'es', 'tl', 'ko', 'zh', 'yue', 'vi', 'ta', 'ml', 'uk', 'hr', 'hu', 'sk', 'lt', 'ar'];
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'YT', 'NT', 'NU'];
@@ -385,22 +387,20 @@ export function ParishEdit() {
                         <div className="stack" style={{ justifyItems: 'end', gap: 4 }}>
                           {s.status !== 'live' ? <span className="pill">Hidden</span> : null}
                           <span className={isStale(s.last_verified_at, now) ? 'pill warn' : 'pill ok'}>
-                            {s.last_verified_at ? `Checked ${formatDate(s.last_verified_at)}` : 'Never checked'}
+                            {s.last_verified_at ? `Checked ${formatDate(deviceLocalDate(new Date(s.last_verified_at)))}` : 'Never checked'}
                           </span>
                         </div>
                         <div className="row" style={{ gap: 4 }}>
                           <button className="secondary" onClick={() => setEditing(s)} disabled={editing !== null}>Edit</button>
-                          <button
-                            className="danger"
+                          <ConfirmButton
+                            label="Delete"
                             disabled={editing !== null}
-                            onClick={async () => {
-                              if (!window.confirm(`Delete “${describeService(s, services)}”? To keep a record instead, edit it and tick “Hide from the app”.`)) return;
+                            question="Delete this time? (To keep a record, Edit → “Hide from the app” instead.)"
+                            onConfirm={async () => {
                               must(await supabase.from('service').delete().eq('id', s.id));
                               await afterScheduleChange('Time deleted.');
                             }}
-                          >
-                            Delete
-                          </button>
+                          />
                         </div>
                       </div>
                     ),
@@ -454,16 +454,14 @@ export function ParishEdit() {
                     <div>{what}</div>
                     {e.reason && <div className="small muted">{e.reason}</div>}
                   </div>
-                  <button
-                    className="danger"
-                    onClick={async () => {
-                      if (!window.confirm('Remove this change?')) return;
+                  <ConfirmButton
+                    label="Remove"
+                    question="Remove this change?"
+                    onConfirm={async () => {
                       must(await supabase.from('schedule_exception').delete().eq('id', e.id));
                       await afterScheduleChange('Change removed.');
                     }}
-                  >
-                    Remove
-                  </button>
+                  />
                 </div>
               );
             })}
@@ -600,7 +598,8 @@ function ContactDetails({ parishId, phone, website, onSaved }: { parishId: strin
         <label className="field">Website <input type="url" value={w} onChange={(e) => setW(e.target.value)} placeholder="https://…" /></label>
       </div>
       <p className="small muted" style={{ margin: 0 }}>
-        Is the parish name, address, map location or diocese wrong? Email the Anthony team and we’ll correct it.
+        Is the parish name, address, map location or diocese wrong? Email the Anthony team at{' '}
+        <a href={`mailto:${TEAM_EMAIL}`}>{TEAM_EMAIL}</a> and we’ll correct it.
       </p>
       {error && <div className="banner error">{error}</div>}
       <div className="row"><button type="submit" disabled={busy || !changed}>{busy ? 'Saving…' : 'Save contact details'}</button></div>

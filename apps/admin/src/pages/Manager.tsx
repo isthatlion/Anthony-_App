@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth, type Access } from '../lib/auth-context';
+import { TEAM_EMAIL } from '../lib/contact';
 import { supabase } from '../lib/db';
 import { TwoFactor } from './TwoFactor';
+import { ConfirmButton } from '../components/ConfirmButton';
 
 /** A parish manager's home: straight to the parish if there's only one, otherwise a list. */
 export function MyParishes() {
@@ -35,7 +37,6 @@ export function MyAccount() {
   const [message, setMessage] = useState<string | null>(null);
 
   const turnOff = async () => {
-    if (!window.confirm('Turn off two-step sign-in? Your account will be protected by your password only.')) return;
     const { data } = await supabase.auth.mfa.listFactors();
     for (const f of data?.all ?? []) await supabase.auth.mfa.unenroll({ factorId: f.id });
     // Signing in again gives a session without the second step.
@@ -49,7 +50,15 @@ export function MyAccount() {
       <h1>Your account</h1>
       <section className="card">
         <div><strong>{access.full_name || session?.user.email}</strong><br /><span className="muted">{session?.user.email}</span></div>
-        <p className="small muted" style={{ margin: 0 }}>To change your name or email, contact the Anthony team.</p>
+      </section>
+
+      <section className="card">
+        <h2>Need to change something?</h2>
+        <p style={{ margin: 0 }}>
+          To change your parish’s name, address, map location or diocese, or your own name or email, write to the Anthony team:
+        </p>
+        <p style={{ margin: 0 }}><a href={`mailto:${TEAM_EMAIL}`}><strong>{TEAM_EMAIL}</strong></a></p>
+        <p className="small muted" style={{ margin: 0 }}>Times, schedule changes, phone, website and bulletin links you can change yourself on your parish page.</p>
       </section>
 
       {settingUp ? (
@@ -65,7 +74,7 @@ export function MyAccount() {
           {message && <div className="banner ok">{message}</div>}
           <div className="row">
             {access.has_mfa
-              ? <button className="secondary" onClick={() => void turnOff()}>Turn off</button>
+              ? <ConfirmButton label="Turn off" className="secondary" question="Turn off two-step sign-in? Only your password will protect your account." onConfirm={turnOff} />
               : <button onClick={() => { setMessage(null); setSettingUp(true); }}>Turn on two-step sign-in</button>}
           </div>
         </section>

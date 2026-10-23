@@ -3,6 +3,7 @@ import { bulletinCandidates } from '@parish/shared/sources';
 import { useState } from 'react';
 import { must, supabase, type SourceKind, type SourceRow } from '../lib/db';
 import { HEALTH_LABELS, SOURCE_KIND_LABELS } from '../lib/labels';
+import { ConfirmButton } from './ConfirmButton';
 
 /** Where to check this parish: bulletin (link or dated pattern), schedule page, directory entry. */
 const MANAGER_KINDS: SourceKind[] = ['bulletin_pdf', 'bulletin_listing', 'website_schedule', 'website'];
@@ -84,16 +85,14 @@ export function SourcesEditor({ parishId, sources, onChange, forManager }: { par
           <div className="row" style={{ gap: 4 }}>
             {!s.is_primary && <button className="quiet" onClick={() => void update(s, { is_primary: true })}>Make main</button>}
             <button className="quiet" onClick={() => void update(s, { confirmed: !s.confirmed })}>{s.confirmed ? 'Mark broken' : 'Mark working'}</button>
-            <button
-              className="danger"
-              onClick={async () => {
-                if (!window.confirm('Remove this source?')) return;
+            <ConfirmButton
+              label="Remove"
+              question="Remove this link?"
+              onConfirm={async () => {
                 must(await supabase.from('parish_source').delete().eq('id', s.id));
                 onChange();
               }}
-            >
-              Remove
-            </button>
+            />
           </div>
         </div>
       ))}
