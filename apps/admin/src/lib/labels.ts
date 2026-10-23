@@ -1,4 +1,5 @@
-import type { LiturgicalForm, Occasion, ReportRow, Rite, SourceKind, SourceType } from './db';
+import type { AccountStatus } from './auth-context';
+import type { LiturgicalForm, Occasion, ParishRole, ReportRow, Rite, SourceKind, SourceType } from './db';
 
 export const RITE_LABELS: Record<Rite, string> = {
   ROMAN: 'Roman (Latin)', BYZANTINE: 'Byzantine', MARONITE: 'Maronite', CHALDEAN: 'Chaldean',
@@ -43,4 +44,22 @@ export const HEALTH_LABELS: Record<string, { label: string; tone: 'ok' | 'warn' 
   moved: { label: 'Moved to another site', tone: 'warn' },
   not_parish: { label: 'No longer about this parish', tone: 'warn' },
   stale: { label: 'No recent bulletin', tone: 'warn' },
+};
+
+export const ACCOUNT_STATUS_LABELS: Record<AccountStatus, { label: string; tone: string }> = {
+  pending_email_verification: { label: 'Email not confirmed', tone: '' },
+  pending_review: { label: 'Waiting for review', tone: 'warn' },
+  invited: { label: 'Invited', tone: 'accent' },
+  active: { label: 'Active', tone: 'ok' },
+  rejected: { label: 'Rejected', tone: 'bad' },
+  deactivated: { label: 'Deactivated', tone: '' },
+  none: { label: 'No account', tone: '' },
+};
+
+export const PARISH_ROLE_LABELS: Record<ParishRole, string> = {
+  pastor: 'Pastor',
+  parish_secretary: 'Parish secretary',
+  office_staff: 'Office staff',
+  volunteer: 'Volunteer',
+  other: 'Other',
 };

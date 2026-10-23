@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { ExceptionKind, ServiceType } from '@parish/shared/types';
+import type { AccountStatus } from './auth-context';
 
 export type SourceType = 'bulletin' | 'website' | 'parish_dashboard' | 'user_report' | 'manual' | 'diocesan_directory';
 export type Rite = 'ROMAN' | 'BYZANTINE' | 'MARONITE' | 'CHALDEAN' | 'SYRO_MALABAR' | 'SYRO_MALANKARA' | 'ARMENIAN' | 'COPTIC' | 'OTHER';
@@ -249,4 +250,35 @@ export interface CoverageRow {
 /** Current time as ISO text, for timestamps written from event handlers. */
 export function nowIso(): string {
   return new Date().toISOString();
+}
+
+export type ParishRole = 'pastor' | 'parish_secretary' | 'office_staff' | 'volunteer' | 'other';
+
+export interface AccountRow {
+  id: string;
+  user_id: string | null;
+  email: string;
+  full_name: string | null;
+  phone: string | null;
+  parish_role: ParishRole | null;
+  role: 'admin' | 'parish_manager';
+  status: Exclude<AccountStatus, 'none'>;
+  status_reason: string | null;
+  status_changed_at: string;
+  last_login_at: string | null;
+  created_at: string;
+}
+
+export interface InviteRow {
+  id: string;
+  account_id: string;
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+  revoked_at: string | null;
+}
+
+/** The link someone opens to accept an invite (shown to the admin once; emailed from phase 4). */
+export function inviteLink(token: string): string {
+  return `${window.location.origin}/invite/${token}`;
 }

@@ -5,7 +5,10 @@ import { must, supabase, type SourceKind, type SourceRow } from '../lib/db';
 import { HEALTH_LABELS, SOURCE_KIND_LABELS } from '../lib/labels';
 
 /** Where to check this parish: bulletin (link or dated pattern), schedule page, directory entry. */
-export function SourcesEditor({ parishId, sources, onChange }: { parishId: string; sources: SourceRow[]; onChange: () => void }) {
+const MANAGER_KINDS: SourceKind[] = ['bulletin_pdf', 'bulletin_listing', 'website_schedule', 'website'];
+
+/** `forManager`: the parish's own view, limited to the links a parish manager may keep up to date. */
+export function SourcesEditor({ parishId, sources, onChange, forManager }: { parishId: string; sources: SourceRow[]; onChange: () => void; forManager?: boolean }) {
   const [adding, setAdding] = useState(false);
   const [kind, setKind] = useState<SourceKind>('bulletin_pdf');
   const [mode, setMode] = useState<'url' | 'pattern'>('url');
@@ -46,13 +49,17 @@ export function SourcesEditor({ parishId, sources, onChange }: { parishId: strin
     <section className="card">
       <div className="card-head">
         <div>
-          <h2>Where to check</h2>
-          <p className="muted small" style={{ margin: 0 }}>The first one is opened in the weekly check. Bulletins with dated links can use a pattern.</p>
+          <h2>{forManager ? 'Bulletin and website links' : 'Where to check'}</h2>
+          <p className="muted small" style={{ margin: 0 }}>
+            {forManager
+              ? 'Where people (and our weekly check) find your bulletin and schedule. Bulletins with dated links can use a pattern.'
+              : 'The first one is opened in the weekly check. Bulletins with dated links can use a pattern.'}
+          </p>
         </div>
         {!adding && <button onClick={() => setAdding(true)}>+ Add a source</button>}
       </div>
 
-      {sources.map((s) => (
+      {sources.filter((s) => !forManager || MANAGER_KINDS.includes(s.kind)).map((s) => (
         <div key={s.id} className="service">
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="row" style={{ gap: 8 }}>
@@ -97,7 +104,9 @@ export function SourcesEditor({ parishId, sources, onChange }: { parishId: strin
             <label className="field">
               Type
               <select value={kind} onChange={(e) => setKind(e.target.value as SourceKind)}>
-                {Object.entries(SOURCE_KIND_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                {Object.entries(SOURCE_KIND_LABELS)
+                  .filter(([v]) => !forManager || MANAGER_KINDS.includes(v as SourceKind))
+                  .map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </label>
             <label className="field">

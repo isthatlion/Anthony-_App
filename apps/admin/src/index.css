@@ -132,3 +132,23 @@ tr.clickable:hover td { background: var(--surface-alt); }
 
 .login { max-width: 400px; margin: 10vh auto; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2000; box-shadow: 0 4px 20px rgba(0,0,0,.15); }
+
+/* Accounts */
+button.quiet.account-head { display: flex; gap: 10px; align-items: center; width: 100%; padding: 0; text-align: left; font-weight: 400; }
+
+/* Parish manager dashboard */
+.still-correct { border: 2px solid var(--accent); }
+button.big { font-size: 18px; padding: 14px 20px; justify-self: start; }
+
+/* Phones: the site is used by parish staff on the go. */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; }
+  .topbar nav { order: 3; flex-basis: 100%; overflow-x: auto; }
+  .topbar-email { display: none; }
+  .topbar > button { margin-left: auto; }
+  main { padding: 16px; }
+  .card { padding: 16px; }
+  .service { flex-wrap: wrap; }
+  .service .when { min-width: 0; flex-basis: 100%; }
+  button.big { justify-self: stretch; }
+}

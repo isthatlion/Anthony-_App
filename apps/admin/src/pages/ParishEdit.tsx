@@ -25,6 +25,8 @@ import {
   type SourceRow,
 } from '../lib/db';
 import { regenerateParish } from '../lib/regenerate';
+import { useAuth } from '../lib/auth-context';
+import { ACCOUNT_STATUS_LABELS } from '../lib/labels';
 
 const LANGS = ['en', 'fr', 'pl', 'pt', 'it', 'es', 'tl', 'ko', 'zh', 'yue', 'vi', 'ta', 'ml', 'uk', 'hr', 'hu', 'sk', 'lt', 'ar'];
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'YT', 'NT', 'NU'];
@@ -72,6 +74,7 @@ export function ParishEdit() {
   const { id } = useParams();
   const isNew = id === 'new';
   const navigate = useNavigate();
+  const { isAdmin, access } = useAuth();
 
   const [dioceses, setDioceses] = useState<Diocese[]>([]);
   const [details, setDetails] = useState<Details | null>(null);
@@ -189,6 +192,9 @@ export function ParishEdit() {
     [services],
   );
 
+  if (!isAdmin && !access.parishes?.some((p) => p.id === id)) {
+    return <div className="banner warn">This parish isn’t one of yours. <Link to="/">Back to your parishes</Link></div>;
+  }
   if (!details) return <p className="muted">Loading…</p>;
   const today = deviceLocalDate(now);
   const upcomingExceptions = exceptions.filter((e) => e.end_date >= today);
@@ -198,19 +204,27 @@ export function ParishEdit() {
     <>
       <div className="card-head">
         <div>
-          <Link to="/" className="small">← All parishes</Link>
+          {isAdmin ? <Link to="/" className="small">← All parishes</Link>
+            : (access.parishes?.length ?? 0) > 1 ? <Link to="/" className="small">← Your parishes</Link> : null}
           <h1>{isNew ? 'Add a parish' : details.name}</h1>
           {!isNew && <p className="muted" style={{ margin: 0 }}>{details.address_line}, {details.city}</p>}
         </div>
-        {!isNew && (
+        {!isNew && isAdmin && (
           <div className="row">
             <Link className="button" to={`/check/${id}`}>Check against this week’s source</Link>
           </div>
         )}
       </div>
 
+      {!isAdmin && !isNew && (
+        <>
+          <StillCorrect parishId={id!} services={services} onDone={async (m) => { await load(); flash(m); }} />
+          <ContactDetails parishId={id!} phone={details.phone} website={details.website} onSaved={async () => { await load(); flash('Contact details saved.'); }} />
+        </>
+      )}
+
       {/* ---------------- Details ---------------- */}
-      <form className="card" onSubmit={saveDetails}>
+      {isAdmin && <form className="card" onSubmit={saveDetails}>
         <h2>Parish details</h2>
         <div className="grid2">
           <label className="field">Name <input value={details.name} onChange={(e) => set('name', e.target.value)} placeholder="St. Mary's Parish" required /></label>
@@ -312,11 +326,12 @@ export function ParishEdit() {
         <div className="row">
           <button type="submit" disabled={savingDetails}>{savingDetails ? 'Saving…' : isNew ? 'Add parish' : 'Save details'}</button>
         </div>
-      </form>
+      </form>}
 
       {!isNew && (
         <>
-          <SourcesEditor parishId={id!} sources={sources} onChange={() => void load()} />
+          {isAdmin && <ParishManagers parishId={id!} />}
+          <SourcesEditor parishId={id!} sources={sources} onChange={() => void load()} forManager={!isAdmin} />
 
           {/* ---------------- Regular times ---------------- */}
           <section className="card">
@@ -456,7 +471,7 @@ export function ParishEdit() {
           </section>
 
           {/* ---------------- Delete ---------------- */}
-          <DeleteParish id={id!} name={details.name} onDeleted={() => navigate('/', { replace: true })} />
+          {isAdmin && <DeleteParish id={id!} name={details.name} onDeleted={() => navigate('/', { replace: true })} />}
 
           {/* ---------------- Preview ---------------- */}
           <section className="card">
@@ -513,6 +528,114 @@ function DeleteParish({ id, name, onDeleted }: { id: string; name: string; onDel
             <button className="secondary" onClick={() => { setOpen(false); setTyped(''); }}>Cancel</button>
           </div>
         </div>
+      )}
+    </section>
+  );
+}
+
+/** The parish's one-tap confirmation: nothing changed, the times shown are right. */
+function StillCorrect({ parishId, services, onDone }: { parishId: string; services: ServiceRow[]; onDone: (message: string) => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const last = services.map((s) => s.last_verified_at).filter(Boolean).sort().at(-1) ?? null;
+  return (
+    <section className="card still-correct">
+      <div>
+        <h2>Are these times still correct?</h2>
+        <p className="muted small" style={{ margin: 0 }}>
+          {last ? `Last confirmed ${new Date(last).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}.` : 'Not confirmed yet.'} If nothing has changed, tell us with one tap. If something has, edit it below.
+        </p>
+      </div>
+      {error && <div className="banner error">{error}</div>}
+      <button
+        className="big"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            must(await supabase.rpc('record_check', { p_parish_id: parishId, p_outcome: 'unchanged', p_source_type: 'parish_dashboard' }));
+            await onDone('Thank you. The app now shows these times as confirmed by the parish today.');
+          } catch (e) {
+            setError((e as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? 'Saving…' : '✓ Times are still correct'}
+      </button>
+    </section>
+  );
+}
+
+/** What a parish manager can change on the parish record directly. The rest goes through a request. */
+function ContactDetails({ parishId, phone, website, onSaved }: { parishId: string; phone: string | null; website: string | null; onSaved: () => Promise<void> }) {
+  const [p, setP] = useState(phone ?? '');
+  const [w, setW] = useState(website ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const changed = p !== (phone ?? '') || w !== (website ?? '');
+  return (
+    <form
+      className="card"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (w.trim() && !/^https?:\/\/\S+$/.test(w.trim())) return setError('Enter the full website address, starting with https://');
+        setBusy(true);
+        setError(null);
+        try {
+          must(await supabase.from('parish').update({ phone: p.trim() || null, website: w.trim() || null }).eq('id', parishId));
+          await onSaved();
+        } catch (err) {
+          setError((err as Error).message);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h2>Contact details</h2>
+      <div className="grid2">
+        <label className="field">Phone <input type="tel" value={p} onChange={(e) => setP(e.target.value)} placeholder="416-364-0234" /></label>
+        <label className="field">Website <input type="url" value={w} onChange={(e) => setW(e.target.value)} placeholder="https://…" /></label>
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>
+        Is the parish name, address, map location or diocese wrong? Email the Anthony team and we’ll correct it.
+      </p>
+      {error && <div className="banner error">{error}</div>}
+      <div className="row"><button type="submit" disabled={busy || !changed}>{busy ? 'Saving…' : 'Save contact details'}</button></div>
+    </form>
+  );
+}
+
+interface ManagerItem { account_id: string; account: { email: string; full_name: string | null; status: keyof typeof ACCOUNT_STATUS_LABELS } }
+
+/** Admin view: who looks after this parish. */
+function ParishManagers({ parishId }: { parishId: string }) {
+  const [items, setItems] = useState<ManagerItem[] | null>(null);
+  useEffect(() => {
+    void supabase
+      .from('parish_manager')
+      .select('account_id, account!parish_manager_account_id_fkey(email, full_name, status)')
+      .eq('parish_id', parishId)
+      .then(({ data }) => setItems((data ?? []) as unknown as ManagerItem[]));
+  }, [parishId]);
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>Parish managers</h2>
+        <Link className="button secondary" to="/accounts">+ Add a manager</Link>
+      </div>
+      {items === null ? <p className="muted">Loading…</p> : items.length === 0 ? (
+        <p className="muted" style={{ margin: 0 }}>Nobody from the parish manages this page yet.</p>
+      ) : (
+        items.map((m) => (
+          <div key={m.account_id} className="service">
+            <Link to={`/accounts?account=${m.account_id}`} style={{ flex: 1 }}>{m.account.full_name || m.account.email}</Link>
+            <span className="small muted">{m.account.full_name ? m.account.email : ''}</span>
+            <span className={`pill ${ACCOUNT_STATUS_LABELS[m.account.status].tone}`}>{ACCOUNT_STATUS_LABELS[m.account.status].label}</span>
+          </div>
+        ))
       )}
     </section>
   );

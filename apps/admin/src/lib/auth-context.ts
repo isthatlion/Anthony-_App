@@ -1,14 +1,32 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext } from 'react';
 
-/** 'ok' = admin signed in with two-factor; 'needs_mfa' = admin, two-factor still to do; 'none' = not an admin. */
-export type AdminAccess = 'ok' | 'needs_mfa' | 'none';
+export type AccountStatus =
+  | 'pending_email_verification' | 'pending_review' | 'invited' | 'active' | 'rejected' | 'deactivated' | 'none';
+
+/** What the database says the signed-in person may do (the `my_access` function). */
+export interface Access {
+  account_id?: string;
+  role: 'admin' | 'parish_manager' | null;
+  status: AccountStatus;
+  status_reason?: string | null;
+  full_name?: string | null;
+  /** 'ok' = nothing to do; 'needs_code' = enter the authenticator code; 'needs_setup' = admins must set it up. */
+  mfa?: 'ok' | 'needs_code' | 'needs_setup';
+  has_mfa?: boolean;
+  parishes?: { id: string; name: string; city: string }[];
+}
+
+export const NO_ACCESS: Access = { role: null, status: 'none' };
 
 export interface AuthState {
   session: Session | null;
+  access: Access;
+  /** Active admin, signed in with two-factor. */
   isAdmin: boolean;
-  adminAccess: AdminAccess;
-  /** Re-checks access, e.g. right after two-factor succeeds. */
+  /** Active parish manager (with two-factor if they turned it on). */
+  isManager: boolean;
+  /** Re-checks access, e.g. right after two-factor succeeds or an invite is accepted. */
   refresh: () => Promise<void>;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;

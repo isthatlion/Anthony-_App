@@ -1,22 +1,12 @@
 import { useState } from 'react';
 import { useAuth } from '../lib/auth-context';
 
-export function Login({ notAdmin }: { notAdmin?: boolean }) {
-  const { signIn, signOut } = useAuth();
+export function Login() {
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  if (notAdmin) {
-    return (
-      <div className="card login">
-        <h1>Not an admin</h1>
-        <p>This account can’t edit parishes. Ask an existing admin to add you.</p>
-        <button className="secondary" onClick={() => void signOut()}>Sign out</button>
-      </div>
-    );
-  }
 
   return (
     <form
@@ -28,8 +18,8 @@ export function Login({ notAdmin }: { notAdmin?: boolean }) {
         setBusy(false);
       }}
     >
-      <h1>Anthony · Admin</h1>
-      <p className="muted" style={{ margin: 0 }}>Sign in to add parishes and update times.</p>
+      <h1>Anthony</h1>
+      <p className="muted" style={{ margin: 0 }}>Sign in to update your parish’s times, or to run Anthony.</p>
       <label className="field">
         Email
         <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />

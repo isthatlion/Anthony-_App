@@ -9,12 +9,13 @@ interface Enrolment {
 }
 
 /**
- * Two-factor for admins. The database grants admin access only to sessions that passed this
- * step: the first time, set up an authenticator app (scan the QR code); after that, enter the
- * 6-digit code it shows.
+ * Two-factor. Required for admins: the database grants admin access only to sessions that passed
+ * this step. Optional for parish managers (`optional`), but once on, always asked for.
+ * The first time, set up an authenticator app (scan the QR code); after that, enter the 6-digit
+ * code it shows.
  */
-export function TwoFactor() {
-  const { refresh, signOut, session } = useAuth();
+export function TwoFactor({ optional, onCancel, onDone }: { optional?: boolean; onCancel?: () => void; onDone?: () => void }) {
+  const { refresh, signOut, session, access } = useAuth();
   const [factorId, setFactorId] = useState<string | null>(null);
   const [enrolment, setEnrolment] = useState<Enrolment | null>(null);
   const [code, setCode] = useState('');
@@ -33,7 +34,7 @@ export function TwoFactor() {
       if (verified) return setFactorId(verified.id);
       // Start fresh: remove half-finished set-ups, then show a new QR code.
       for (const f of data.all.filter((x) => x.status !== 'verified')) await supabase.auth.mfa.unenroll({ factorId: f.id });
-      const en = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Anthony admin ${new Date().toISOString().slice(0, 10)}` });
+      const en = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Anthony ${new Date().toISOString().slice(0, 10)}` });
       if (en.error) return setError(en.error.message);
       setEnrolment({ factorId: en.data.id, qr: en.data.totp.qr_code, secret: en.data.totp.secret });
       setFactorId(en.data.id);
@@ -49,15 +50,17 @@ export function TwoFactor() {
     setBusy(false);
     if (e2) return setError('That code didn’t work. Codes change every 30 seconds; try the current one.');
     await refresh();
+    onDone?.();
   };
 
   return (
-    <form className="card login" onSubmit={verify}>
+    <form className={optional ? 'card' : 'card login'} onSubmit={verify}>
         <h1>Two-step sign-in</h1>
         {enrolment ? (
           <>
             <p>
-              Admin accounts need a second step. Open an authenticator app on your phone (Google Authenticator,
+              {access.role === 'admin' ? 'Admin accounts need a second step. ' : 'A second step keeps your parish safe if your password is ever guessed. '}
+              Open an authenticator app on your phone (Google Authenticator,
               Microsoft Authenticator, 1Password…), add an account, and scan this code.
             </p>
             <img src={enrolment.qr} alt="QR code for your authenticator app" width={200} height={200} style={{ alignSelf: 'center' }} />
@@ -85,7 +88,9 @@ export function TwoFactor() {
         {error ? <div className="banner error" role="alert">{error}</div> : null}
         <div className="row">
           <button type="submit" disabled={busy || !factorId}>{busy ? 'Checking…' : 'Continue'}</button>
-          <button type="button" className="secondary" onClick={() => void signOut()}>Sign out</button>
+          {onCancel
+            ? <button type="button" className="secondary" onClick={onCancel}>Not now</button>
+            : <button type="button" className="secondary" onClick={() => void signOut()}>Sign out</button>}
         </div>
     </form>
   );

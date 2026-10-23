@@ -1,42 +1,48 @@
 import type { Session } from '@supabase/supabase-js';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AuthContext, type AdminAccess, type AuthState } from './auth-context';
+import { AuthContext, NO_ACCESS, type Access, type AuthState } from './auth-context';
 import { supabase } from './db';
 
-/** Admin access is decided by the database: an active admin account AND a two-factor session. */
-async function checkAccess(): Promise<AdminAccess> {
-  const { data } = await supabase.rpc('admin_access');
-  return data === 'ok' || data === 'needs_mfa' ? data : 'none';
+/** Access is decided by the database: account role and status, assignments, and two-factor. */
+async function checkAccess(): Promise<Access> {
+  const { data } = await supabase.rpc('my_access');
+  return (data as Access | null) ?? NO_ACCESS;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [adminAccess, setAdminAccess] = useState<AdminAccess>('none');
+  const [access, setAccess] = useState<Access>(NO_ACCESS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const apply = (s: Session | null) => {
       setSession(s);
       if (!s) {
-        setAdminAccess('none');
+        setAccess(NO_ACCESS);
         setLoading(false);
         return;
       }
       void checkAccess().then((a) => {
-        setAdminAccess(a);
+        setAccess(a);
         setLoading(false);
       });
     };
     void supabase.auth.getSession().then(({ data }) => apply(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => apply(s));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_IN') void supabase.rpc('touch_login');
+      // Token refreshes don't change access; re-checking on each would flash the loading screen.
+      if (event !== 'TOKEN_REFRESHED') apply(s);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  const mfaOk = access.mfa === 'ok';
   const value: AuthState = {
     session,
-    isAdmin: adminAccess === 'ok',
-    adminAccess,
-    refresh: async () => setAdminAccess(await checkAccess()),
+    access,
+    isAdmin: access.role === 'admin' && access.status === 'active' && mfaOk,
+    isManager: access.role === 'parish_manager' && access.status === 'active' && mfaOk,
+    refresh: async () => setAccess(await checkAccess()),
     loading,
     signIn: async (email, password) => {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
