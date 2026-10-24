@@ -2,7 +2,7 @@ import { formatDate } from '@parish/shared/display';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { type ReadingRow } from '../lib/bulletin';
-import { must, supabase } from '../lib/db';
+import { supabase } from '../lib/db';
 
 const TABS = [
   { key: 'open', label: 'To check' },
@@ -31,9 +31,10 @@ export function Readings() {
       .select('id, parish_id, source, url, bulletin_date, read_at, outcome, read_from, keys, added, removed, review, auto_reason, review_note, reviewed_at, parish(name, city, timezone)')
       .order(tab === 'open' ? 'read_at' : 'reviewed_at', { ascending: tab === 'open', nullsFirst: false })
       .limit(tab === 'open' ? 500 : 100);
-    void (tab === 'reviewed' ? q.in('review', ['approved', 'dismissed']) : q.eq('review', tab))
-      .then((r) => setRows(must(r) as unknown as ReadingRow[]))
-      .catch((e: Error) => setError(e.message));
+    void (tab === 'reviewed' ? q.in('review', ['approved', 'dismissed']) : q.eq('review', tab)).then((r) => {
+      if (r.error) setError(r.error.message);
+      else setRows(r.data as unknown as ReadingRow[]);
+    });
     window.dispatchEvent(new Event(READINGS_CHANGED));
   }, [tab]);
 
