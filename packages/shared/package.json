@@ -29,6 +29,7 @@
     "./changes": "./src/changes.ts",
     "./readers/archtoronto": "./src/readers/archtoronto.ts",
     "./strings": "./src/strings.ts",
-    "./linked-times": "./src/linked-times.ts"
+    "./linked-times": "./src/linked-times.ts",
+    "./bulletin-changes": "./src/bulletin-changes.ts"
   }
 }

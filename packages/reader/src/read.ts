@@ -371,7 +371,12 @@ export function readSchedule(pages: string[][], opts: ReadOptions = {}): ReadRes
         }
         span = weekendDay(span, slot.time?.time ?? null);
         // "…Sunday of the month at 3pm" whose "3rd" got split off: monthly, not weekly.
-        if (!span.monthly && /\b(of (the|each|every) month|monthly|once a month)\b|^(st|nd|rd|th)\b/.test(without(s, notes))) span = { ...span, monthly: '?' };
+        // Only the day the phrase belongs to: "Tuesday 9:15am  First Saturday of the month 9:15am" keeps Tuesday weekly.
+        const plainLine = without(s, notes);
+        const monthlyHere = own
+          ? /^\s*(of (the|each|every) month|monthly|once a month)\b/.test(plainLine.slice(own.end)) || (own.start <= 3 && /^(st|nd|rd|th)\b/.test(plainLine))
+          : /\b(of (the|each|every) month|monthly|once a month)\b/.test(plainLine);
+        if (!span.monthly && monthlyHere) span = { ...span, monthly: '?' };
         const nextAt = slots[k + 1]?.at ?? s.length;
         const prevEnd = k > 0 ? slots[k - 1]!.end : (own?.end ?? 0);
         // A language right after this time ("11:00 am - Italian"), or before all of them ("Italian Mass: Sun 11").

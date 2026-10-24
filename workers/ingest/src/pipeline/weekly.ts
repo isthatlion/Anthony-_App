@@ -23,6 +23,7 @@ import { adapterFor, platformOf, type SourceRow } from './adapters/index.js';
 import { findByListing, findByPattern, type Found } from './bulletins.js';
 import { checkLink, type ParishFacts } from './health.js';
 import { rememberReading } from '../reader/memory.js';
+import { regenerateParish } from '../occurrences.js';
 
 interface ParishRow extends ParishFacts {
   id: string;
@@ -239,15 +240,18 @@ export async function runWeekly(
     if (!found.unchanged && (found.dateConfirmed || (!viaListing && !found.bulletinDate))) {
       const r = await sql.begin((tx) => rememberReading(tx, p, {
         id: bulletinId, url: found.url, date: found.bulletinDate ?? found.sunday,
-        pages: found.format === 'pdf_scanned' ? null : found.lines ?? null,
+        pages: found.format === 'pdf_scanned' ? null : found.lines ?? null, boxes: found.boxes, pdf: found.file,
       }, towns));
+      if (r.changed) await regenerateParish(sql, p.id, p.timezone);
       bump(totals.reading!, r.outcome);
       totals.confirmed! += r.confirmed;
       const d = r.decision;
       const message = {
         same_as_before: `Schedule unchanged in this week's bulletin${r.confirmed ? `: ${r.confirmed} times confirmed` : ''}.`,
         agrees: `This week's bulletin matches our times${r.confirmed ? `: ${r.confirmed} times confirmed` : ''}.`,
-        differs: `This week's bulletin differs from our times. In the bulletin, not on file: ${d?.added.join('; ') || 'none'}. On file, not in the bulletin: ${d?.removed.join('; ') || 'none'}.`,
+        differs: r.review === 'auto_published'
+          ? `Updated automatically from this week's bulletin: ${[...(d?.added ?? []), ...(d?.removed ?? []).map((k) => `no longer ${k}`)].join('; ')}.`
+          : `This week's bulletin differs from our times (${r.review === 'open' ? 'waiting for review' : r.reason}). In the bulletin, not on file: ${d?.added.join('; ') || 'none'}. On file, not in the bulletin: ${d?.removed.join('; ') || 'none'}.`,
         nothing_found: "No schedule could be read from this week's bulletin.",
         unreadable: "This week's bulletin is scanned (pictures only): not read.",
       }[r.outcome];

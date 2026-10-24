@@ -10,6 +10,7 @@ export interface StoredService {
   type: string;
   rrule: string;
   start_local: string | null;
+  language: string | null;
   source_type: string;
   anchor_relation: 'before' | 'after' | null;
   anchor_start: string | null;
@@ -18,7 +19,7 @@ export interface StoredService {
 /** The live, regular (not seasonal), weekly times in effect today. */
 export async function storedServices(sql: Tx, parishId?: string): Promise<StoredService[]> {
   return sql<StoredService[]>`
-    select s.id, s.parish_id, s.type::text, s.rrule, s.start_local::text, s.source_type::text, s.anchor_relation,
+    select s.id, s.parish_id, s.type::text, s.rrule, s.start_local::text, s.language, s.source_type::text, s.anchor_relation,
            a.start_local::text as anchor_start
     from service s left join service a on a.id = s.anchor_service_id
     where s.status = 'live' and s.season_id is null and s.rrule is not null

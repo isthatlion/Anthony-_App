@@ -13,22 +13,24 @@ import { Invite } from './pages/Invite';
 import { Login } from './pages/Login';
 import { RequestAccess } from './pages/MyRequests';
 import { QUEUE_CHANGED, Requests } from './pages/Requests';
+import { READINGS_CHANGED, Readings } from './pages/Readings';
+import { Verify } from './pages/Verify';
 import { Signup } from './pages/Signup';
 import { AccountStatusPage, MyAccount, MyParishes } from './pages/Manager';
 import { TwoFactor } from './pages/TwoFactor';
 import { ParishEdit } from './pages/ParishEdit';
 import { ParishList } from './pages/ParishList';
 
-/** Requests waiting for an admin, shown on the menu. Re-checked on every page change. */
-function WaitingBadge() {
+/** A count of things waiting for an admin, shown on the menu. Re-checked on every page change. */
+function WaitingBadge({ rpc = 'admin_waiting_count', event = QUEUE_CHANGED }: { rpc?: string; event?: string }) {
   const [n, setN] = useState(0);
   const { pathname } = useLocation();
   useEffect(() => {
-    const check = () => void supabase.rpc('admin_waiting_count').then(({ data }) => setN((data as number | null) ?? 0));
+    const check = () => void supabase.rpc(rpc).then(({ data }) => setN((data as number | null) ?? 0));
     check();
-    window.addEventListener(QUEUE_CHANGED, check);
-    return () => window.removeEventListener(QUEUE_CHANGED, check);
-  }, [pathname]);
+    window.addEventListener(event, check);
+    return () => window.removeEventListener(event, check);
+  }, [pathname, rpc, event]);
   return n ? <span className="pill warn badge" aria-label={`${n} waiting`}>{n}</span> : null;
 }
 
@@ -82,6 +84,7 @@ function Shell() {
       {topbar(
         <>
           <NavLink to="/requests">Requests <WaitingBadge /></NavLink>
+          <NavLink to="/readings">Bulletins <WaitingBadge rpc="admin_open_readings" event={READINGS_CHANGED} /></NavLink>
           <NavLink to="/checks">Checks</NavLink>
           <NavLink to="/" end>Parishes</NavLink>
           <NavLink to="/sources">Sources</NavLink>
@@ -101,6 +104,8 @@ function Shell() {
           <Route path="/sources" element={<Sources />} />
           <Route path="/accounts" element={<Accounts />} />
           <Route path="/requests" element={<Requests />} />
+          <Route path="/readings" element={<Readings />} />
+          <Route path="/readings/:id" element={<Verify />} />
         </Routes>
       </main>
     </>

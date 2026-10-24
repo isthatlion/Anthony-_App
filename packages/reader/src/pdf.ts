@@ -7,8 +7,13 @@
  */
 import { getDocumentProxy } from 'unpdf';
 
+/** A rectangle on the page in PDF units: left, bottom, right, top. */
+export type Box = [number, number, number, number];
+
 export interface PdfText {
   pages: string[][];
+  /** Where each line sits on its page (same shape as `pages`), for highlighting what was read. */
+  boxes: Box[][];
   /** Characters of text per page on average: scans (pictures of pages) have almost none. */
   charsPerPage: number;
 }
@@ -19,19 +24,30 @@ interface Item {
   y: number;
   w: number;
   h: number;
+  /** The fragment's rectangle on the page, when known. */
+  box?: Box;
 }
+
+const union = (a: Box | null, b: Box | undefined): Box | null =>
+  !b ? a : !a ? b : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
 
 /** Below this many characters per page, a PDF is a scan and can't be read as text. */
 export const SCANNED_CHARS_PER_PAGE = 200;
 
 export function linesFromItems(items: Item[]): string[] {
-  const lines: string[] = [];
+  return layoutLines(items).map((l) => l.text);
+}
+
+export function layoutLines(items: Item[]): { text: string; box: Box | null }[] {
+  const lines: { text: string; box: Box | null }[] = [];
   let line = '';
+  let box: Box | null = null;
   let last: Item | null = null;
   const flush = () => {
     const t = line.replace(/\s+$/, '');
-    if (t.trim()) lines.push(t.trim());
+    if (t.trim()) lines.push({ text: t.trim(), box });
     line = '';
+    box = null;
   };
   for (const it of items) {
     if (!it.str.trim()) {
@@ -48,6 +64,7 @@ export function linesFromItems(items: Item[]): string[] {
       else if (gap > size * 0.15 && !line.endsWith(' ')) line += ' ';
     }
     line += it.str;
+    box = union(box, it.box);
     last = it;
   }
   flush();
@@ -57,6 +74,7 @@ export function linesFromItems(items: Item[]): string[] {
 export async function readPdf(bytes: Uint8Array): Promise<PdfText> {
   const pdf = await getDocumentProxy(bytes);
   const pages: string[][] = [];
+  const boxes: Box[][] = [];
   let chars = 0;
   for (let n = 1; n <= pdf.numPages; n++) {
     const page = await pdf.getPage(n);
@@ -70,10 +88,18 @@ export async function readPdf(bytes: Uint8Array): Promise<PdfText> {
       const angle = Math.atan2(b, a);
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
-      items.push({ str: raw.str, x: x * cos + y * sin, y: -x * sin + y * cos, w: raw.width ?? 0, h: raw.height ?? 0 });
+      const w = raw.width ?? 0;
+      const h = raw.height ?? 0;
+      // Its rectangle on the page: along the text direction by its width, across it by its height.
+      const xs = [x, x + w * cos, x - h * sin, x + w * cos - h * sin];
+      const ys = [y, y + w * sin, y + h * cos, y + w * sin + h * cos];
+      const box: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      items.push({ str: raw.str, x: x * cos + y * sin, y: -x * sin + y * cos, w, h, box });
       chars += raw.str.replace(/\s+/g, '').length;
     }
-    pages.push(linesFromItems(items));
+    const laid = layoutLines(items);
+    pages.push(laid.map((l) => l.text));
+    boxes.push(laid.map((l) => l.box ?? [0, 0, 0, 0]));
   }
-  return { pages, charsPerPage: pdf.numPages ? chars / pdf.numPages : 0 };
+  return { pages, boxes, charsPerPage: pdf.numPages ? chars / pdf.numPages : 0 };
 }

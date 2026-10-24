@@ -164,3 +164,34 @@ button.big { font-size: 18px; padding: 14px 20px; justify-self: start; }
 .hint-warn { color: var(--warn-text); }
 .request-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
 .request-card.overdue { border-color: var(--warn-text); border-width: 2px; }
+
+/* Bulletin verification: your checks on the left, the bulletin on the right */
+.reading-row:hover { background: var(--surface-alt); }
+.verify {
+  display: grid; grid-template-columns: minmax(340px, 2fr) 3fr; gap: 20px; align-items: start;
+  width: min(1600px, calc(100vw - 48px)); margin-left: calc(50% - min(800px, calc(50vw - 24px)));
+}
+.verify-left { gap: 14px; }
+.verify-type { gap: 6px; padding: 14px 16px; }
+.verify-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 8px; cursor: pointer; }
+.verify-row:hover, .verify-row.selected { background: var(--accent-soft); }
+.verify-row input { margin-top: 2px; }
+.verify-mark { width: 20px; text-align: center; color: var(--ok-text); font-weight: 700; }
+.verify-line { overflow-wrap: anywhere; font-style: italic; }
+.verify-actions { border-width: 2px; border-color: var(--accent); }
+.verify-right {
+  position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow: auto;
+  border: 1px solid var(--border); border-radius: 14px; background: #f4f4f2; padding: 12px;
+}
+.verify-page + .verify-page { margin-top: 16px; }
+.verify-page-label { margin: 0 0 6px 2px; }
+.verify-sheet { position: relative; box-shadow: 0 1px 6px rgba(0,0,0,.18); background: #fff; }
+.verify-sheet img { display: block; width: 100%; height: auto; }
+.verify-sheet .mark { position: absolute; background: rgba(255, 196, 0, 0.28); border-radius: 2px; pointer-events: none; transition: background .15s; }
+.verify-sheet .mark.strong { background: rgba(255, 140, 0, 0.45); outline: 2px solid #e07800; }
+.verify-frame { width: 100%; height: calc(100vh - 130px); border: 0; background: #fff; }
+@media (max-width: 900px) {
+  .verify { grid-template-columns: 1fr; width: auto; margin-left: 0; }
+  .verify-right { position: static; max-height: none; order: -1; }
+  .verify-actions { position: static; }
+}
