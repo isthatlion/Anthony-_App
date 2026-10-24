@@ -105,6 +105,7 @@ async function main() {
 
   const rows: { slug: string; name: string; verdict: Verdict; how: string; mass: ReturnType<typeof overlap>; other: ReturnType<typeof overlap>; result: ReadResult }[] = [];
   const unreadCount = new Map<string, number>();
+  const sure = { total: 0, agree: 0 };
 
   for (const e of index) {
     let pdf;
@@ -120,8 +121,10 @@ async function main() {
     const storedOther = new Set([...stored].filter((k) => !k.startsWith('MASS ')));
     const fromSchedule = readKeys(result.items, 'schedule');
     const scheduleMass = new Set([...fromSchedule].filter((k) => k.startsWith('MASS ')));
-    const useIntentions = scheduleMass.size === 0;
-    const readMass = useIntentions ? new Set([...readKeys(result.items, 'intentions')]) : scheduleMass;
+    // The schedule section is the main source; intentions stand in when they show more of the week.
+    const intentionMass = readKeys(result.items, 'intentions');
+    const useIntentions = intentionMass.size > scheduleMass.size;
+    const readMass = useIntentions ? intentionMass : scheduleMass;
     const mass = overlap(storedMass, readMass);
     // Other services only where the answer key has them, and only what the schedule says.
     const other = overlap(storedOther, new Set([...fromSchedule].filter((k) => !k.startsWith('MASS ') && storedOther.size)));
@@ -131,6 +134,12 @@ async function main() {
     else if (!mass.missed.length && !mass.extra.length) verdict = 'correct';
     else if (mass.found.length) verdict = 'partly';
     else verdict = 'missed';
+    // How often the reader's certain reads agree with our records (a floor: our records can be out of date).
+    const sureKeys = readKeys(result.items.filter((it) => it.sure && it.type === 'MASS'), 'schedule');
+    if (storedMass.size && !useIntentions) {
+      sure.total += sureKeys.size;
+      sure.agree += [...sureKeys].filter((k) => storedMass.has(k)).length;
+    }
     rows.push({ slug: e.slug, name: e.name, verdict, how: useIntentions ? (readMass.size ? 'intentions' : 'nothing') : 'schedule', mass, other, result });
   }
 
@@ -170,6 +179,8 @@ async function main() {
     '',
     `Individual Mass times: **${massTotals.found} of ${massTotals.found + massTotals.missed} found (${pct(massTotals.found, massTotals.found + massTotals.missed)})**, ` +
       `${massTotals.extra} read that we don't have on file.`,
+    `Mass times read from schedule sections and marked certain: **${pct(sure.agree, sure.total)} agree with our records** (${sure.agree} of ${sure.total}). ` +
+      'The rest are either reader mistakes or times our records are missing; see "Read, not on file" below.',
     `Confession, adoration and rosary (where we have them on file): ${otherTotals.found} of ${otherTotals.found + otherTotals.missed} found (${pct(otherTotals.found, otherTotals.found + otherTotals.missed)}).`,
     '',
     `Where the times came from: schedule section ${rows.filter((r) => r.how === 'schedule').length}, ` +

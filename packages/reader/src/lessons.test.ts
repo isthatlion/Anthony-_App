@@ -87,6 +87,20 @@ describe('lessons from real bulletins', () => {
     expect(keys(['This week', 'Wed Oct 14  Knights of Columbus 7:30pm', 'Fri Oct 16 Prayer Group 7:00-9:00pm'], {}, 'intentions')).toEqual([]);
   });
 
+  it('intentions without dates under an intentions heading: "Tue.  9:00 AM Name"', () => {
+    expect(keys(['MASS INTENTIONS- Oct. 20 - Oct. 25', 'Tue.  9:00 AM Salvatore Tucci', 'Sat.  9:30 AM Memorial', '5:00 PM Pro Populo'], {}, 'intentions'))
+      .toEqual(['MASS SA 09:30', 'MASS SA 17:00', 'MASS TU 09:00']);
+  });
+
+  it('only the part before "followed by" says what the time is', () => {
+    expect(keys(['Weekday Mass', 'Monday to Friday: 9:00am Mass. Followed by All Day Adoration', 'Tuesday:  7:00pm Mass. Followed by the Novena'])).toEqual(
+      ['MASS FR 09:00', 'MASS MO 09:00', 'MASS TH 09:00', 'MASS TU 09:00', 'MASS TU 19:00', 'MASS WE 09:00']);
+  });
+
+  it('a note in brackets does not turn a Mass into another activity', () => {
+    expect(keys(['Mass Times', "Sunday: 10:00 am (children's program only at 10 am Mass)", '12:00 pm (African Catholic Community)'])).toEqual(['MASS SU 10:00', 'MASS SU 12:00']);
+  });
+
   it('small caps and rotated pages come out as whole words on the right lines', () => {
     const item = (str: string, x: number, y: number, w: number, h = 10) => ({ str, x, y, w, h });
     expect(linesFromItems([item('S', 0, 100, 7, 12), item(' ', 7, 100, 0), item('UNDAY', 7, 100, 30, 9), item('Saturday: 5:00 pm', 0, 85, 80)]))

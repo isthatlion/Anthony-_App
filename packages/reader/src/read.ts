@@ -231,7 +231,10 @@ export function readSchedule(pages: string[][], opts: ReadOptions = {}): ReadRes
       const notes = [...s.matchAll(/\(([^()]{12,})\)/g)].map((m) => ({ start: m.index!, end: m.index! + m[0].length }));
       const days = findDays(s).filter((d) => !dates.some((dt) => dt.start >= d.end && dt.start - d.end <= 3)
         && !notes.some((n) => d.start > n.start && d.end < n.end));
-      const lineType = typeOf(plain) ?? (rel.length && /\b(confess|reconcil)/.test(s) ? 'CONFESSION' : null);
+      // What the line is about: not what follows ("9:00am Mass. Followed by All Day Adoration"), nor notes in brackets.
+      const cut = /\.\s|\bfollowed by\b|\bthen\b/.exec(without(plain, notes));
+      const core = cut ? without(plain, notes).slice(0, cut.index) : without(plain, notes);
+      const lineType = typeOf(core) ?? typeOf(plain) ?? (rel.length && /\b(confess|reconcil)/.test(s) ? 'CONFESSION' : null);
       const stop = NOT_SCHEDULE.test(s);
 
       // A short label under a line of times: a town ("Keswick"), or a group's own Mass.
@@ -309,9 +312,9 @@ export function readSchedule(pages: string[][], opts: ReadOptions = {}): ReadRes
       const type = lineType ?? z.type;
       if (!type || NOT_PUBLIC.test(s)) return;
       // "4:15 pm Novena to St. Bro. Andre", "9:00 - 10:30 am Food Bank": another activity, not this service.
-      const bare = without(without(plain, times), days).replace(/\((?:[^()]*)\)/g, (m) => (isPlace(normalize(m.slice(1, -1)), 6) ? ' ' : m));
+      const bare = without(without(core + ' '.repeat(Math.max(0, plain.length - core.length)), times), days).replace(/\((?:[^()]*)\)/g, (m) => (isPlace(normalize(m.slice(1, -1)), 6) ? ' ' : m));
       const leftovers = leftoverWords(without(bare, [...s.matchAll(AT_CHURCH)].map((m) => ({ start: m.index!, end: m.index! + m[0].length }))));
-      if (NOT_SERVICE.test(s) || leftovers.length >= 3 || (!lineType && leftovers.length >= 2)) {
+      if (NOT_SERVICE.test(core) || leftovers.length >= 3 || (!lineType && leftovers.length >= 2)) {
         if (times.length) unread.push({ page: p + 1, line: i + 1, text: raw, why: `another activity (${leftovers.slice(0, 3).join(' ') || 'not a service'})` });
         return;
       }
@@ -451,8 +454,15 @@ const INTENTION_MARK = /[†+✝]|\b(r\.?i\.?p|rip|deceased|intentions?|for the 
  * A day header in a list of Mass intentions: "Saturday Oct 24, 2026", "SAT 10 |", "MON 12 | Thanksgiving Day",
  * "Domingo, 18 de Outubro de 2026 - (12 PM)", "Nedeľa Oct. 18 Sunday 9:00 am +Names".
  */
-function intentionHeader(s: string): { day: Day; time: TimeSpan | null } | null {
+function intentionHeader(s: string, headed = false): { day: Day; time: TimeSpan | null } | null {
   const first = findTimes(s)[0] ?? null;
+  // Under a "Mass intentions" heading the date may be left out: "Tue.  9:00 AM Salvatore Tucci".
+  if (headed && first) {
+    const d = findDays(s.slice(0, first.start));
+    if (d.length === 1 && d[0]!.start === 0 && d[0]!.days.length === 1 && !d[0]!.monthly && !s.slice(d[0]!.end, first.start).replace(/[\s.,:|-]/g, '')) {
+      return { day: d[0]!.days[0]!, time: first };
+    }
+  }
   // Up to the first time, and before any "| feast of the day".
   const head = (first ? s.slice(0, first.start) : s).replace(/\|.*$/, '');
   if (wordCount(head) > 7) return null;
@@ -484,7 +494,8 @@ function readIntentions(lines: string[], page: number, items: ReadItem[]) {
       lastPushed = null;
       return;
     }
-    const header = intentionHeader(s);
+    const headed = lines.slice(Math.max(0, i - 25), i).some((l) => INTENTION_HEADING.test(normalize(l)));
+    const header = intentionHeader(s, headed);
     if (header) {
       block = { day: header.day, start: i, end: i, found: [] };
       blocks.push(block);
@@ -498,7 +509,7 @@ function readIntentions(lines: string[], page: number, items: ReadItem[]) {
     if (t && t.start === 0 && !t.until) {
       push(block, t, raw, i, s);
       quiet = 0;
-    } else if (++quiet > 4) block = null;
+    } else if (++quiet > 8) block = null;
     else block.end = i;
   });
 
