@@ -6,7 +6,11 @@
  *  - a difference is published automatically only when it passes every safety rule
  *    (autoPublishBlocker below); otherwise it's opened for review on the admin verification
  *    page, with the bulletin pages it came from;
- *  - a schedule an admin already dismissed stays quiet while it's unchanged.
+ *  - times a person already checked (published, or kept ours) need no new check while the
+ *    bulletin shows the same times, whatever the wording around them; nor do the same times as a
+ *    check still waiting.
+ * Bulletins and parish web pages are remembered separately (`source`). Web pages are never
+ * published automatically: parishes often leave them out of date.
  */
 import { decide, readingOf, readSchedule, type Decision, type ReadItem, type ReadResult, type Reading } from '@parish/reader';
 import type { Box } from '@parish/reader/pdf';
@@ -34,6 +38,31 @@ export interface BulletinForReading {
 }
 
 export type Review = 'none' | 'open' | 'auto_published';
+export type ReadingSource = 'bulletin' | 'website';
+
+const sameTimes = (a: string[], b: Set<string>) => a.length === b.size && a.every((k) => b.has(k));
+
+/**
+ * Whether a reading that differs from our times needs a person: not when those exact times were
+ * already checked, or are already waiting to be; otherwise published automatically when nothing
+ * blocks it (bulletins only), else opened for review.
+ */
+export function reviewFor(input: {
+  differs: boolean;
+  keys: Set<string>;
+  reviewed: { keys: string[]; decision: string | null } | null;
+  waiting: string[] | null;
+  blocker: string | null;
+  source: ReadingSource;
+}): { review: Review; reason: string | null } {
+  if (!input.differs) return { review: 'none', reason: null };
+  if (input.reviewed && sameTimes(input.reviewed.keys, input.keys)) {
+    return { review: 'none', reason: `Same times as already checked (${input.reviewed.decision === 'approved' ? 'published' : 'our times kept'}).` };
+  }
+  if (input.waiting && sameTimes(input.waiting, input.keys)) return { review: 'none', reason: 'Same times as the check already waiting.' };
+  if (input.source === 'website') return { review: 'open', reason: 'Times from a web page are always checked by a person.' };
+  return input.blocker ? { review: 'open', reason: input.blocker } : { review: 'auto_published', reason: null };
+}
 
 export interface ReadingResult {
   outcome: Decision['outcome'] | 'unreadable';
@@ -126,19 +155,20 @@ export async function rememberReading(
   parish: ParishForReading,
   bulletin: BulletinForReading,
   towns: string[],
-  opts: { dryRun?: boolean } = {},
+  opts: { dryRun?: boolean; source?: ReadingSource } = {},
 ): Promise<ReadingResult> {
+  const source = opts.source ?? 'bulletin';
   const log = async (r: ReadingResult, items: DetailItem[] = []) => {
     if (opts.dryRun) return r;
     if (r.review === 'open' || r.review === 'auto_published') {
       // A newer reading replaces any still waiting.
-      await sql`delete from reading_page where reading_id in (select id from bulletin_reading where parish_id = ${parish.id} and review = 'open')`;
-      await sql`update bulletin_reading set review = 'superseded' where parish_id = ${parish.id} and review = 'open'`;
+      await sql`delete from reading_page where reading_id in (select id from bulletin_reading where parish_id = ${parish.id} and source = ${source} and review = 'open')`;
+      await sql`update bulletin_reading set review = 'superseded' where parish_id = ${parish.id} and source = ${source} and review = 'open'`;
     }
     const [row] = await sql<{ id: number }[]>`
-      insert into bulletin_reading (parish_id, bulletin_id, url, bulletin_date, outcome, read_from, keys, added, removed, confirmed,
+      insert into bulletin_reading (parish_id, source, bulletin_id, url, bulletin_date, outcome, read_from, keys, added, removed, confirmed,
                                     block_hash, details, review, auto_reason)
-      values (${parish.id}, ${bulletin.id}, ${bulletin.url}, ${bulletin.date}, ${r.outcome}, ${r.reading?.from ?? null},
+      values (${parish.id}, ${source}, ${bulletin.id}, ${bulletin.url}, ${bulletin.date}, ${r.outcome}, ${r.reading?.from ?? null},
               ${[...(r.reading?.keys ?? [])].sort()}, ${r.decision?.added ?? []}, ${r.decision?.removed ?? []}, ${r.confirmed},
               ${r.reading?.hash ?? null}, ${r.reading ? sql.json({ block: r.reading.block, items: items as never }) : null},
               ${r.review}, ${r.reason})
@@ -167,23 +197,24 @@ export async function rememberReading(
   const result = readSchedule(bulletin.pages, { parishName: parish.name, city: parish.city, towns });
   const reading = readingOf(result);
   const items = reading.from ? details(result, reading, bulletin.boxes) : [];
-  const [remembered] = await sql<{ hash: string; keys: string[]; trusted: boolean; streak: number; dismissed_hash: string | null }[]>`
-    select block_hash as hash, keys, trusted, streak, dismissed_hash from reader_profile where parish_id = ${parish.id}`;
+  const [remembered] = await sql<{ hash: string; keys: string[]; trusted: boolean; streak: number; reviewed_keys: string[] | null; reviewed_decision: string | null }[]>`
+    select block_hash as hash, keys, trusted, streak, reviewed_keys, reviewed_decision
+    from reader_profile where parish_id = ${parish.id} and source = ${source}`;
+  const [waiting] = await sql<{ keys: string[] }[]>`
+    select keys from bulletin_reading where parish_id = ${parish.id} and source = ${source} and review = 'open'
+    order by read_at desc limit 1`;
   let services = await storedServices(sql, parish.id);
   const decision = decide(reading, remembered ?? null, keysOnFile(services));
 
   // Review or publish the differences.
-  let review: Review = 'none';
-  let reason: string | null = null;
+  const differs = decision.added.length > 0 || decision.removed.length > 0;
+  let { review, reason } = reviewFor({
+    differs, keys: reading.keys, source,
+    reviewed: remembered?.reviewed_keys ? { keys: remembered.reviewed_keys, decision: remembered.reviewed_decision } : null,
+    waiting: waiting?.keys ?? null,
+    blocker: differs ? autoPublishBlocker(reading, decision, result, remembered ?? null, services) : null,
+  });
   let changed = false;
-  if (decision.added.length || decision.removed.length) {
-    if (remembered?.dismissed_hash && remembered.dismissed_hash === reading.hash) {
-      reason = 'An admin already kept our times for this same schedule.';
-    } else {
-      reason = autoPublishBlocker(reading, decision, result, remembered ?? null, services);
-      review = reason ? 'open' : 'auto_published';
-    }
-  }
 
   if (review === 'auto_published' && !opts.dryRun) {
     const additions: Addition[] = decision.added.map((key) => {
@@ -221,25 +252,26 @@ export async function rememberReading(
     const trusted = review === 'auto_published' ? true : decision.trusted;
     const streak = review === 'auto_published' ? (remembered?.streak ?? 0) + 1 : decision.streak;
     await sql`
-      insert into reader_profile (parish_id, block_hash, block, keys, read_from, trusted, streak, bulletin_id, source_url, bulletin_date)
-      values (${parish.id}, ${reading.hash}, ${reading.block.join('\n')}, ${[...reading.keys].sort()}, ${reading.from},
+      insert into reader_profile (parish_id, source, block_hash, block, keys, read_from, trusted, streak, bulletin_id, source_url, bulletin_date)
+      values (${parish.id}, ${source}, ${reading.hash}, ${reading.block.join('\n')}, ${[...reading.keys].sort()}, ${reading.from},
               ${trusted}, ${streak}, ${bulletin.id}, ${bulletin.url}, ${bulletin.date})
-      on conflict (parish_id) do update set
+      on conflict (parish_id, source) do update set
         learned_at = case when reader_profile.block_hash = excluded.block_hash then reader_profile.learned_at else now() end,
         block_hash = excluded.block_hash, block = excluded.block, keys = excluded.keys, read_from = excluded.read_from,
         trusted = excluded.trusted, streak = excluded.streak, bulletin_id = excluded.bulletin_id,
         source_url = excluded.source_url, bulletin_date = excluded.bulletin_date, last_read_at = now()`;
     if (ids.length) {
       await sql`
-        update service set last_verified_at = now(), source_type = 'bulletin',
+        update service set last_verified_at = now(), source_type = ${source}::source_type,
                source_date = coalesce(${bulletin.date}::date, current_date), source_url = ${bulletin.url}
         where id = any(${ids}::uuid[])`;
+      const what = source === 'website' ? 'the parish website' : 'the bulletin';
       const note = changed
-        ? `Updated automatically from the bulletin: ${[...decision.added, ...decision.removed.map((r) => `no longer ${r}`)].join('; ')}.`
-        : `Read automatically from the bulletin (${decision.outcome === 'same_as_before' ? 'same schedule as before' : 'matches our times'}).`;
+        ? `Updated automatically from ${what}: ${[...decision.added, ...decision.removed.map((r) => `no longer ${r}`)].join('; ')}.`
+        : `Read automatically from ${what} (${decision.outcome === 'same_as_before' ? 'same schedule as before' : 'matches our times'}).`;
       await sql`
         insert into verification (parish_id, source_type, source_url, source_date, outcome, notes)
-        values (${parish.id}, 'bulletin', ${bulletin.url}, ${bulletin.date}, ${changed ? 'updated' : 'unchanged'}, ${note})`;
+        values (${parish.id}, ${source}::source_type, ${bulletin.url}, ${bulletin.date}, ${changed ? 'updated' : 'unchanged'}, ${note})`;
     }
   }
   return log({ outcome: decision.outcome, reading, decision, confirmed: ids.length, review, reason, changed }, items);

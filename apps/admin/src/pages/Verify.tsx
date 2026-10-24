@@ -147,7 +147,7 @@ export function Verify() {
     setError(null);
     try {
       must(await supabase.rpc('admin_review_reading', { p_reading_id: reading.id, p_decision: 'dismissed', p_note: note || null }));
-      await goNext(`${reading.parish?.name}: kept our times. The same schedule won’t be raised again.`);
+      await goNext(`${reading.parish?.name}: kept our times. The same times won’t be raised again.`);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);

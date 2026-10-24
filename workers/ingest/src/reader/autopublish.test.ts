@@ -1,6 +1,6 @@
 import { decide, readingOf, readSchedule } from '@parish/reader';
 import { describe, expect, it } from 'vitest';
-import { autoPublishBlocker } from './memory.js';
+import { autoPublishBlocker, reviewFor } from './memory.js';
 import { keysOnFile, type StoredService } from './records.js';
 
 const svc = (type: string, byday: string, start: string, source_type = 'bulletin'): StoredService => ({
@@ -40,5 +40,30 @@ describe('publishing a bulletin change without a person', () => {
   });
   it('not from Mass intentions', () => {
     expect(check(['MASS INTENTIONS', 'Saturday Oct 24', '5:30 pm John Smith †', 'Sunday Oct 25', '9:00 am For the people', '11:00 am Mary Jones †'])).toMatch(/intentions/);
+  });
+});
+
+describe('when a check is needed', () => {
+  const keys = new Set(['MASS SA 17:30', 'MASS SU 09:00']);
+  const base = { differs: true, keys, reviewed: null, waiting: null, blocker: 'The reader hasn’t yet read this parish correctly two weeks running.', source: 'bulletin' as const };
+  it('a difference nobody has looked at: a check', () => {
+    expect(reviewFor(base)).toEqual({ review: 'open', reason: base.blocker });
+  });
+  it('the same times a person already checked: no new check, whatever the wording around them', () => {
+    expect(reviewFor({ ...base, reviewed: { keys: ['MASS SU 09:00', 'MASS SA 17:30'], decision: 'dismissed' } }).review).toBe('none');
+    expect(reviewFor({ ...base, reviewed: { keys: ['MASS SU 09:00', 'MASS SA 17:30'], decision: 'approved' } }).reason).toMatch(/published/);
+  });
+  it('but different times than were checked: a new check', () => {
+    expect(reviewFor({ ...base, reviewed: { keys: ['MASS SU 09:00', 'MASS SA 17:00'], decision: 'dismissed' } }).review).toBe('open');
+  });
+  it('the same times as a check still waiting: no second check', () => {
+    expect(reviewFor({ ...base, waiting: ['MASS SA 17:30', 'MASS SU 09:00'] })).toEqual({ review: 'none', reason: 'Same times as the check already waiting.' });
+  });
+  it('nothing different: nothing to check', () => {
+    expect(reviewFor({ ...base, differs: false }).review).toBe('none');
+  });
+  it('web pages always go to a person; bulletins publish themselves when nothing blocks them', () => {
+    expect(reviewFor({ ...base, blocker: null, source: 'website' }).review).toBe('open');
+    expect(reviewFor({ ...base, blocker: null }).review).toBe('auto_published');
   });
 });

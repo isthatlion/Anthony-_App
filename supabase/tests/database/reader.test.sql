@@ -53,7 +53,7 @@ select is((select trusted from reader_profile where parish_id = '00000000-0000-0
 select is((select count(*)::int from reading_page where reading_id = 900001), 0, 'the pictures are dropped once decided');
 select throws_ok($$select admin_review_reading(900001, 'dismissed')$$, '22023', null, 'a reading is decided once');
 select lives_ok($$select admin_review_reading(900002, 'dismissed', 'Our times are right')$$, 'admin keeps our times');
-select is((select dismissed_hash from reader_profile where parish_id = '00000000-0000-0000-0000-0000000f3001'), 'h3', 'the dismissed schedule is remembered so it stays quiet');
+select is((select reviewed_keys from reader_profile where parish_id = '00000000-0000-0000-0000-0000000f3001'), '{"MASS SU 11:00"}'::text[], 'the checked times are remembered so the same times stay quiet');
 
 select * from finish();
 rollback;
