@@ -11,3 +11,6 @@ supabase/.branches/
 # Local Netlify folder
 .netlify
 reports/
+
+# Local practice bulletins for the reader (third-party documents; never committed)
+corpus/
