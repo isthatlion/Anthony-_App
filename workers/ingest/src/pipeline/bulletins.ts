@@ -4,6 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import { bulletinCandidates, fillPattern } from '@parish/shared/sources';
+import { readPdf } from '@parish/reader/pdf';
 import { extractText, getDocumentProxy } from 'unpdf';
 import type { PoliteFetcher } from '../fetcher.js';
 import { readBulletinDate } from './bulletin-date.js';
@@ -29,8 +30,10 @@ export interface Found {
   dateConfirmed: boolean;
   etag: string | null;
   lastModified: string | null;
-  /** Plain text of the bulletin (for phase 2's reader); null when unchanged. */
+  /** Plain text of the bulletin; null when unchanged. */
   text: string | null;
+  /** The bulletin's lines page by page, for the schedule reader; absent when unchanged or scanned. */
+  lines?: string[][] | null;
 }
 
 /** Below this many characters of text per page, a PDF is treated as a scan (images of pages). */
@@ -82,7 +85,16 @@ async function analyse(
       forSunday = other;
     }
   }
+  let lines: string[][] | null = null;
+  if (!scanned) {
+    try {
+      lines = (await readPdf(new Uint8Array(body))).pages;
+    } catch {
+      lines = null;
+    }
+  }
   return {
+    lines,
     url, sunday: forSunday, unchanged: false, hash, format: scanned ? 'pdf_scanned' : 'pdf',
     bytes: body.byteLength, pages: pages || null, textChars: text.length, bulletinDate: date.date,
     dateConfirmed: date.confirmed, etag, lastModified, text,

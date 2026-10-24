@@ -12,7 +12,8 @@
     "pipeline": "tsx src/pipeline/weekly.ts",
     "reader:corpus": "tsx src/reader/corpus.ts",
     "reader:grade": "tsx src/reader/grade.ts",
-    "reader:show": "tsx src/reader/show.ts"
+    "reader:show": "tsx src/reader/show.ts",
+    "reader:learn": "tsx src/reader/learn.ts"
   },
   "dependencies": {
     "@parish/shared": "*",

@@ -3,7 +3,10 @@
  *   1. check each stored link (status, redirects, still this parish?) and fix simple cases;
  *   2. find the newest bulletin through its platform adapter, confirm its printed date, and
  *      remember it (skipping files we've already seen);
- *   3. update the parish's source profile (platform, format, posting day, rediscovery needed?).
+ *   3. update the parish's source profile (platform, format, posting day, rediscovery needed?);
+ *   4. read a new, current bulletin's schedule and compare it with the reader's memory and our
+ *      times: an unchanged or matching schedule marks our times as checked against it; a
+ *      different one is listed for review (reader/memory.ts).
  * One parish failing never stops the run. Ends with a summary report (Markdown), stored on the
  * run and written to reports/.
  *
@@ -19,6 +22,7 @@ import { PoliteFetcher } from '../fetcher.js';
 import { adapterFor, platformOf, type SourceRow } from './adapters/index.js';
 import { findByListing, findByPattern, type Found } from './bulletins.js';
 import { checkLink, type ParishFacts } from './health.js';
+import { rememberReading } from '../reader/memory.js';
 
 interface ParishRow extends ParishFacts {
   id: string;
@@ -43,6 +47,9 @@ export interface Totals {
   links: Record<string, number>;
   bulletins: Record<string, number>;
   rediscover: number;
+  /** Schedule readings by outcome, and how many times on file they confirmed. */
+  reading?: Record<string, number>;
+  confirmed?: number;
 }
 
 function localDate(timezone: string, now: Date): string {
@@ -88,7 +95,8 @@ export async function runWeekly(
   }
   const [run] = await sql<{ id: number }[]>`insert into pipeline_run (kind) values (${opts.recheckDates ? 'recheck' : 'weekly'}) returning id`;
   const runId = run!.id;
-  const totals: Totals = { parishes: parishes.length, failed: 0, links: {}, bulletins: {}, rediscover: 0 };
+  const totals: Totals = { parishes: parishes.length, failed: 0, links: {}, bulletins: {}, rediscover: 0, reading: {}, confirmed: 0 };
+  const towns = (await sql<{ city: string }[]>`select distinct city from parish`).map((r) => r.city);
   const bump = (bag: Record<string, number>, key: string) => (bag[key] = (bag[key] ?? 0) + 1);
   const event = (parishId: string, step: string, outcome: Outcome, message: string | null, detail: object | null = null) =>
     sql`insert into pipeline_event (run_id, parish_id, step, outcome, message, detail)
@@ -227,6 +235,26 @@ export async function runWeekly(
         { url: found.url, pages: found.pages, format: found.format, printed: found.bulletinDate });
     }
 
+    // 4. Read the schedule of a new bulletin that is this week's (not an old one still posted).
+    if (!found.unchanged && (found.dateConfirmed || (!viaListing && !found.bulletinDate))) {
+      const r = await sql.begin((tx) => rememberReading(tx, p, {
+        id: bulletinId, url: found.url, date: found.bulletinDate ?? found.sunday,
+        pages: found.format === 'pdf_scanned' ? null : found.lines ?? null,
+      }, towns));
+      bump(totals.reading!, r.outcome);
+      totals.confirmed! += r.confirmed;
+      const d = r.decision;
+      const message = {
+        same_as_before: `Schedule unchanged in this week's bulletin${r.confirmed ? `: ${r.confirmed} times confirmed` : ''}.`,
+        agrees: `This week's bulletin matches our times${r.confirmed ? `: ${r.confirmed} times confirmed` : ''}.`,
+        differs: `This week's bulletin differs from our times. In the bulletin, not on file: ${d?.added.join('; ') || 'none'}. On file, not in the bulletin: ${d?.removed.join('; ') || 'none'}.`,
+        nothing_found: "No schedule could be read from this week's bulletin.",
+        unreadable: "This week's bulletin is scanned (pictures only): not read.",
+      }[r.outcome];
+      await event(p.id, 'read', r.outcome === 'differs' ? 'attention' : r.outcome === 'unreadable' || r.outcome === 'nothing_found' ? 'skipped' : 'ok', message,
+        { added: d?.added ?? [], removed: d?.removed ?? [], confirmed: r.confirmed });
+    }
+
     // A pattern that just produced a correctly dated bulletin is confirmed.
     const confirmed = found.unchanged || found.dateConfirmed;
     await sql`update parish_source set health = 'ok', health_note = null, health_checked_at = now(), last_checked_at = now(),
@@ -273,7 +301,10 @@ export async function runWeekly(
 export async function buildReport(sql: Sql, runId: number, totals: Totals, now: Date): Promise<string> {
   const attention = await sql<{ name: string; step: string; message: string }[]>`
     select p.name, e.step, e.message from pipeline_event e join parish p on p.id = e.parish_id
-    where e.run_id = ${runId} and e.outcome in ('attention', 'failed') order by e.step, p.name`;
+    where e.run_id = ${runId} and e.outcome in ('attention', 'failed') and e.step <> 'read' order by e.step, p.name`;
+  const differs = await sql<{ name: string; message: string }[]>`
+    select p.name, e.message from pipeline_event e join parish p on p.id = e.parish_id
+    where e.run_id = ${runId} and e.step = 'read' and e.outcome = 'attention' order by p.name`;
   const fixed = await sql<{ name: string; message: string }[]>`
     select p.name, e.message from pipeline_event e join parish p on p.id = e.parish_id
     where e.run_id = ${runId} and e.outcome = 'fixed' order by p.name`;
@@ -298,6 +329,18 @@ export async function buildReport(sql: Sql, runId: number, totals: Totals, now: 
     `- Broken: ${n(totals.links, 'broken')} · moved to another site: ${n(totals.links, 'moved')} · no longer about the parish: ${n(totals.links, 'not_parish')}`,
     '',
   ];
+  if (totals.reading) {
+    const r = totals.reading;
+    lines.push(
+      '## Reading the schedules',
+      `- Unchanged since last time: ${n(r, 'same_as_before')} · matches our times: ${n(r, 'agrees')}`,
+      `- Differs from our times (see below): ${n(r, 'differs')}`,
+      `- Nothing readable: ${n(r, 'nothing_found')} · scanned, not read: ${n(r, 'unreadable')}`,
+      `- Times on file confirmed against this week's bulletin: ${totals.confirmed ?? 0}`,
+      '',
+    );
+    if (differs.length) lines.push('### Bulletins that differ from our times', ...differs.map((d) => `- **${d.name}**: ${d.message}`), '');
+  }
   if (fixed.length) lines.push('## Fixed automatically', ...fixed.map((f) => `- ${f.name}: ${f.message}`), '');
   lines.push('## Needs your review', ...(attention.length ? attention.map((a) => `- **${a.name}** (${a.step}): ${a.message}`) : ['- Nothing.']), '');
   return lines.join('\n');
