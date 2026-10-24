@@ -35,6 +35,8 @@ export interface BulletinForReading {
   boxes?: Box[][] | null;
   /** The PDF itself: its schedule pages are kept for review. */
   pdf?: Uint8Array | null;
+  /** A web page's lines, kept with the reading so the verification page can show them. */
+  pageLines?: string[] | null;
 }
 
 export type Review = 'none' | 'open' | 'auto_published';
@@ -170,7 +172,7 @@ export async function rememberReading(
                                     block_hash, details, review, auto_reason)
       values (${parish.id}, ${source}, ${bulletin.id}, ${bulletin.url}, ${bulletin.date}, ${r.outcome}, ${r.reading?.from ?? null},
               ${[...(r.reading?.keys ?? [])].sort()}, ${r.decision?.added ?? []}, ${r.decision?.removed ?? []}, ${r.confirmed},
-              ${r.reading?.hash ?? null}, ${r.reading ? sql.json({ block: r.reading.block, items: items as never }) : null},
+              ${r.reading?.hash ?? null}, ${r.reading ? sql.json({ block: r.reading.block, items: items as never, ...(bulletin.pageLines ? { page: bulletin.pageLines } : {}) }) : null},
               ${r.review}, ${r.reason})
       returning id`;
     if (r.review === 'open' && bulletin.pdf && items.length) {

@@ -106,6 +106,10 @@ describe('lessons from real bulletins', () => {
       ['MASS TH 09:15', 'MASS TU 09:15', 'MASS WE 09:15']);
   });
 
+  it('common typos in day names ("Satruday", "Thrusday")', () => {
+    expect(keys(['Mass Times', 'Tuesday, Thrusday and Satruday - 9:00am'])).toEqual(['MASS SA 09:00', 'MASS TH 09:00', 'MASS TU 09:00']);
+  });
+
   it('small caps and rotated pages come out as whole words on the right lines', () => {
     const item = (str: string, x: number, y: number, w: number, h = 10) => ({ str, x, y, w, h });
     expect(linesFromItems([item('S', 0, 100, 7, 12), item(' ', 7, 100, 0), item('UNDAY', 7, 100, 30, 9), item('Saturday: 5:00 pm', 0, 85, 80)]))

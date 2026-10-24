@@ -43,6 +43,7 @@ export function Verify() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [wholePage, setWholePage] = useState(false);
   const viewer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -109,10 +110,12 @@ export function Verify() {
     return { all, strong };
   }, [reading, rows, selected]);
 
-  // Bring the selected line into view in the bulletin.
+  // Bring the selected line into view in the bulletin (or web page).
   useEffect(() => {
-    const el = viewer.current?.querySelector<HTMLElement>('.mark.strong');
-    if (el && viewer.current) viewer.current.scrollTo({ top: el.offsetTop + (el.offsetParent as HTMLElement).offsetTop - 120, behavior: 'smooth' });
+    const box = viewer.current;
+    const el = box?.querySelector<HTMLElement>('.strong');
+    if (!el || !box) return;
+    box.scrollTo({ top: box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 120, behavior: 'smooth' });
   }, [highlight]);
 
   const toggle = (key: string) => setChecked((c) => { const n = new Set(c); if (n.has(key)) n.delete(key); else n.add(key); return n; });
@@ -169,13 +172,18 @@ export function Verify() {
         <div>
           <h1 style={{ marginBottom: 4 }}>{reading.parish?.name}</h1>
           <div className="small muted">
-            {reading.parish?.city} · bulletin of {reading.bulletin_date ? formatDate(reading.bulletin_date) : '(date not printed)'} ·{' '}
+            {reading.parish?.city} · {reading.source === 'website'
+              ? `the parish’s web page, read ${reading.bulletin_date ? formatDate(reading.bulletin_date) : ''}`
+              : `bulletin of ${reading.bulletin_date ? formatDate(reading.bulletin_date) : '(date not printed)'}`} ·{' '}
             {reading.url && <a href={reading.url} target="_blank" rel="noreferrer">open the original ↗</a>} ·{' '}
             <Link to={`/parish/${reading.parish_id}`}>parish page</Link>
           </div>
         </div>
         {!open && <div className="banner">{reading.review === 'approved' ? 'Published' : reading.review === 'dismissed' ? 'Kept our times' : reading.review === 'auto_published' ? 'Published automatically' : 'Replaced by a newer bulletin'}{reading.review_note ? `: ${reading.review_note}` : '.'}</div>}
         {open && reading.auto_reason && <p className="small muted" style={{ margin: 0 }}>Not published automatically: {reading.auto_reason}</p>}
+        {reading.source === 'website' && (
+          <div className="banner warn small">Read from the parish’s web page (its bulletin couldn’t be read). Web pages are sometimes left out of date.</div>
+        )}
         {reading.read_from === 'intentions' && (
           <div className="banner warn small">Read from this week’s Mass intentions: one-off Masses (funerals, feasts) can appear, and Masses with no intention can be missing.</div>
         )}
@@ -237,7 +245,26 @@ export function Verify() {
       </div>
 
       <div className="verify-right" ref={viewer} aria-label="The bulletin">
-        {pictures === null ? <p className="muted" style={{ padding: 16 }}>Loading the bulletin…</p> : pictures.length === 0 ? (
+        {reading.details?.page ? (() => {
+          // The part of the page around the schedule (site menus and footers left out), unless asked for all of it.
+          const page = reading.details.page;
+          const used = (reading.details.items ?? []).map((it) => it.line);
+          const from = wholePage || !used.length ? 0 : Math.max(0, Math.min(...used) - 12);
+          const to = wholePage || !used.length ? page.length : Math.min(page.length, Math.max(...used) + 12);
+          return (
+            <div className="verify-text">
+              <div className="small muted verify-page-label">The parish’s web page, as the reader saw it</div>
+              {from > 0 && <button className="quiet small" onClick={() => setWholePage(true)}>Show the whole page</button>}
+              {page.slice(from, to).map((text, n) => {
+                const k = `1:${from + n + 1}`;
+                return (
+                  <div key={k} className={`verify-textline${highlight.all.has(k) ? ' hl' : ''}${highlight.strong.has(k) ? ' strong' : ''}`}>{text}</div>
+                );
+              })}
+              {to < page.length && !wholePage && <button className="quiet small" onClick={() => setWholePage(true)}>Show the whole page</button>}
+            </div>
+          );
+        })() : pictures === null ? <p className="muted" style={{ padding: 16 }}>Loading the bulletin…</p> : pictures.length === 0 ? (
           reading.url ? <iframe title="Bulletin" src={`${reading.url}#page=${reading.details?.items?.[0]?.page ?? 1}`} className="verify-frame" /> :
             <p className="muted" style={{ padding: 16 }}>No copy of this bulletin was kept.</p>
         ) : (

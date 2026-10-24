@@ -28,7 +28,7 @@ export function Readings() {
     setRows(null);
     const q = supabase
       .from('bulletin_reading')
-      .select('id, parish_id, url, bulletin_date, read_at, outcome, read_from, keys, added, removed, review, auto_reason, review_note, reviewed_at, parish(name, city, timezone)')
+      .select('id, parish_id, source, url, bulletin_date, read_at, outcome, read_from, keys, added, removed, review, auto_reason, review_note, reviewed_at, parish(name, city, timezone)')
       .order(tab === 'open' ? 'read_at' : 'reviewed_at', { ascending: tab === 'open', nullsFirst: false })
       .limit(tab === 'open' ? 500 : 100);
     void (tab === 'reviewed' ? q.in('review', ['approved', 'dismissed']) : q.eq('review', tab))
@@ -54,7 +54,7 @@ export function Readings() {
             {tab !== 'open' && r.review_note && <div className="small">Note: {r.review_note}</div>}
           </div>
           <div className="stack" style={{ justifyItems: 'end', gap: 4 }}>
-            <span className="small muted">Bulletin {when(r.bulletin_date)}</span>
+            <span className="small muted">{r.source === 'website' ? `Web page, read ${when(r.bulletin_date)}` : `Bulletin ${when(r.bulletin_date)}`}</span>
             {r.read_from === 'intentions' && <span className="pill">From Mass intentions</span>}
             {tab === 'reviewed' && <span className={`pill ${r.review === 'approved' ? 'ok' : ''}`}>{r.review === 'approved' ? 'Published' : 'Kept our times'}</span>}
           </div>
@@ -70,7 +70,7 @@ export function Readings() {
         <div>
           <h1>Bulletin checks</h1>
           <p className="muted" style={{ margin: 0 }}>
-            Bulletins whose times differ from ours. Open one to compare it with the bulletin page and publish the right times.
+            Bulletins (and, for parishes without a readable bulletin, their web pages) whose times differ from ours. Open one to compare it with the page and publish the right times.
           </p>
         </div>
       </div>

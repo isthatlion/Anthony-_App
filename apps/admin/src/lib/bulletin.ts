@@ -30,7 +30,9 @@ export interface ReadingRow {
   auto_reason: string | null;
   review_note: string | null;
   reviewed_at: string | null;
-  details: { block: string[]; items?: ReadingItem[] } | null;
+  details: { block: string[]; items?: ReadingItem[]; page?: string[] } | null;
+  /** Read from the weekly bulletin, or from the parish's Mass times web page. */
+  source?: 'bulletin' | 'website';
   parish?: { name: string; city: string; timezone: string };
 }
 

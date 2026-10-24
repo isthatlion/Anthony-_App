@@ -237,6 +237,14 @@ export function readSchedule(pages: string[][], opts: ReadOptions = {}): ReadRes
       const lineType = typeOf(core) ?? typeOf(plain) ?? (rel.length && /\b(confess|reconcil)/.test(s) ? 'CONFESSION' : null);
       const stop = NOT_SCHEDULE.test(s);
 
+      // "(ONLY the first Saturday of the month.)" under a time: that time is monthly, not weekly.
+      if (previous && previous.line === i - 1 && !times.length && /^\(.*\)\.?$/.test(s)
+        && (days.some((d) => d.monthly) || /\b(of (the|each|every) month|monthly)\b/.test(s))) {
+        const monthly = days.find((d) => d.monthly)?.monthly ?? '?';
+        for (const it of previous.items) it.monthly = monthly;
+        previous = null;
+        return;
+      }
       // A short label under a line of times: a town ("Keswick"), or a group's own Mass.
       if (previous && previous.line === i - 1 && !times.length && !rel.length && !days.length && words <= 4) {
         const label = previous;

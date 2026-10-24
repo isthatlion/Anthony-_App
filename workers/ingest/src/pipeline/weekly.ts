@@ -6,7 +6,9 @@
  *   3. update the parish's source profile (platform, format, posting day, rediscovery needed?);
  *   4. read a new, current bulletin's schedule and compare it with the reader's memory and our
  *      times: an unchanged or matching schedule marks our times as checked against it; a
- *      different one is listed for review (reader/memory.ts).
+ *      different one is listed for review (reader/memory.ts);
+ *   5. for parishes with no bulletin read in two weeks, read the parish's Mass times web page
+ *      instead (reader/website.ts); its differences always go to a person.
  * One parish failing never stops the run. Ends with a summary report (Markdown), stored on the
  * run and written to reports/.
  *
@@ -24,6 +26,7 @@ import { findByListing, findByPattern, type Found } from './bulletins.js';
 import { checkLink, type ParishFacts } from './health.js';
 import { rememberReading } from '../reader/memory.js';
 import { regenerateParish } from '../occurrences.js';
+import { readWebsite } from '../reader/website.js';
 
 interface ParishRow extends ParishFacts {
   id: string;
@@ -51,6 +54,8 @@ export interface Totals {
   /** Schedule readings by outcome, and how many times on file they confirmed. */
   reading?: Record<string, number>;
   confirmed?: number;
+  /** Web page readings (step 5) by outcome. */
+  web?: Record<string, number>;
 }
 
 function localDate(timezone: string, now: Date): string {
@@ -96,7 +101,7 @@ export async function runWeekly(
   }
   const [run] = await sql<{ id: number }[]>`insert into pipeline_run (kind) values (${opts.recheckDates ? 'recheck' : 'weekly'}) returning id`;
   const runId = run!.id;
-  const totals: Totals = { parishes: parishes.length, failed: 0, links: {}, bulletins: {}, rediscover: 0, reading: {}, confirmed: 0 };
+  const totals: Totals = { parishes: parishes.length, failed: 0, links: {}, bulletins: {}, rediscover: 0, reading: {}, confirmed: 0, web: {} };
   const towns = (await sql<{ city: string }[]>`select distinct city from parish`).map((r) => r.city);
   const bump = (bag: Record<string, number>, key: string) => (bag[key] = (bag[key] ?? 0) + 1);
   const event = (parishId: string, step: string, outcome: Outcome, message: string | null, detail: object | null = null) =>
@@ -107,6 +112,7 @@ export async function runWeekly(
   for (const [i, p] of parishes.entries()) {
     try {
       await processParish(p);
+      await readWebIfNeeded(p);
       log(`  ${i + 1}/${parishes.length} ${p.name}`);
     } catch (e) {
       totals.failed++;
@@ -289,6 +295,26 @@ export async function runWeekly(
         needs_rediscovery = excluded.needs_rediscovery, rediscovery_reason = excluded.rediscovery_reason, updated_at = now()`;
   }
 
+  // 5. No bulletin read in two weeks: the parish's Mass times web page instead.
+  async function readWebIfNeeded(p: ParishRow) {
+    const [recent] = await sql`select 1 from reader_profile where parish_id = ${p.id} and source = 'bulletin' and last_read_at > now() - interval '14 days'`;
+    if (recent) return;
+    const r = await readWebsite(sql, fetcher, p, towns);
+    if (!r) {
+      bump(totals.web!, 'no_page');
+      return;
+    }
+    bump(totals.web!, r.review === 'open' ? 'to_check' : r.outcome);
+    totals.confirmed! += r.confirmed;
+    if (r.changed) await regenerateParish(sql, p.id, p.timezone);
+    const d = r.decision;
+    await event(p.id, 'web', r.review === 'open' ? 'attention' : r.outcome === 'nothing_found' ? 'skipped' : 'ok',
+      r.review === 'open'
+        ? `The parish's web page differs from our times (waiting for review). On the page, not on file: ${d?.added.join('; ') || 'none'}. On file, not on the page: ${d?.removed.join('; ') || 'none'}.`
+        : r.outcome === 'nothing_found' ? 'No schedule on the parish’s web page.' : `The parish's web page matches our times${r.confirmed ? `: ${r.confirmed} times confirmed` : ''}.`,
+      { url: r.url });
+  }
+
   async function markRediscovery(p: ParishRow, reason: string) {
     totals.rediscover++;
     await sql`insert into source_profile (parish_id, needs_rediscovery, rediscovery_reason) values (${p.id}, true, ${reason})
@@ -305,7 +331,7 @@ export async function runWeekly(
 export async function buildReport(sql: Sql, runId: number, totals: Totals, now: Date): Promise<string> {
   const attention = await sql<{ name: string; step: string; message: string }[]>`
     select p.name, e.step, e.message from pipeline_event e join parish p on p.id = e.parish_id
-    where e.run_id = ${runId} and e.outcome in ('attention', 'failed') and e.step <> 'read' order by e.step, p.name`;
+    where e.run_id = ${runId} and e.outcome in ('attention', 'failed') and e.step not in ('read', 'web') order by e.step, p.name`;
   const differs = await sql<{ name: string; message: string }[]>`
     select p.name, e.message from pipeline_event e join parish p on p.id = e.parish_id
     where e.run_id = ${runId} and e.step = 'read' and e.outcome = 'attention' order by p.name`;
@@ -344,6 +370,15 @@ export async function buildReport(sql: Sql, runId: number, totals: Totals, now: 
       '',
     );
     if (differs.length) lines.push('### Bulletins that differ from our times', ...differs.map((d) => `- **${d.name}**: ${d.message}`), '');
+  }
+  if (totals.web && Object.keys(totals.web).length) {
+    const w = totals.web;
+    lines.push(
+      '## Parish web pages (no readable bulletin)',
+      `- Matches our times: ${n(w, 'agrees') + n(w, 'same_as_before')} · waiting for review: ${n(w, 'to_check')}`,
+      `- No schedule on the page: ${n(w, 'nothing_found')} · no page found: ${n(w, 'no_page')}`,
+      '',
+    );
   }
   if (fixed.length) lines.push('## Fixed automatically', ...fixed.map((f) => `- ${f.name}: ${f.message}`), '');
   lines.push('## Needs your review', ...(attention.length ? attention.map((a) => `- **${a.name}** (${a.step}): ${a.message}`) : ['- Nothing.']), '');

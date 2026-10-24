@@ -30,7 +30,13 @@ export function normalize(line: string): string {
 // ---------------------------------------------------------------------------------------------
 // Days
 
-// English, then French, Spanish, Portuguese, Italian and Polish (bulletins of language parishes).
+// English (with the common typos parish pages contain: "Satruday", "Thrusday"…), then French,
+// Spanish, Portuguese, Italian and Polish (bulletins of language parishes).
+const TYPOS: Record<string, Day> = {
+  monady: 'MO', mondy: 'MO', tusday: 'TU', tuseday: 'TU', teusday: 'TU', wedensday: 'WE', wednsday: 'WE', wenesday: 'WE',
+  wendesday: 'WE', wedsday: 'WE', thrusday: 'TH', thurday: 'TH', thursay: 'TH', firday: 'FR', fridy: 'FR', frday: 'FR',
+  satruday: 'SA', saturdy: 'SA', satuday: 'SA', saterday: 'SA', satureday: 'SA', sunady: 'SU', sundy: 'SU', snuday: 'SU',
+};
 const DAY_WORDS: [RegExp, Day][] = [
   [/^(mon(day)?s?|lundis?|lunes|segunda(-feira)?|luned[iì]|poniedzia[lł]ek)$/, 'MO'],
   [/^(tue(s(day)?)?s?|mardis?|martes|ter[cç]a(-feira)?|marted[iì]|wtorek)$/, 'TU'],
@@ -41,6 +47,7 @@ const DAY_WORDS: [RegExp, Day][] = [
   [/^(sun(day)?s?|dimanches?|domingos?|domenica|niedziela)$/, 'SU'],
 ];
 const DAY_ALT =
+  `${Object.keys(TYPOS).map((t) => `${t}s?`).join('|')}|` +
   'mon(?:day)?s?|tue(?:s(?:day)?)?s?|wed(?:nesday)?s?|thu(?:r(?:s(?:day)?)?)?s?|fri(?:day)?s?|sat(?:urday)?s?|sun(?:day)?s?' +
   '|lundis?|mardis?|mercredis?|jeudis?|vendredis?|samedis?|dimanches?' +
   '|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?' +
@@ -50,6 +57,8 @@ const DAY_ALT =
 
 export function dayOf(word: string): Day | null {
   const w = word.replace(/\.$/, '');
+  const typo = TYPOS[w.replace(/s$/, '')];
+  if (typo) return typo;
   for (const [re, d] of DAY_WORDS) if (re.test(w)) return d;
   return null;
 }

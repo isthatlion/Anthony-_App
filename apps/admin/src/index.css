@@ -195,3 +195,7 @@ button.big { font-size: 18px; padding: 14px 20px; justify-self: start; }
   .verify-right { position: static; max-height: none; order: -1; }
   .verify-actions { position: static; }
 }
+.verify-text { background: #fff; color: #222; border-radius: 6px; padding: 14px 16px; font-size: 14px; line-height: 1.45; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+.verify-textline { padding: 1px 4px; border-radius: 3px; white-space: pre-wrap; }
+.verify-textline.hl { background: rgba(255, 196, 0, 0.28); }
+.verify-textline.strong { background: rgba(255, 140, 0, 0.45); outline: 2px solid #e07800; }

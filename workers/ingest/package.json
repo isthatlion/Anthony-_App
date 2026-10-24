@@ -13,7 +13,8 @@
     "reader:corpus": "tsx src/reader/corpus.ts",
     "reader:grade": "tsx src/reader/grade.ts",
     "reader:show": "tsx src/reader/show.ts",
-    "reader:learn": "tsx src/reader/learn.ts"
+    "reader:learn": "tsx src/reader/learn.ts",
+    "reader:web": "tsx src/reader/web.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.10",
