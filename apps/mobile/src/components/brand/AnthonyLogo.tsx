@@ -1,52 +1,62 @@
-import Svg, { Ellipse, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
 import { dark, light } from '@/lib/palette';
 import { useSettings } from '@/lib/settings';
-import { MARK, WORDMARK } from './logo-geometry';
+import { HORIZONTAL, ICON, NORTH, STACKED, STAR } from './logo-geometry';
+
+type Ring = { cx: number; cy: number; r: number; stroke: number };
+const points = (list: readonly (readonly number[])[], { cx, cy, r }: Ring) => list.map(([x, y]) => `${cx + x! * r},${cy + y! * r}`).join(' ');
+
+/** The ring, the star and its gold north point. */
+function Mark({ ring, star, accent }: { ring: Ring; star: string; accent: string }) {
+  return (
+    <>
+      <Circle cx={ring.cx} cy={ring.cy} r={ring.r} fill="none" stroke={accent} strokeWidth={ring.stroke} />
+      <Polygon points={points(STAR, ring)} fill={star} />
+      <Polygon points={points(NORTH, ring)} fill={accent} />
+    </>
+  );
+}
 
 /**
- * Anthony's logo, drawn from the generated outlines (logo-geometry.ts, `npm run brand`) in the
+ * Anthony's logo, drawn from the generated shapes (logo-geometry.ts, `npm run brand`) in the
  * theme's colours. See CLAUDE.md, "Logo & brand assets".
- *  - "primary": light lettering and gold halo, for dark backgrounds
- *  - "light": navy wordmark with the deeper gold halo, for light backgrounds
- *  - "icon": the app icon (the A and halo on the navy tile), with rounded corners
+ *  - "primary": white star and name with a gold ring, for dark backgrounds
+ *  - "light": navy star and name with the deeper gold ring, for light backgrounds
+ *  - "icon": the app icon (the star in its ring on the navy tile), with rounded corners
  *  - "auto" (default): "light" in light mode, "primary" in dark mode
- * `size` is the width of the wordmark, or the width and height of the icon.
+ * `layout` puts the star beside the name ("horizontal") or above it ("stacked").
+ * `size` is the width of the logo (without the master files' padding), or the width and height of the icon.
  */
-export function AnthonyLogo({ variant = 'auto', size = 200 }: { variant?: 'auto' | 'primary' | 'light' | 'icon'; size?: number }) {
+export function AnthonyLogo({ variant = 'auto', layout = 'horizontal', size = 200 }: {
+  variant?: 'auto' | 'primary' | 'light' | 'icon';
+  layout?: 'horizontal' | 'stacked';
+  size?: number;
+}) {
   const { scheme } = useSettings();
   const v = variant === 'auto' ? (scheme === 'dark' ? 'primary' : 'light') : variant;
 
   if (v === 'icon') {
-    // Same layout as the app icon: the A is 56% of the tile's height, the A + halo centred.
-    const scale = (0.56 * 1024) / 600;
-    const tx = (1024 - MARK.width * scale) / 2;
-    const ty = (1024 - MARK.height * scale) / 2;
+    const ring = { cx: 512, cy: 512, r: ICON.r * 1024, stroke: ICON.stroke * 1024 };
     return (
       <Svg width={size} height={size} viewBox="0 0 1024 1024" accessibilityRole="image" accessibilityLabel="Anthony">
         <Rect width={1024} height={1024} rx={229} fill={light.primary} />
-        <Ellipse
-          cx={tx + MARK.halo.cx * scale} cy={ty + MARK.halo.cy * scale} rx={MARK.halo.rx * scale} ry={MARK.halo.ry * scale}
-          fill="none" stroke={dark.gold} strokeWidth={MARK.halo.stroke * scale}
-        />
-        <Path
-          d={MARK.a.d} fill={light.onPrimary}
-          transform={`translate(${tx + MARK.a.dx * scale} ${ty + MARK.a.dy * scale}) scale(${MARK.a.scale * scale})`}
-        />
+        <Mark ring={ring} star={light.onPrimary} accent={dark.gold} />
       </Svg>
     );
   }
 
+  const L = layout === 'stacked' ? STACKED : HORIZONTAL;
   const onDark = v === 'primary';
+  const ink = onDark ? light.onPrimary : light.primary;
+  // Cropped to the ink, so the logo lines up with the text around it.
+  const w = L.width - 2 * L.pad, h = L.height - 2 * L.pad;
   return (
     <Svg
-      width={size} height={(size * WORDMARK.height) / WORDMARK.width} viewBox={`0 0 ${WORDMARK.width} ${WORDMARK.height}`}
+      width={size} height={(size * h) / w} viewBox={`${L.pad} ${L.pad} ${w} ${h}`}
       accessibilityRole="image" accessibilityLabel="Anthony"
     >
-      <Ellipse
-        cx={WORDMARK.halo.cx} cy={WORDMARK.halo.cy} rx={WORDMARK.halo.rx} ry={WORDMARK.halo.ry}
-        fill="none" stroke={onDark ? dark.gold : light.goldOnLight} strokeWidth={WORDMARK.halo.stroke}
-      />
-      <Path d={WORDMARK.word.d} fill={onDark ? light.onPrimary : light.primary} transform={`translate(${WORDMARK.word.dx} ${WORDMARK.word.dy})`} />
+      <Mark ring={L.ring} star={ink} accent={onDark ? dark.gold : light.goldOnLight} />
+      <Path d={L.name} fill={ink} />
     </Svg>
   );
 }

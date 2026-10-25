@@ -38,7 +38,7 @@ export function LocationGate({
       <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
         <ScrollView contentContainerStyle={[styles.pad, { gap: space.xl, paddingTop: space.xxl }]} keyboardShouldPersistTaps="handled">
           <View style={{ gap: space.sm }}>
-            {origin ? null : <View style={{ marginBottom: space.md }}><AnthonyLogo size={200} /></View>}
+            {origin ? null : <View style={{ marginBottom: space.md }}><AnthonyLogo size={190} /></View>}
             <Text style={[type.title, { color: c.text }]} accessibilityRole="header">
               {origin ? t.location.changeTitle : t.location.welcomeTitle}
             </Text>

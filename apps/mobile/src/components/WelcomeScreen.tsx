@@ -41,7 +41,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
         accessibilityLabel={`${t.app.name}. ${t.app.tagline} ${t.welcome.prayer}`}
         accessibilityHint={t.welcome.skipHint}
       >
-        <View style={styles.logo}><AnthonyLogo size={260} /></View>
+        <View style={styles.logo}><AnthonyLogo layout="stacked" size={240} /></View>
         <Text style={[type.body, { color: c.text, fontFamily: font.bold, textAlign: 'center' }]}>{t.app.tagline}</Text>
         <Text style={[type.body, styles.prayer, { color: c.muted }]}>{t.welcome.prayer}</Text>
       </Pressable>
