@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source srcset="assets/brand/anthony-logo-primary.svg" media="(prefers-color-scheme: dark)" />
+    <img src="assets/brand/anthony-logo-light.svg" alt="Anthony" width="320" />
+  </picture>
+</p>
+
 # Anthony
 
 **Mass & Confession Times.** *Your next confession, found.*
