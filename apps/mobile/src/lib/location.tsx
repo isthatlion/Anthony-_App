@@ -115,6 +115,58 @@ export async function searchOrigin(query: string, near: { lat: number; lng: numb
   throw new LocationError(t.location.notFound(q));
 }
 
+/** An address offered while typing ("100 Main Street · Brampton, ON"). */
+export interface AddressSuggestion {
+  label: string;
+  /** Town and province, which tell apart the same address in different places. */
+  detail: string;
+  lat: number;
+  lng: number;
+}
+
+const PROVINCE_CODES: Record<string, string> = {
+  Ontario: 'ON', Quebec: 'QC', Québec: 'QC', 'British Columbia': 'BC', Alberta: 'AB', Manitoba: 'MB', Saskatchewan: 'SK',
+  'Nova Scotia': 'NS', 'New Brunswick': 'NB', 'Newfoundland and Labrador': 'NL', 'Prince Edward Island': 'PE',
+  Yukon: 'YT', 'Northwest Territories': 'NT', Nunavut: 'NU',
+};
+
+/**
+ * Addresses (and named places) matching what's typed so far, from Photon, OpenStreetMap's
+ * search-as-you-type service. Only the typed text is sent, never the person's location;
+ * results lean towards `near` and are limited to Canada.
+ */
+export async function suggestAddresses(q: string, near: { lat: number; lng: number }, signal?: AbortSignal): Promise<AddressSuggestion[]> {
+  const url = `https://photon.komoot.io/api/?${new URLSearchParams({
+    q, limit: '8', lang: 'en', lat: String(roundCoord(near.lat)), lon: String(roundCoord(near.lng)), bbox: '-141,41.6,-52.6,83.2',
+  })}`;
+  try {
+    const res = await fetch(url, { signal, headers: { Accept: 'application/json' } });
+    if (!res.ok) return [];
+    const data = (await res.json()) as {
+      features: { geometry: { coordinates: [number, number] }; properties: Record<string, string | undefined> }[];
+    };
+    const seen = new Set<string>();
+    const out: AddressSuggestion[] = [];
+    for (const f of data.features) {
+      const p = f.properties;
+      if (p.countrycode !== 'CA') continue;
+      const street = p.street ? `${p.housenumber ? `${p.housenumber} ` : ''}${p.street}` : '';
+      const label = p.name ?? street;
+      if (!label) continue;
+      const town = p.city ?? p.town ?? p.village ?? p.district ?? p.county ?? '';
+      const detail = [p.name && street ? street : '', town, PROVINCE_CODES[p.state ?? ''] ?? p.state ?? ''].filter(Boolean).join(', ');
+      const key = `${label}|${detail}`.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ label, detail, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] });
+      if (out.length === 5) break;
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 /** Suggestions while typing: a postal area, or matching neighbourhoods and towns. */
 export function suggestPlaces(query: string, near: { lat: number; lng: number } | null): Place[] {
   const postal = lookupPostal(query);
@@ -131,6 +183,8 @@ interface OriginState {
   locateMe: () => Promise<boolean>;
   search: (q: string) => Promise<boolean>;
   choosePlace: (p: Place) => Promise<boolean>;
+  /** An address picked from the suggestions: used exactly, no second lookup. */
+  chooseAddress: (a: AddressSuggestion) => Promise<boolean>;
   clearError: () => void;
   /** Forget the saved starting point; the app asks again next time. */
   forget: () => void;
@@ -190,6 +244,8 @@ export function OriginProvider({ children }: { children: ReactNode }) {
       locateMe: () => apply(deviceOrigin),
       search: (q: string) => apply(() => searchOrigin(q, origin ?? DEFAULT_CENTRE)),
       choosePlace: (p: Place) => apply(async () => fromPlace(p)),
+      chooseAddress: (a: AddressSuggestion) =>
+        apply(async () => ({ lat: roundCoord(a.lat), lng: roundCoord(a.lng), label: a.detail ? `${a.label}, ${a.detail.split(', ').slice(-2).join(', ')}` : a.label, source: 'search' })),
       clearError: () => setError(null),
       forget: () => {
         setOrigin(null);

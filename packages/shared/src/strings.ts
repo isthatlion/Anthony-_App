@@ -240,6 +240,8 @@ export const en = {
     inputHint: 'Suggestions appear below as you type',
     example: 'For example: 65 Bond St, M5B 1X5, or Riverdale',
     suggestions: 'Suggestions',
+    addressesAttribution: 'Addresses: © OpenStreetMap contributors',
+    chooseOne: 'More than one place matches. Choose the one you mean.',
     searchNear: (place: string) => `Search near ${place}`,
     postalArea: (fsa: string) => `Postal area ${fsa}`,
     postalAreas: (n: number) => `${n} postal areas`,
