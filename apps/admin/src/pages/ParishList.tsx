@@ -65,7 +65,10 @@ export function ParishList() {
             </p>
           )}
         </div>
-        <Link className="button" to="/parish/new">+ Add parish</Link>
+        <div className="row" style={{ gap: 8 }}>
+          <Link className="button secondary" to="/import">Import parishes</Link>
+          <Link className="button" to="/parish/new">+ Add parish</Link>
+        </div>
       </div>
 
       <div className="card">

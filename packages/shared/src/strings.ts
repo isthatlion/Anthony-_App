@@ -337,6 +337,7 @@ export const en = {
     comingUp: 'Coming up',
     weekly: 'Weekly schedule',
     notOnline: 'Times aren’t published online.',
+    notEntered: 'Mass and confession times for this parish aren’t in Anthony yet. Please call the parish or check its website.',
     callToConfirmA11y: (name: string, noun: string) => `Call ${name} to confirm ${noun} times`,
     addA11y: (label: string, when: string) => `Add ${label} ${when} to your calendar`,
     special: 'Special schedules',

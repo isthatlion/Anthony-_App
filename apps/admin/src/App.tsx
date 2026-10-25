@@ -15,6 +15,7 @@ import { RequestAccess } from './pages/MyRequests';
 import { QUEUE_CHANGED, Requests } from './pages/Requests';
 import { READINGS_CHANGED, Readings } from './pages/Readings';
 import { Verify } from './pages/Verify';
+import { ImportParishes } from './pages/ImportParishes';
 import { Signup } from './pages/Signup';
 import { AccountStatusPage, MyAccount, MyParishes } from './pages/Manager';
 import { TwoFactor } from './pages/TwoFactor';
@@ -106,6 +107,7 @@ function Shell() {
           <Route path="/requests" element={<Requests />} />
           <Route path="/readings" element={<Readings />} />
           <Route path="/readings/:id" element={<Verify />} />
+          <Route path="/import" element={<ImportParishes />} />
         </Routes>
       </main>
     </>

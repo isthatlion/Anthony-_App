@@ -24,6 +24,12 @@ export interface Diocese {
   directory_url: string | null;
   kind: DioceseKind;
   rite: Rite;
+  /** The archdiocese (or archeparchy) it belongs to; null at the top. */
+  parent_id: string | null;
+  country: string;
+  /** Province or territory, e.g. 'ON'. */
+  region: string | null;
+  website: string | null;
 }
 
 export interface ParishRow {

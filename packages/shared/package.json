@@ -30,6 +30,7 @@
     "./readers/archtoronto": "./src/readers/archtoronto.ts",
     "./strings": "./src/strings.ts",
     "./linked-times": "./src/linked-times.ts",
-    "./bulletin-changes": "./src/bulletin-changes.ts"
+    "./bulletin-changes": "./src/bulletin-changes.ts",
+    "./parish-import": "./src/parish-import.ts"
   }
 }

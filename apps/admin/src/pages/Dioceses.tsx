@@ -1,6 +1,7 @@
 import { ARCHTORONTO } from '@parish/shared/readers/archtoronto';
 import { formatDate } from '@parish/shared/display';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { must, slugify, supabase, type Diocese, type DioceseKind, type Rite } from '../lib/db';
 
 /** Directory hosts the indexer has a reader for (see workers/ingest/src/indexer.ts). */
@@ -99,9 +100,10 @@ const KINDS: Record<DioceseKind, string> = {
 };
 
 type Row = Diocese & { parish: { count: number }[] };
-type Draft = Pick<Diocese, 'name' | 'timezone' | 'directory_url' | 'kind' | 'rite'>;
+type Draft = Pick<Diocese, 'name' | 'timezone' | 'directory_url' | 'kind' | 'rite' | 'parent_id' | 'region' | 'website'>;
 
-const blank: Draft = { name: '', timezone: 'America/Toronto', directory_url: null, kind: 'diocese', rite: 'ROMAN' };
+const blank: Draft = { name: '', timezone: 'America/Toronto', directory_url: null, kind: 'diocese', rite: 'ROMAN', parent_id: null, region: null, website: null };
+const REGIONS = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'YT', 'NT', 'NU'];
 
 /** Shared by "Add a diocese" and "Edit". */
 function DioceseForm({
@@ -109,8 +111,11 @@ function DioceseForm({
   submitLabel,
   onSubmit,
   onCancel,
+  parents,
 }: {
   initial: Draft;
+  /** Archdioceses (and archeparchies) it can belong to. */
+  parents: Diocese[];
   submitLabel: string;
   onSubmit: (d: Draft) => Promise<void>;
   onCancel?: () => void;
@@ -128,12 +133,14 @@ function DioceseForm({
         e.preventDefault();
         const name = d.name.trim();
         const url = d.directory_url?.trim() || null;
+        const site = d.website?.trim() || null;
+        if (site && !/^https?:\/\/\S+\.\S+/.test(site)) return setError('The website must be a full web address starting with https://');
         if (!name) return setError('Enter the diocese’s name.');
         if (url && !/^https?:\/\/\S+\.\S+/.test(url)) return setError('The directory link must be a full web address starting with https://');
         setSaving(true);
         setError(null);
         try {
-          await onSubmit({ ...d, name, directory_url: url });
+          await onSubmit({ ...d, name, directory_url: url, website: site });
         } catch (err) {
           setError((err as Error).message);
         } finally {
@@ -164,6 +171,26 @@ function DioceseForm({
           </select>
         </label>
       </div>
+      <div className="grid2">
+        <label className="field">
+          Part of <span className="hint">The archdiocese it belongs to, if any</span>
+          <select value={d.parent_id ?? ''} onChange={(e) => set('parent_id', e.target.value || null)}>
+            <option value="">— None (it is an archdiocese, or reports to Rome) —</option>
+            {parents.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          Province or territory
+          <select value={d.region ?? ''} onChange={(e) => set('region', e.target.value || null)}>
+            <option value="">—</option>
+            {REGIONS.map((r) => <option key={r}>{r}</option>)}
+          </select>
+        </label>
+      </div>
+      <label className="field">
+        Website <span className="hint">(optional)</span>
+        <input type="url" value={d.website ?? ''} onChange={(e) => set('website', e.target.value)} placeholder="https://…" />
+      </label>
       <label className="field">
         Parish directory link <span className="hint">The diocese’s own list of parishes</span>
         <input type="url" value={d.directory_url ?? ''} onChange={(e) => set('directory_url', e.target.value)} placeholder="https://…" />
@@ -186,6 +213,10 @@ export function Dioceses() {
   const [message, setMessage] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null);
 
   const fetchList = async () => must(await supabase.from('diocese').select('*, parish(count)').order('name')) as Row[];
+  // As a tree: each top-level diocese followed by those that belong to it.
+  const tops = list.filter((d) => !d.parent_id || !list.some((p) => p.id === d.parent_id));
+  const ordered = tops.flatMap((t) => [t, ...list.filter((c) => c.parent_id === t.id)]);
+  const parents = tops.filter((d) => d.kind === 'archdiocese' || d.kind === 'archeparchy');
   const load = async () => setList(await fetchList());
 
   // Latest indexing run per diocese; polls while one is queued or running.
@@ -226,16 +257,23 @@ export function Dioceses() {
 
   return (
     <>
-      <h1>Dioceses</h1>
+      <div className="card-head">
+        <div>
+          <h1>Dioceses</h1>
+          <p className="muted" style={{ margin: 0 }}>Each archdiocese with the dioceses that belong to it.</p>
+        </div>
+        <Link to="/import" className="button">Import parishes</Link>
+      </div>
       {message && <div className={`banner ${message.tone}`} role="status">{message.text}</div>}
 
       <div className="card">
-        {list.map((d) =>
+        {ordered.map((d) =>
           editing === d.id ? (
             <div key={d.id} className="panel">
               <h3>Edit {d.name}</h3>
               <DioceseForm
-                initial={{ name: d.name, timezone: d.timezone, directory_url: d.directory_url, kind: d.kind, rite: d.rite }}
+                initial={{ name: d.name, timezone: d.timezone, directory_url: d.directory_url, kind: d.kind, rite: d.rite, parent_id: d.parent_id, region: d.region, website: d.website }}
+                parents={parents.filter((p) => p.id !== d.id)}
                 submitLabel="Save changes"
                 onCancel={() => setEditing(null)}
                 onSubmit={async (draft) => {
@@ -248,11 +286,12 @@ export function Dioceses() {
               />
             </div>
           ) : (
-            <div key={d.id} className="service" style={{ flexWrap: 'wrap' }}>
+            <div key={d.id} className={`service${d.parent_id ? ' diocese-child' : ''}`} style={{ flexWrap: 'wrap' }}>
               <div style={{ flex: 1, minWidth: 280 }}>
-                <strong>{d.name}</strong>
+                <strong>{d.parent_id ? '↳ ' : ''}{d.name}</strong>
                 <div className="small muted">
-                  {KINDS[d.kind]} · {RITE_LABELS[d.rite]} · {d.timezone} · {d.parish[0]?.count ?? 0} parishes
+                  {KINDS[d.kind]} · {RITE_LABELS[d.rite]}{d.region ? ` · ${d.region}` : ''} · {d.parish[0]?.count ?? 0} parishes
+                  {d.website ? <> · <a href={d.website} target="_blank" rel="noreferrer">website ↗</a></> : null}
                 </div>
                 <div className="small" style={{ marginBottom: 8 }}>
                   {d.directory_url ? (
@@ -264,7 +303,10 @@ export function Dioceses() {
                 <IndexPanel diocese={d} run={runs[d.id]} onQueued={() => setRunTick((t) => t + 1)} />
               </div>
               <div className="stack" style={{ justifyItems: 'end', gap: 8, maxWidth: 520 }}>
-                <button className="secondary" onClick={() => setEditing(d.id)} disabled={editing !== null}>Edit</button>
+                <div className="row" style={{ gap: 6 }}>
+                  <Link to={`/import?diocese=${d.id}`} className="button secondary">Import parishes</Link>
+                  <button className="secondary" onClick={() => setEditing(d.id)} disabled={editing !== null}>Edit</button>
+                </div>
               </div>
             </div>
           ),
@@ -279,6 +321,7 @@ export function Dioceses() {
         <DioceseForm
           key={addKey}
           initial={blank}
+          parents={parents}
           submitLabel="Add diocese"
           onSubmit={async (draft) => {
             must(await supabase.from('diocese').insert({ ...draft, slug: slugify(draft.name) }));

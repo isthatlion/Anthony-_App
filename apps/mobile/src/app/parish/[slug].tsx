@@ -244,7 +244,23 @@ export default function ParishScreen() {
       ) : null}
 
       <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">{t.parish.weekly}</Text>
-      {(['MASS', 'CONFESSION', 'ADORATION', 'ROSARY'] as const).map((st) => {
+      {/* A parish added without times yet (e.g. imported from a diocese's list). */}
+      {parish.service.length === 0 ? (
+        <Card>
+          <Text style={[type.body, { color: c.text }]}>{t.parish.notEntered}</Text>
+          <View style={styles.noTimesActions}>
+            {parish.phone ? (
+              <Button label={t.common.call} icon="call" variant="secondary" compact
+                onPress={() => callParish(parish.phone!, parish.name)} accessibilityLabel={t.common.callParish(parish.name)} />
+            ) : null}
+            {parish.website ? (
+              <Button label={t.common.website} icon="globe-outline" variant="secondary" compact
+                onPress={() => openWebsite(parish.website!)} accessibilityLabel={t.common.openWebsite(parish.name)} />
+            ) : null}
+          </View>
+        </Card>
+      ) : null}
+      {parish.service.length > 0 && (['MASS', 'CONFESSION', 'ADORATION', 'ROSARY'] as const).map((st) => {
         const section = sections.find((s) => s.type === st);
         const services = parish.service.filter((s) => s.type === st && !s.season_id);
         // The badge describes the least recently checked time in the section.
@@ -385,6 +401,7 @@ export default function ParishScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  noTimesActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   center: { alignItems: 'center', justifyContent: 'center' },
   pad: { padding: 16, paddingBottom: 48 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },

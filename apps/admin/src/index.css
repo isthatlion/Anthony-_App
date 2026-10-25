@@ -199,3 +199,14 @@ button.big { font-size: 18px; padding: 14px 20px; justify-self: start; }
 .verify-textline { padding: 1px 4px; border-radius: 3px; white-space: pre-wrap; }
 .verify-textline.hl { background: rgba(255, 196, 0, 0.28); }
 .verify-textline.strong { background: rgba(255, 140, 0, 0.45); outline: 2px solid #e07800; }
+
+/* Import parishes */
+.diocese-child { padding-left: 24px; }
+.import-table { display: grid; gap: 0; }
+.import-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border); }
+.import-row.off { opacity: 0.55; }
+.import-row > input[type='checkbox'] { margin-top: 8px; }
+.import-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.import-fields .wide { grid-column: span 2; }
+.import-fields input, .import-fields select { padding: 6px 8px; font-size: 14px; }
+@media (max-width: 640px) { .import-fields .wide { grid-column: span 1; } }
