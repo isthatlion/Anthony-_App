@@ -496,6 +496,7 @@ export const en = {
   },
 
   about: {
+    version: (v: string) => `Version ${v}`,
     title: 'About',
     sourcesTitle: 'Where the times come from',
     sourcesBody:

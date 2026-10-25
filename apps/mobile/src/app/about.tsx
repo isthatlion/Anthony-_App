@@ -1,6 +1,8 @@
 import { t } from '@parish/shared/strings';
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Constants from 'expo-constants';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AnthonyLogo } from '@/components/brand/AnthonyLogo';
 import { fetchCoverage, type Coverage } from '@/lib/api';
 import { font, space, type, useColors } from '@/lib/theme';
 
@@ -26,10 +28,13 @@ export default function AboutScreen() {
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={[styles.pad, { gap: space.xl }]}>
       <View style={styles.brand}>
-        <Image source={require('../../assets/icon.png')} style={styles.icon} accessibilityIgnoresInvertColors />
+        <AnthonyLogo variant="icon" size={72} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[type.title, { color: c.primary }]} accessibilityRole="header">{t.app.name}</Text>
           <Text style={[type.body, { color: c.text, fontFamily: font.bold }]}>{t.app.tagline}</Text>
+          {Constants.expoConfig?.version ? (
+            <Text style={[type.small, { color: c.muted }]}>{t.about.version(Constants.expoConfig.version)}</Text>
+          ) : null}
         </View>
       </View>
       <Text style={[type.body, { color: c.muted }]}>{t.app.namesake}</Text>
@@ -46,6 +51,5 @@ export default function AboutScreen() {
 const styles = StyleSheet.create({
   pad: { padding: space.lg, paddingBottom: space.xxl },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  icon: { width: 72, height: 72, borderRadius: 16 },
   rule: { height: 2, width: 48, borderRadius: 1 },
 });

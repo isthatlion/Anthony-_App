@@ -7,6 +7,7 @@ import { useOrigin, type Origin } from '@/lib/location';
 import { font, space, type, useColors } from '@/lib/theme';
 import { LocationPicker } from './LocationPicker';
 import { Button } from './ui';
+import { AnthonyLogo } from './brand/AnthonyLogo';
 
 /**
  * Shows the location picker until a location is chosen (or while changing it), otherwise
@@ -37,9 +38,7 @@ export function LocationGate({
       <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
         <ScrollView contentContainerStyle={[styles.pad, { gap: space.xl, paddingTop: space.xxl }]} keyboardShouldPersistTaps="handled">
           <View style={{ gap: space.sm }}>
-            {origin ? null : (
-              <Text style={[type.subheading, { color: c.primary, fontFamily: font.serif }]}>{t.app.name}</Text>
-            )}
+            {origin ? null : <View style={{ marginBottom: space.md }}><AnthonyLogo size={200} /></View>}
             <Text style={[type.title, { color: c.text }]} accessibilityRole="header">
               {origin ? t.location.changeTitle : t.location.welcomeTitle}
             </Text>
