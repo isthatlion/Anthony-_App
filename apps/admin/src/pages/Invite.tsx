@@ -93,7 +93,7 @@ export function Invite({ token }: { token: string }) {
   if (info.state !== 'ok') {
     return (
       <div className="card login">
-        <div className="login-logo"><Logo height={44} /></div>
+        <div className="login-logo"><Logo layout="stacked" height={80} /></div>
         <h1>Invite link</h1>
         <div className="banner warn">{ACCEPT_ERRORS[info.state]}</div>
         {info.state === 'used' && <button onClick={() => navigate('/', { replace: true })}>Sign in</button>}
@@ -103,7 +103,7 @@ export function Invite({ token }: { token: string }) {
 
   const intro = (
     <>
-      <div className="login-logo"><Logo height={44} /></div>
+      <div className="login-logo"><Logo layout="stacked" height={80} /></div>
       <h1>Welcome to Anthony</h1>
       <p style={{ margin: 0 }}>
         {info.full_name ? `${info.full_name}, you’ve` : 'You’ve'} been invited to{' '}

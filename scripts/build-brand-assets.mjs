@@ -232,8 +232,17 @@ written.push(
   out('apps/mobile/public/icon-maskable-512.png', png(masters['anthony-icon'], 512)),
   out('apps/mobile/public/og-image.png', png(bannerSvg(1200, 630, 820), 1200)),
 );
-for (const file of ['anthony-icon', 'anthony-lockup-horizontal-light', 'anthony-lockup-horizontal-dark', 'anthony-lockup-stacked-light', 'anthony-lockup-stacked-dark']) {
-  written.push(out(`apps/admin/public/brand/${file}.svg`, masters[file]));
+/** A lockup cropped to its ink (no padding), so it lines up with the page around it. */
+function cropped(svg, L) {
+  const w = n(L.width - 2 * L.pad), h = n(L.height - 2 * L.pad);
+  return svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${L.pad} ${L.pad} ${w} ${h}" width="${w}" height="${h}"`);
+}
+written.push(out('apps/admin/public/brand/anthony-icon.svg', masters['anthony-icon']));
+for (const [kind, L] of [['horizontal', H], ['stacked', S]]) {
+  for (const c of ['light', 'dark']) {
+    const file = `anthony-lockup-${kind}-${c}`;
+    written.push(out(`apps/admin/public/brand/${file}.svg`, cropped(masters[file], L)));
+  }
 }
 // For emails: a hosted PNG (many email clients block SVG), drawn at 2x for sharp screens.
 written.push(out('apps/admin/public/brand/anthony-logo-email.png', png(masters['anthony-lockup-horizontal-light'], 480)));

@@ -26,7 +26,7 @@ export function Login() {
         if (problem) captcha.current?.reset();
       }}
     >
-      <h1 className="login-logo"><Logo height={56} /></h1>
+      <h1 className="login-logo"><Logo layout="stacked" height={96} /></h1>
       <p className="muted" style={{ margin: 0 }}>Sign in to update your parish’s times, or to run Anthony.</p>
       <label className="field">
         Email

@@ -54,7 +54,7 @@ function Shell() {
       <NavLink to="/" className="brand" aria-label={isAdmin ? 'Anthony Admin' : 'Anthony Parish Manager'}>
         {/* Narrow screens show the icon alone; wider ones the wordmark and the site's role. */}
         <span className="brand-icon"><Logo variant="icon" height={32} /></span>
-        <span className="brand-full"><Logo height={30} /><span className="brand-role">{isAdmin ? 'Admin' : 'Parish Manager'}</span></span>
+        <span className="brand-full"><Logo height={26} /><span className="brand-role">{isAdmin ? 'Admin' : 'Parish Manager'}</span></span>
       </NavLink>
       <nav>{nav}</nav>
       <span className="small muted topbar-email">{session.user.email}</span>

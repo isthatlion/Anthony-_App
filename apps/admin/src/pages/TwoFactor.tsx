@@ -56,7 +56,7 @@ export function TwoFactor({ optional, onCancel, onDone }: { optional?: boolean; 
 
   return (
     <form className={optional ? 'card' : 'card login'} onSubmit={verify}>
-        {optional ? null : <div className="login-logo"><Logo height={44} /></div>}
+        {optional ? null : <div className="login-logo"><Logo layout="stacked" height={80} /></div>}
         <h1>Two-step sign-in</h1>
         {enrolment ? (
           <>

@@ -69,7 +69,7 @@ export function Signup() {
   if (sentTo) {
     return (
       <div className="card login">
-        <div className="login-logo"><Logo height={44} /></div>
+        <div className="login-logo"><Logo layout="stacked" height={80} /></div>
         <h1>Check your email</h1>
         <p style={{ margin: 0 }}>
           We sent a link to <strong>{sentTo}</strong>. Open it to confirm your address. Your request then goes to the Anthony team.
@@ -86,7 +86,7 @@ export function Signup() {
 
   return (
     <form className="card signup" onSubmit={submit} noValidate>
-      <div className="login-logo"><Logo height={44} /></div>
+      <div className="login-logo"><Logo layout="stacked" height={80} /></div>
       <h1>Keep your parish’s times up to date</h1>
       <p style={{ margin: 0 }}>
         Parish staff and volunteers can update Mass, confession and other times on Anthony. Tell us who you are and which parish;
