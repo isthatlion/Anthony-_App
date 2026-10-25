@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth-context';
 import { supabase } from '../lib/db';
+import { Logo } from '../components/Logo';
 
 interface Enrolment {
   factorId: string;
@@ -55,6 +56,7 @@ export function TwoFactor({ optional, onCancel, onDone }: { optional?: boolean; 
 
   return (
     <form className={optional ? 'card' : 'card login'} onSubmit={verify}>
+        {optional ? null : <div className="login-logo"><Logo height={44} /></div>}
         <h1>Two-step sign-in</h1>
         {enrolment ? (
           <>

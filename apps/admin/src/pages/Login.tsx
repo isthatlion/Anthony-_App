@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Captcha, captchaRequired, type CaptchaHandle } from '../components/Captcha';
 import { useAuth } from '../lib/auth-context';
+import { Logo } from '../components/Logo';
 
 export function Login() {
   const { signIn } = useAuth();
@@ -25,7 +26,7 @@ export function Login() {
         if (problem) captcha.current?.reset();
       }}
     >
-      <h1>Anthony</h1>
+      <h1 className="login-logo"><Logo height={56} /></h1>
       <p className="muted" style={{ margin: 0 }}>Sign in to update your parish’s times, or to run Anthony.</p>
       <label className="field">
         Email

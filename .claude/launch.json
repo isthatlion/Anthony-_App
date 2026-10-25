@@ -27,6 +27,18 @@
       ],
       "cwd": "apps/mobile",
       "port": 4173
+    },
+    {
+      "name": "admin",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "cwd": "apps/admin",
+      "port": 5173
     }
   ]
 }
