@@ -246,7 +246,6 @@ export const en = {
     yourLocation: 'Your location',
     deniedError: 'Location is turned off for Anthony. You can type a postal code instead.',
     emptyQuery: 'Type an address, postal code or neighbourhood.',
-    androidStreet: 'To search by street address on Android, allow location access. Or type a postal code (like M5B 1X5) or a neighbourhood.',
     notFound: (q: string) => `Anthony couldn’t find “${q}”. Try a postal code (like M5B 1X5) or a neighbourhood name.`,
     failed: 'Anthony couldn’t get your location. Try a postal code instead.',
   },

@@ -50,6 +50,27 @@ function fromPlace(p: Place): Origin {
   return { lat: roundCoord(p.lat), lng: roundCoord(p.lng), label: p.label, source: 'search' };
 }
 
+/**
+ * Street address → coordinates where the phone's own geocoder isn't available: the web version
+ * (Safari has none) and Android without location permission. Uses OpenStreetMap's address search
+ * (Nominatim): only the typed text is sent, never the person's location, and only when they
+ * press Search (no lookups while typing, as its usage policy asks). Results lean towards `near`.
+ */
+async function openStreetMapGeocode(q: string, near: { lat: number; lng: number }): Promise<{ lat: number; lng: number } | null> {
+  const box = [near.lng - 1.5, near.lat + 1, near.lng + 1.5, near.lat - 1].join(',');
+  const url = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({
+    q, format: 'jsonv2', limit: '1', countrycodes: 'ca', viewbox: box, bounded: '0', 'accept-language': 'en',
+  })}`;
+  try {
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const [hit] = (await res.json()) as { lat: string; lon: string }[];
+    return hit ? { lat: Number(hit.lat), lng: Number(hit.lon) } : null;
+  } catch {
+    return null;
+  }
+}
+
 async function deviceGeocoderAvailable(): Promise<boolean> {
   if (Platform.OS === 'ios') return true;
   if (Platform.OS !== 'android') return false;
@@ -61,8 +82,10 @@ async function deviceGeocoderAvailable(): Promise<boolean> {
 /**
  * Typed search → coordinates. Order:
  *  1. Postal code → on-device table (private, offline, no permission needed).
- *  2. Street address / intersection → the phone's own geocoder (Apple or Google).
- *     Text without digits that names a known neighbourhood or town skips this step.
+ *  2. Street address / intersection → the phone's own geocoder (Apple or Google), or
+ *     OpenStreetMap's address search where there is none (the web version, and Android
+ *     without location permission). Text without digits that names a known neighbourhood or
+ *     town skips this step.
  *  3. Neighbourhood / town → on-device table.
  */
 export async function searchOrigin(query: string, near: { lat: number; lng: number } = DEFAULT_CENTRE): Promise<Origin> {
@@ -83,14 +106,12 @@ export async function searchOrigin(query: string, near: { lat: number; lng: numb
     const results = await Location.geocodeAsync(lookup).catch(() => []);
     const first = results[0];
     if (first) return { lat: roundCoord(first.latitude), lng: roundCoord(first.longitude), label: q, source: 'search' };
+  } else {
+    const hit = await openStreetMapGeocode(q, near);
+    if (hit) return { lat: roundCoord(hit.lat), lng: roundCoord(hit.lng), label: q, source: 'search' };
   }
 
   if (place) return fromPlace(place);
-  if (Platform.OS === 'android' && !(await deviceGeocoderAvailable())) {
-    throw new LocationError(
-      t.location.androidStreet,
-    );
-  }
   throw new LocationError(t.location.notFound(q));
 }
 
