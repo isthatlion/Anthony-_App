@@ -1,14 +1,15 @@
 // Builds every Anthony logo file from one place: colours from the app's theme tokens
-// (apps/mobile/src/lib/palette.ts), letters from the app's own fonts converted to outlines
-// (no live text, so nothing depends on installed fonts), and the approved geometry.
+// (apps/mobile/src/lib/palette.ts), the name in the app's own font converted to outlines
+// (no live text, so nothing depends on installed fonts), and the approved v3 geometry
+// (a compass star in a ring, the north point in gold).
 //
 //   npm run brand
 //
 // Writes: assets/brand/*.svg (masters), the app's icon/splash/Android images, the web app's and
 // admin site's favicons and touch icons, store images (assets/store/), the social share
-// image, and the outline data the in-app <AnthonyLogo> component draws. See CLAUDE.md,
+// image, and the shape data the in-app <AnthonyLogo> component draws. See CLAUDE.md,
 // "Logo & brand assets".
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import opentype from 'opentype.js';
@@ -22,126 +23,143 @@ const out = (rel, data) => {
   return rel;
 };
 
-// Colour roles → theme tokens. The halo is the logo's only accent.
+// Colour roles → theme tokens. Gold is the logo's only accent, and never text.
 const ROLE = {
   background: light.primary, // navy: the brand surface (icon tile, splash, share image)
-  mark: light.onPrimary, // lettering and the "A" on the brand surface (the theme's text-on-navy)
-  halo: dark.gold, // gold made for dark surfaces
-  ink: light.primary, // lettering on light backgrounds, and the one-colour logo
-  haloOnLight: light.goldOnLight, // deeper gold that keeps 3:1 on white and the light page
+  mark: light.onPrimary, // star and name on navy or black (the theme's text-on-navy)
+  accent: dark.gold, // ring and north point on dark surfaces
+  ink: light.primary, // star and name on light surfaces, and the one-colour logo
+  accentOnLight: light.goldOnLight, // deeper gold that keeps 3:1 on white and the light page
 };
+/** Colour sets: for dark surfaces (black or navy), for light surfaces, and one colour. */
+const ON_DARK = { star: ROLE.mark, ring: ROLE.accent, north: ROLE.accent, name: ROLE.mark };
+const ON_LIGHT = { star: ROLE.ink, ring: ROLE.accentOnLight, north: ROLE.accentOnLight, name: ROLE.ink };
+const ONE = (c) => ({ star: c, ring: c, north: null, name: c });
 
-// The app's brand fonts (Merriweather for headings, Atkinson Hyperlegible for text).
+// The name is set in the app's text font, Atkinson Hyperlegible Bold.
 const fontFile = (pkg, name) => join(ROOT, 'node_modules/@expo-google-fonts', pkg, name.replace(/^[^_]+_/, ''), `${name}.ttf`);
-const SERIF = opentype.parse(readFileSync(fontFile('merriweather', 'Merriweather_700Bold')).buffer);
 const SANS = opentype.parse(readFileSync(fontFile('atkinson-hyperlegible', 'AtkinsonHyperlegible_700Bold')).buffer);
 
 const n = (x) => Number(x.toFixed(2));
 
-/** A word's outlines, letters `tracking` apart, with the real ink box (not advance widths). */
-function outline(font, text, size, tracking = 0) {
-  const paths = [];
-  let x = 0;
-  const box = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
-  const glyphs = font.stringToGlyphs(text);
-  glyphs.forEach((g, i) => {
-    const p = g.getPath(x, 0, size);
-    const b = p.getBoundingBox();
-    box.x1 = Math.min(box.x1, b.x1); box.y1 = Math.min(box.y1, b.y1);
-    box.x2 = Math.max(box.x2, b.x2); box.y2 = Math.max(box.y2, b.y2);
-    paths.push(p.toPathData(2));
-    // Tracking goes between letters only, so the word has no trailing space to throw off centring.
-    x += (g.advanceWidth / font.unitsPerEm) * size + (i < glyphs.length - 1 ? tracking : 0);
-  });
-  return { d: paths.join(''), box };
+// --- The star ------------------------------------------------------------------------------------
+// From the approved mark, as fractions of the ring's radius: the four long points reach 0.774,
+// the diagonal points 0.282 on each axis, and the waist between them sits at (0.063, 0.154).
+const TIP = 0.774, DIAG = 0.28195, A = 0.06305, B = 0.1537;
+/** The star's 16 corners, clockwise from north, for a ring of radius 1 at 0,0. */
+const STAR = [
+  [0, -TIP], [A, -B], [DIAG, -DIAG], [B, -A], [TIP, 0], [B, A], [DIAG, DIAG], [A, B],
+  [0, TIP], [-A, B], [-DIAG, DIAG], [-B, A], [-TIP, 0], [-B, -A], [-DIAG, -DIAG], [-A, -B],
+];
+/** The gold north point: the tip, its two waist corners and the centre. */
+const NORTH = [[0, -TIP], [A, -B], [0, 0], [-A, -B]];
+
+const points = (list, cx, cy, r) => list.map(([x, y]) => `${n(cx + x * r)},${n(cy + y * r)}`).join(' ');
+/** The star with its waist corners pushed out by `k`: sturdier points that survive at 16–32 px. */
+const widen = (list, k) => list.map(([x, y]) => (Math.abs(x) === TIP || Math.abs(y) === TIP || Math.abs(x) === DIAG ? [x, y] : [x * k, y * k]));
+
+/** Ring, star and north point, centred on cx,cy. `bold` widens the star for small sizes. */
+function markShapes({ cx, cy, r, stroke, bold = 1 }, c) {
+  return `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="none" stroke="${c.ring}" stroke-width="${n(stroke)}"/>` +
+    `<polygon points="${points(widen(STAR, bold), cx, cy, r)}" fill="${c.star}"/>` +
+    (c.north ? `<polygon points="${points(widen(NORTH, bold), cx, cy, r)}" fill="${c.north}"/>` : '');
 }
+
+// --- The name ------------------------------------------------------------------------------------
+const CAP = (() => { const b = SANS.getPath('H', 0, 0, 1000).getBoundingBox(); return (b.y2 - b.y1) / 1000; })();
 
 /**
- * The wordmark: "ANTHONY" in spaced capitals with the halo centred above it.
- * Reference geometry (approved design): word size 36, tracking 10; halo rx 26, ry 7, stroke 6,
- * 8 units above the cap height. Centred on the letters' real ink box.
+ * "ANTHONY" in capitals `capH` tall, spaced so its ink is `width` wide (the approved design's
+ * proportions), with its left ink edge at x and baseline at y. Returns the outline path data.
  */
-function wordmarkGeometry() {
-  const word = outline(SANS, 'ANTHONY', 36, 10);
-  const halo = { rx: 26, ry: 7, stroke: 6, gap: 8 };
-  const cx = (word.box.x1 + word.box.x2) / 2;
-  const cy = word.box.y1 - halo.gap - halo.ry - halo.stroke / 2;
-  const pad = 6;
-  const left = Math.min(word.box.x1, cx - halo.rx - halo.stroke / 2) - pad;
-  const right = Math.max(word.box.x2, cx + halo.rx + halo.stroke / 2) + pad;
-  const top = cy - halo.ry - halo.stroke / 2 - pad;
-  const bottom = word.box.y2 + pad;
-  // Move everything so the box starts at 0,0.
+function name({ capH, width, x, y }) {
+  const size = capH / CAP;
+  const set = (tracking, x0) => {
+    let pen = x0;
+    const glyphs = SANS.stringToGlyphs('ANTHONY');
+    const box = { x1: Infinity, x2: -Infinity };
+    const d = glyphs.map((g, i) => {
+      const p = g.getPath(pen, y, size);
+      const b = p.getBoundingBox();
+      box.x1 = Math.min(box.x1, b.x1); box.x2 = Math.max(box.x2, b.x2);
+      // Spacing goes between letters only, so there's no trailing space to throw off centring.
+      pen += (g.advanceWidth / SANS.unitsPerEm) * size + (i < glyphs.length - 1 ? tracking : 0);
+      return p.toPathData(2);
+    }).join('');
+    return { d, box };
+  };
+  const plain = set(0, 0);
+  const tracking = (width - (plain.box.x2 - plain.box.x1)) / 6;
+  const first = set(tracking, 0);
+  return set(tracking, x - first.box.x1).d;
+}
+
+// --- Layouts (the approved v3 proportions) ------------------------------------------------------
+// The name is 70.2 units tall and 10.03 times as wide in every lockup.
+const NAME_H = 70.2, NAME_W = 10.03 * 70.2;
+
+/** Star beside the name: app header, website nav, email header. */
+function horizontalLayout() {
+  const r = 62, stroke = 7, pad = 50, gap = 48;
+  const cy = pad + r + stroke / 2;
+  const nameX = pad + 2 * (r + stroke / 2) + gap;
   return {
-    width: n(right - left), height: n(bottom - top),
-    halo: { cx: n(cx - left), cy: n(cy - top), rx: halo.rx, ry: halo.ry, stroke: halo.stroke },
-    word: { d: word.d, dx: n(-left), dy: n(-top) },
+    width: n(nameX + NAME_W + pad), height: n(2 * cy), pad,
+    ring: { cx: n(pad + r + stroke / 2), cy: n(cy), r, stroke },
+    name: name({ capH: NAME_H, width: NAME_W, x: nameX, y: cy + NAME_H / 2 }),
   };
 }
 
-/**
- * The mark: a large serif "A" with the halo centred above it. Proportions follow the approved
- * icon, relative to the A's height: halo rx 0.378, ry 0.095, stroke 0.080, gap 0.115.
- * `small` thickens and opens the halo so it survives at favicon and notification sizes.
- */
-function markGeometry({ small = false } = {}) {
-  const capH = 600; // the A's height, in mark units
-  const a = outline(SERIF, 'A', 1000);
-  const s = capH / (a.box.y2 - a.box.y1);
-  const halo = {
-    rx: 0.378 * capH * (small ? 1.08 : 1),
-    ry: 0.095 * capH * (small ? 1.45 : 1),
-    stroke: 0.08 * capH * (small ? 1.8 : 1),
-    gap: 0.115 * capH * (small ? 0.75 : 1),
-  };
-  const aw = (a.box.x2 - a.box.x1) * s;
-  const width = Math.max(aw, 2 * halo.rx + halo.stroke);
-  const haloH = 2 * halo.ry + halo.stroke;
-  const height = haloH + halo.gap + capH;
+/** Star above the name: splash, store graphics, social images, sign-in pages. */
+function stackedLayout() {
+  const r = 84, stroke = 8, pad = 60, gap = 44;
+  const width = Math.max(NAME_W, 2 * r + stroke) + 2 * pad;
+  const cy = pad + r + stroke / 2;
+  const baseline = cy + r + stroke / 2 + gap + NAME_H;
   return {
-    width: n(width), height: n(height),
-    halo: { cx: n(width / 2), cy: n(haloH / 2), rx: n(halo.rx), ry: n(halo.ry), stroke: n(halo.stroke) },
-    // The A, scaled to capH, its ink box moved to sit centred under the halo.
-    a: { d: a.d, scale: n(s), dx: n((width - aw) / 2 - a.box.x1 * s), dy: n(haloH + halo.gap - a.box.y1 * s) },
+    width: n(width), height: n(baseline + pad), pad,
+    ring: { cx: n(width / 2), cy: n(cy), r, stroke },
+    name: name({ capH: NAME_H, width: NAME_W, x: (width - NAME_W) / 2, y: baseline }),
   };
 }
 
-/** How tall the A is in the app icon, as a share of the tile ("about 60%"); the halo sits above it. */
-const ICON_A = Number(process.env.ICON_A ?? 0.56);
+const H = horizontalLayout();
+const S = stackedLayout();
 
-const W = wordmarkGeometry();
-const M = markGeometry();
-const MS = markGeometry({ small: true });
-
-function wordmarkSvg({ text, halo, bg }) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.width} ${W.height}" width="${W.width}" height="${W.height}" role="img"><title>Anthony</title>` +
-    (bg ? `<rect width="${W.width}" height="${W.height}" fill="${bg}"/>` : '') +
-    `<ellipse cx="${W.halo.cx}" cy="${W.halo.cy}" rx="${W.halo.rx}" ry="${W.halo.ry}" fill="none" stroke="${halo}" stroke-width="${W.halo.stroke}"/>` +
-    `<path transform="translate(${W.word.dx} ${W.word.dy})" fill="${text}" d="${W.word.d}"/></svg>`;
+function lockupSvg(L, c, bg) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.width} ${L.height}" width="${L.width}" height="${L.height}" role="img"><title>Anthony</title>` +
+    (bg ? `<rect width="${L.width}" height="${L.height}" fill="${bg}"/>` : '') +
+    markShapes(L.ring, c) + `<path fill="${c.name}" d="${L.name}"/></svg>`;
 }
 
-/** The mark inside a square of `size`, fitted to `fraction` of it (by height), or into a circle. */
-function markGroup(G, { size, fraction, circle, text, halo }) {
-  // Fit by height, or so the whole mark sits inside a centred circle of the given diameter.
-  const scale = circle ? (circle * size) / 2 / Math.hypot(G.width / 2, G.height / 2) : (fraction * size) / G.height;
-  const tx = (size - G.width * scale) / 2;
-  const ty = (size - G.height * scale) / 2;
-  return `<g transform="translate(${n(tx)} ${n(ty)}) scale(${n(scale)})">` +
-    `<ellipse cx="${G.halo.cx}" cy="${G.halo.cy}" rx="${G.halo.rx}" ry="${G.halo.ry}" fill="none" stroke="${halo}" stroke-width="${G.halo.stroke}"/>` +
-    `<path transform="translate(${G.a.dx} ${G.a.dy}) scale(${G.a.scale})" fill="${text}" d="${G.a.d}"/></g>`;
-}
-
-function markSvg({ size = 1024, bg, G = M, ...rest }) {
+/** The star and ring alone in a square of `size`; `r` and `stroke` as shares of the size. */
+function markSvg({ size = 1024, r, stroke, bold, c, bg }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img"><title>Anthony</title>` +
-    (bg ? `<rect width="${size}" height="${size}" fill="${bg}"/>` : '') + markGroup(G, { size, ...rest }) + '</svg>';
+    (bg ? `<rect width="${size}" height="${size}" fill="${bg}"/>` : '') +
+    markShapes({ cx: size / 2, cy: size / 2, r: r * size, stroke: stroke * size, bold }, c) + '</svg>';
 }
 
-/** A wide image (splash, share image, store banner): the wordmark centred on the brand colour. */
+// Ring sizes, as shares of the square (from the approved files, 1024 units across).
+const ICON = { r: 360 / 1024, stroke: 30 / 1024 }; // launcher icon: ring + stroke span 73%, clear of iOS's corners
+const ADAPTIVE = { r: 315 / 1024, stroke: 30 / 1024 }; // Android foreground: 64.5%, inside the 66% safe zone
+const MARK = { r: 200 / 500, stroke: 12 / 500 }; // the mark on its own
+// Favicons and the notification icon: a bigger mark and a heavier ring, so both survive at 16–32 px.
+const SMALL = { r: 400 / 1024, stroke: 64 / 1024, bold: 1.7 };
+
+/** Star above the name on a navy square: splash art, store listings, the website. Not the launcher icon. */
+function iconWithNameSvg() {
+  const size = 1024, cy = 410, r = 225, stroke = 22, capH = 69.8, width = 700;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img"><title>Anthony</title>` +
+    `<rect width="${size}" height="${size}" fill="${ROLE.background}"/>` + markShapes({ cx: size / 2, cy, r, stroke }, ON_DARK) +
+    `<path fill="${ON_DARK.name}" d="${name({ capH, width, x: (size - width) / 2, y: cy + r + stroke / 2 + 72 + capH })}"/></svg>`;
+}
+
+/** A wide image (share image, store banner): the horizontal lockup centred on navy. */
 function bannerSvg(width, height, logoWidth) {
-  const s = logoWidth / W.width;
-  const inner = wordmarkSvg({ text: ROLE.mark, halo: ROLE.halo }).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<title>.*?<\/title>/, '');
+  const s = logoWidth / H.width;
+  const inner = lockupSvg(H, ON_DARK).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<title>.*?<\/title>/, '');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="${ROLE.background}"/>` +
-    `<g transform="translate(${n((width - W.width * s) / 2)} ${n((height - W.height * s) / 2)}) scale(${n(s)})">${inner}</g></svg>`;
+    `<g transform="translate(${n((width - H.width * s) / 2)} ${n((height - H.height * s) / 2)}) scale(${n(s)})">${inner}</g></svg>`;
 }
 
 const png = (svg, width) => new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng();
@@ -161,39 +179,40 @@ function ico(images) {
   return Buffer.concat([header, ...images.map((x) => x.data)]);
 }
 
-// --- Masters -----------------------------------------------------------------------------------
+// --- Masters (the designer's file names) --------------------------------------------------------
 const masters = {
-  primary: wordmarkSvg({ text: ROLE.mark, halo: ROLE.halo }),
-  light: wordmarkSvg({ text: ROLE.ink, halo: ROLE.haloOnLight }),
-  onecolour: wordmarkSvg({ text: ROLE.ink, halo: ROLE.ink }),
-  // The app icon: the A is about 60% of the tile's height (M's A is 600 units tall); A + halo centred.
-  icon: markSvg({ bg: ROLE.background, fraction: ICON_A * (M.height / 600), text: ROLE.mark, halo: ROLE.halo }),
-  foreground: markSvg({ circle: 0.62, text: ROLE.mark, halo: ROLE.halo }),
-  monochrome: markSvg({ circle: 0.62, text: ROLE.ink, halo: ROLE.ink }),
+  'anthony-icon': markSvg({ ...ICON, c: ON_DARK, bg: ROLE.background }),
+  'anthony-icon-foreground': markSvg({ ...ADAPTIVE, c: ON_DARK }),
+  'anthony-icon-monochrome': markSvg({ ...ADAPTIVE, c: ONE(ROLE.ink) }),
+  'anthony-icon-with-name': iconWithNameSvg(),
+  'anthony-mark-dark': markSvg({ size: 500, ...MARK, c: ON_DARK }),
+  'anthony-mark-light': markSvg({ size: 500, ...MARK, c: ON_LIGHT }),
+  'anthony-mark-onecolour': markSvg({ size: 500, ...MARK, c: ONE(ROLE.ink) }),
 };
-const written = [
-  out('assets/brand/anthony-logo-primary.svg', masters.primary),
-  out('assets/brand/anthony-logo-light.svg', masters.light),
-  out('assets/brand/anthony-logo-onecolour.svg', masters.onecolour),
-  out('assets/brand/anthony-icon.svg', masters.icon),
-  out('assets/brand/anthony-icon-foreground.svg', masters.foreground),
-  out('assets/brand/anthony-icon-monochrome.svg', masters.monochrome),
-];
+for (const [kind, L] of [['horizontal', H], ['stacked', S]]) {
+  masters[`anthony-lockup-${kind}-dark`] = lockupSvg(L, ON_DARK);
+  masters[`anthony-lockup-${kind}-on-navy`] = lockupSvg(L, ON_DARK, ROLE.background);
+  masters[`anthony-lockup-${kind}-light`] = lockupSvg(L, ON_LIGHT);
+  masters[`anthony-lockup-${kind}-onecolour`] = lockupSvg(L, ONE(ROLE.ink));
+}
+// The whole folder is generated: clear out files from earlier designs.
+rmSync(join(ROOT, 'assets/brand'), { recursive: true, force: true });
+rmSync(join(ROOT, 'apps/admin/public/brand'), { recursive: true, force: true });
+const written = Object.entries(masters).map(([file, svg]) => out(`assets/brand/${file}.svg`, svg));
 
-// Small sizes (favicons, notification icon) use the thicker halo.
-const smallIcon = markSvg({ bg: ROLE.background, G: MS, fraction: 0.78, text: ROLE.mark, halo: ROLE.halo });
-const smallSilhouette = markSvg({ G: MS, fraction: 0.82, text: '#FFFFFF', halo: '#FFFFFF' }); // white-on-transparent, as Android requires
+const smallIcon = markSvg({ ...SMALL, c: ON_DARK, bg: ROLE.background });
+const white = ONE('#FFFFFF'); // Android draws monochrome and notification icons from the alpha only
 
 // --- Mobile app ---------------------------------------------------------------------------------
 const app = 'apps/mobile/assets';
 written.push(
-  out(`${app}/icon.png`, png(masters.icon, 1024)), // full-bleed square, opaque; the OS rounds the corners
-  // Android adaptive icon: mark inside the central safe zone (66%); background from adaptiveIcon.backgroundColor.
-  out(`${app}/android-icon-foreground.png`, png(masters.foreground, 1024)),
-  out(`${app}/android-icon-monochrome.png`, png(markSvg({ circle: 0.62, text: '#FFFFFF', halo: '#FFFFFF' }), 1024)),
-  out(`${app}/notification-icon.png`, png(smallSilhouette, 96)),
-  // Splash: the wordmark (transparent) on the brand colour set in app.json.
-  out(`${app}/splash-icon.png`, png(masters.primary, 1200)),
+  out(`${app}/icon.png`, png(masters['anthony-icon'], 1024)), // full-bleed square, opaque; the OS rounds the corners
+  // Android adaptive icon: the mark inside the central safe zone; background from adaptiveIcon.backgroundColor.
+  out(`${app}/android-icon-foreground.png`, png(masters['anthony-icon-foreground'], 1024)),
+  out(`${app}/android-icon-monochrome.png`, png(markSvg({ ...ADAPTIVE, c: white }), 1024)),
+  out(`${app}/notification-icon.png`, png(markSvg({ size: 96, r: 0.44, stroke: 0.075, bold: 1.5, c: white }), 96)),
+  // Splash: the stacked lockup (transparent) on the brand colour set in app.json.
+  out(`${app}/splash-icon.png`, png(masters['anthony-lockup-stacked-dark'], 1200)),
   out(`${app}/favicon.png`, png(smallIcon, 48)),
 );
 
@@ -203,27 +222,27 @@ for (const site of ['apps/mobile/public', 'apps/admin/public']) {
   written.push(
     out(`${site}/favicon.ico`, favicon),
     out(`${site}/favicon.svg`, smallIcon),
-    out(`${site}/apple-touch-icon.png`, png(masters.icon, 180)),
+    out(`${site}/apple-touch-icon.png`, png(masters['anthony-icon'], 180)),
   );
 }
 written.push(
-  out('apps/mobile/public/icon-192.png', png(masters.icon, 192)),
-  out('apps/mobile/public/icon-512.png', png(masters.icon, 512)),
-  // Maskable: the mark inside the 80% safe circle, on the brand colour.
-  out('apps/mobile/public/icon-maskable-512.png', png(markSvg({ bg: ROLE.background, circle: 0.72, text: ROLE.mark, halo: ROLE.halo }), 512)),
-  out('apps/mobile/public/og-image.png', png(bannerSvg(1200, 630, 560), 1200)),
-  out('apps/admin/public/brand/anthony-logo-light.svg', masters.light),
-  out('apps/admin/public/brand/anthony-logo-primary.svg', masters.primary),
-  out('apps/admin/public/brand/anthony-icon.svg', masters.icon),
-  // For emails: a hosted PNG (many email clients block SVG), drawn at 2x for sharp screens.
-  out('apps/admin/public/brand/anthony-logo-email.png', png(masters.light, 480)),
+  out('apps/mobile/public/icon-192.png', png(masters['anthony-icon'], 192)),
+  out('apps/mobile/public/icon-512.png', png(masters['anthony-icon'], 512)),
+  // Maskable: the ring spans 73%, inside the 80% safe circle.
+  out('apps/mobile/public/icon-maskable-512.png', png(masters['anthony-icon'], 512)),
+  out('apps/mobile/public/og-image.png', png(bannerSvg(1200, 630, 820), 1200)),
 );
+for (const file of ['anthony-icon', 'anthony-lockup-horizontal-light', 'anthony-lockup-horizontal-dark', 'anthony-lockup-stacked-light', 'anthony-lockup-stacked-dark']) {
+  written.push(out(`apps/admin/public/brand/${file}.svg`, masters[file]));
+}
+// For emails: a hosted PNG (many email clients block SVG), drawn at 2x for sharp screens.
+written.push(out('apps/admin/public/brand/anthony-logo-email.png', png(masters['anthony-lockup-horizontal-light'], 480)));
 
 // --- Store images --------------------------------------------------------------------------------
 written.push(
-  out('assets/store/play-icon-512.png', png(masters.icon, 512)),
-  out('assets/store/play-feature-graphic-1024x500.png', png(bannerSvg(1024, 500, 520), 1024)),
-  out('assets/store/app-store-icon-1024.png', png(masters.icon, 1024)),
+  out('assets/store/play-icon-512.png', png(masters['anthony-icon'], 512)),
+  out('assets/store/play-feature-graphic-1024x500.png', png(bannerSvg(1024, 500, 720), 1024)),
+  out('assets/store/app-store-icon-1024.png', png(masters['anthony-icon'], 1024)),
 );
 
 // --- app.json: brand colours come from the tokens too ---------------------------------------------
@@ -245,11 +264,15 @@ const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 Object.assign(manifest, { background_color: light.background, theme_color: ROLE.background });
 written.push(out('apps/mobile/public/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`));
 
-// --- Outlines for the in-app <AnthonyLogo> (shapes only; colours come from the theme) ------------
+// --- Shapes for the in-app <AnthonyLogo> (colours come from the theme) ---------------------------
 written.push(out('apps/mobile/src/components/brand/logo-geometry.ts', `// Generated by scripts/build-brand-assets.mjs (npm run brand). Do not edit by hand.
-// Shapes only: <AnthonyLogo> colours them from the theme.
-export const WORDMARK = ${JSON.stringify(W)} as const;
-export const MARK = ${JSON.stringify(M)} as const;
+// Shapes only: <AnthonyLogo> colours them from the theme. STAR and NORTH are for a ring of radius 1.
+export const STAR = ${JSON.stringify(STAR)} as const;
+export const NORTH = ${JSON.stringify(NORTH)} as const;
+/** The launcher icon's ring, as shares of the tile. */
+export const ICON = ${JSON.stringify(ICON)} as const;
+export const HORIZONTAL = ${JSON.stringify(H)} as const;
+export const STACKED = ${JSON.stringify(S)} as const;
 `));
 
 console.log(`${written.length} files written:\n  ${written.join('\n  ')}`);
