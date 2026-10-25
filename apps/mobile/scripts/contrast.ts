@@ -26,5 +26,21 @@ for (const [mode, colors] of [['light', light], ['dark', dark]] as const) {
   }
   console.log(`  info  ${ratio(colors.highlight, colors.background).toFixed(2)}:1  highlight on background (decoration only, not checked)`);
 }
+// The logo (see CLAUDE.md, "Logo & brand assets"): lettering is text (4.5:1), the halo a graphic (3:1).
+console.log('\nlogo');
+for (const [fg, bg, min, use] of [
+  [light.onPrimary, light.primary, 4.5, 'lettering on the brand background'],
+  [dark.gold, light.primary, 3, 'halo on the brand background'],
+  [light.primary, light.surface, 4.5, 'lettering, light logo on white'],
+  [light.primary, light.background, 4.5, 'lettering, light logo on the page'],
+  [light.goldOnLight, light.surface, 3, 'halo, light logo on white'],
+  [light.goldOnLight, light.background, 3, 'halo, light logo on the page'],
+  [dark.gold, dark.background, 3, 'halo, dark-background logo in dark mode'],
+  [light.onPrimary, dark.background, 4.5, 'lettering, dark-background logo in dark mode'],
+] as const) {
+  const r = ratio(fg, bg);
+  if (r < min) failures++;
+  console.log(`  ${r >= min ? 'pass' : 'FAIL'}  ${r.toFixed(2).padStart(5)}:1 (needs ${min})  ${use}`);
+}
 console.log(failures ? `\n${failures} failing pair(s)` : '\nAll pairs pass WCAG AA.');
 process.exit(failures ? 1 : 0);
