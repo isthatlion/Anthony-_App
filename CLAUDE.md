@@ -10,64 +10,74 @@ changing a colour in `apps/mobile/src/lib/palette.ts` or the logo geometry in th
 the same every run, so `git diff` shows only real changes. All lettering is converted to outlines,
 so no SVG holds live text.
 
+### Design (v3)
+
+A compass star in a ring; the star's north point is gold. The name ANTHONY sits beside the mark
+(horizontal lockup) or under it (stacked lockup). The geometry follows the designer's v3 pack:
+the script holds the star's corners and every layout's proportions.
+
 ### Colour roles → theme tokens (`apps/mobile/src/lib/palette.ts`)
 
 | Logo role | Token | Value |
 |---|---|---|
 | Background (icon tile, splash, adaptive icon, store art) | `light.primary` | #11255A navy |
-| Lettering on the background | `light.onPrimary` | #FFFFFF (no cream token exists; white is used) |
-| Halo on dark backgrounds | `dark.gold` | #D4B044 (7.0:1 on navy) |
-| Lettering on light backgrounds | `light.primary` | #11255A |
-| Halo on light backgrounds | `goldOnLight` | #8A6D25 (added for the logo; 4.9:1 on white) |
-| One-colour logo | `light.primary` | all navy |
+| Star and name on navy or black | `light.onPrimary` | #FFFFFF |
+| Ring and north point on dark surfaces | `dark.gold` | #D4B044 (7.0:1 on navy) |
+| Star and name on light surfaces | `light.primary` | #11255A |
+| Ring and north point on light surfaces | `goldOnLight` | #8A6D25 (4.9:1 on white) |
+| One-colour logo | `light.primary` | all navy, no gold |
 
-The contrast of each pair is checked by `npx tsx scripts/contrast.ts` in `apps/mobile` (the "logo" section).
+Gold is decoration only, never text. The contrast of each pair is checked by
+`npx tsx scripts/contrast.ts` in `apps/mobile` (the "logo" section).
 
-### Fonts
+### Font
 
-The A in the icon is Merriweather Bold, and the wordmark is Atkinson Hyperlegible Bold with wide
-letter-spacing. Both are the app's own fonts, read from `node_modules/@expo-google-fonts`.
+The name is Atkinson Hyperlegible Bold (the app's text font), in capitals, spaced so it is 10 times
+as wide as it is tall. The designer's pack used Poppins as a stand-in; these files replace it.
 
-### Masters (`assets/brand/`)
+### Masters (`assets/brand/`, the designer's file names)
 
 | File | Use |
 |---|---|
-| `anthony-logo-primary.svg` | Wordmark for dark backgrounds |
-| `anthony-logo-light.svg` | Wordmark for light backgrounds |
-| `anthony-logo-onecolour.svg` | One-colour wordmark (print, stamps) |
-| `anthony-icon.svg` | App icon: the A and halo on the navy tile |
+| `anthony-icon.svg` | Launcher/home-screen icon: the mark on navy, no text |
 | `anthony-icon-foreground.svg` | Android adaptive foreground (transparent) |
-| `anthony-icon-monochrome.svg` | Android themed (monochrome) icon |
+| `anthony-icon-monochrome.svg` | Android themed icon |
+| `anthony-icon-with-name.svg` | Mark above the name on navy: splash art, store listings, website. Never the launcher icon |
+| `anthony-mark-{dark,light,onecolour}.svg` | The mark alone, transparent |
+| `anthony-lockup-horizontal-{dark,on-navy,light,onecolour}.svg` | Mark beside the name: headers, nav, email |
+| `anthony-lockup-stacked-{dark,on-navy,light,onecolour}.svg` | Mark above the name: splash, store and social images, sign-in pages |
+
+"dark" means for dark backgrounds (transparent); "on-navy" has the navy background built in.
 
 ### Where the exports are used
 
-- **App:** `<AnthonyLogo variant="auto|primary|light|icon" size />`
+- **App:** `<AnthonyLogo variant="auto|primary|light|icon" layout="horizontal|stacked" size />`
   (`apps/mobile/src/components/brand/AnthonyLogo.tsx`) draws the logo from the generated
   `logo-geometry.ts` in theme colours.
-  - `auto` picks light or dark to match the theme.
-  - It is shown on the welcome screen, the first-run location screen and About (with the version).
+  - `auto` picks light or dark to match the theme. In-app logos are cropped to the ink, so they line up with nearby text.
+  - Stacked on the welcome screen, horizontal on the first-run location screen, the icon on About (with the version).
   - Do not put it in every header.
 - **App icons and splash:** the icons, adaptive and notification images in `apps/mobile/assets/`.
-  `app.json` gets its brand colours from the script.
+  The splash is the stacked lockup on navy. `app.json` gets its brand colours from the script.
 - **Web app (`apps/mobile/public/`):**
   - favicon.ico (16/32/48) and favicon.svg;
   - apple-touch-icon (180);
   - PWA icons 192/512 and maskable 512;
-  - `og-image.png` (1200×630, used by the og/twitter tags in `index.html`);
+  - `og-image.png` (1200×630, the horizontal lockup on navy, used by the og/twitter tags in `index.html`);
   - the manifest colours, written by the script.
 - **Admin (`apps/admin/public/`):**
-  - favicons and `brand/*.svg`, used by `components/Logo.tsx` in the topbar (icon only on narrow screens) and on the sign-in pages;
-  - `brand/anthony-logo-email.png`, the hosted light logo for emails (use alt "Anthony").
+  - favicons and `brand/*.svg` (lockups cropped to the ink), used by `components/Logo.tsx`: horizontal in the topbar (the icon alone on narrow screens), stacked on the sign-in pages;
+  - `brand/anthony-logo-email.png`, the hosted light horizontal lockup for emails (use alt "Anthony").
 - **Store art (`assets/store/`):** Play icon 512, Play feature graphic 1024×500, App Store icon 1024.
 
 ### Rules
 
-- **No text under the app icon.** The icon is the A and halo only. The name comes from the OS label.
+- **No text under the app icon.** The launcher icon is the mark only; the OS shows the name.
 - **Safe zones:**
-  - App icon: the A is 56% of the tile's height, with the A and halo centred, so iOS's rounded mask never touches it.
-  - Android adaptive foreground and monochrome: the mark sits inside a circle 62% of the canvas, within the 66% safe zone.
-  - Maskable PWA icon: the circle is 72%, within the 80% safe zone.
+  - App icon: the ring (with its stroke) spans 73% of the tile, clear of iOS's rounded corners.
+  - Android adaptive foreground and monochrome: the ring spans 64.5%, inside the 66% safe zone.
+  - Maskable PWA icon: 73%, inside the 80% safe circle.
   - The icon PNGs are opaque squares with no rounded corners; the OS rounds them.
-- **Small sizes** (favicons, notification icon) use a thicker halo so it survives at 16–32 px.
-- **Notification icon** is a white silhouette on transparent; its accent colour is the halo gold.
+- **Small sizes** (favicons, notification icon) use a bigger mark, a heavier ring and a wider star so it reads at 16–32 px.
+- **Notification icon** is a white silhouette on transparent; its accent colour is the ring's gold.
 - The name is "Anthony". No taglines or disclaimers in the logo files.

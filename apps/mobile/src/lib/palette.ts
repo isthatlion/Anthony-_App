@@ -35,7 +35,7 @@ export const light = {
   highlightText: '#1D4E9E',
   /** Gold, for the Holy Days & Holy Week outline only. Decoration, never text. */
   gold: '#C9A227',
-  /** Deeper gold for the logo's halo on light backgrounds (4.9:1 on white; plain gold is 2.4:1). Decoration only. */
+  /** Deeper gold for the logo's ring and north point on light backgrounds (4.9:1 on white; plain gold is 2.4:1). Decoration only. */
   goldOnLight: '#8A6D25',
 
   success: '#2E6B3C',
