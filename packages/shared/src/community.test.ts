@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pattern } from './schedule-form';
-import { checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, nextMeetingDate } from './community';
+import { checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, nextMeetingDate, describeCost, rsvpKind } from './community';
 
 describe('describeMeeting', () => {
   it('reads weekly meetings with their time', () => {
@@ -77,5 +77,25 @@ describe('nextMeetingDate', () => {
   });
   it('has nothing for no regular days', () => {
     expect(nextMeetingDate(null, '2026-12-09')).toBeNull();
+  });
+});
+
+describe('describeCost and RSVP checks', () => {
+  it('words each kind of cost', () => {
+    expect(describeCost('free', null)).toEqual({ headline: 'Free of charge', note: null });
+    expect(describeCost('donation', 'For the food bank')).toEqual({ headline: 'Donate what you are able', note: 'For the food bank' });
+    expect(describeCost('price', '$10, children free')).toEqual({ headline: '$10, children free', note: null });
+    expect(describeCost(null, null)).toBeNull();
+  });
+  it('checks the RSVP fields', () => {
+    const base = { title: 'Picnic', startsOn: '2030-06-20', startLocal: '', endsOn: '', endLocal: '', contactEmail: '', website: '', today: '2030-06-01', isNew: true };
+    expect(checkEventForm({ ...base, rsvp: 'https://example.org/rsvp', rsvpBy: '2030-06-15' })).toEqual([]);
+    expect(checkEventForm({ ...base, rsvp: 'office@example.org' })).toEqual([]);
+    expect(checkEventForm({ ...base, rsvp: 'call the office' })).toHaveLength(1);
+    expect(checkEventForm({ ...base, rsvpBy: '2030-06-15' })).toHaveLength(1);
+    expect(checkEventForm({ ...base, rsvp: 'https://example.org', rsvpBy: '2030-06-25' })).toHaveLength(1);
+    expect(checkEventForm({ ...base, cost: 'price', costNote: ' ' })).toHaveLength(1);
+    expect(rsvpKind('office@example.org')).toBe('email');
+    expect(rsvpKind('https://example.org/rsvp')).toBe('web');
   });
 });

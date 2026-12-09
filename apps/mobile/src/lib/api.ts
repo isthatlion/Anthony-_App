@@ -1,6 +1,6 @@
 import { t } from '@parish/shared/strings';
 import type { ScheduleService } from '@parish/shared/display';
-import type { ActivityKind } from '@parish/shared/community';
+import type { ActivityKind, EventCost } from '@parish/shared/community';
 import type { ServiceType } from '@parish/shared/types';
 import { supabase } from './supabase';
 import { withOfflineCache, type Cached } from './storage';
@@ -479,6 +479,12 @@ export interface CommunityEvent extends CommunityBase {
   end_local: string | null;
   group_id: string | null;
   group_name: string | null;
+  /** Detail pages only. */
+  cost?: EventCost | null;
+  cost_note?: string | null;
+  rsvp_url?: string | null;
+  rsvp_by?: string | null;
+  details?: string | null;
 }
 
 export const COMMUNITY_RADII_KM = [25, 60, 150];
@@ -531,7 +537,8 @@ function flattenParish<T extends WithParish & { parish_id: string }>(row: T) {
 const GROUP_COLUMNS = `id, parish_id, name, kind, description, rrule, start_local, duration_min, schedule_note, language,
   location_name, address, contact_name, contact_email, contact_phone, website, join_url, last_verified_at`;
 const EVENT_COLUMNS = `id, parish_id, group_id, title, kind, description, starts_on, start_local, ends_on, end_local, language,
-  location_name, address, contact_name, contact_email, contact_phone, website, parish_group ( name )`;
+  location_name, address, contact_name, contact_email, contact_phone, website, cost, cost_note, rsvp_url, rsvp_by, details,
+  parish_group ( name )`;
 
 type EventRowRaw = Omit<CommunityEvent, keyof CommunityBase | 'group_name'> &
   Pick<CommunityBase, 'id' | 'kind' | 'description' | 'language' | 'location_name' | 'address' | 'contact_name' | 'contact_email' | 'contact_phone' | 'website' | 'parish_id'> &
@@ -544,7 +551,7 @@ function toEvent(row: EventRowRaw): CommunityEvent {
 
 /** A group with its upcoming events. */
 export function fetchGroup(id: string): Promise<Cached<{ group: CommunityGroup; events: CommunityEvent[] }>> {
-  return withOfflineCache(`v2:group:${id}`, async () => {
+  return withOfflineCache(`v3:group:${id}`, async () => {
     const { data, error } = await supabase.from('parish_group').select(`${GROUP_COLUMNS}, ${PARISH_FIELDS}`).eq('id', id).single();
     if (error) throw error;
     const ev = await supabase
@@ -563,7 +570,7 @@ export function fetchGroup(id: string): Promise<Cached<{ group: CommunityGroup; 
 }
 
 export function fetchEvent(id: string): Promise<Cached<CommunityEvent>> {
-  return withOfflineCache(`v2:event:${id}`, async () => {
+  return withOfflineCache(`v3:event:${id}`, async () => {
     const { data, error } = await supabase.from('parish_event').select(`${EVENT_COLUMNS}, ${PARISH_FIELDS}`).eq('id', id).single();
     if (error) throw error;
     return toEvent(data as unknown as EventRowRaw);
@@ -572,7 +579,7 @@ export function fetchEvent(id: string): Promise<Cached<CommunityEvent>> {
 
 /** A parish's own groups and events, for its page. */
 export function fetchParishCommunity(parishId: string): Promise<Cached<{ groups: CommunityGroup[]; events: CommunityEvent[] }>> {
-  return withOfflineCache(`v2:parish-community:${parishId}`, () => loadParishCommunity(parishId));
+  return withOfflineCache(`v3:parish-community:${parishId}`, () => loadParishCommunity(parishId));
 }
 
 async function loadParishCommunity(parishId: string): Promise<{ groups: CommunityGroup[]; events: CommunityEvent[] }> {

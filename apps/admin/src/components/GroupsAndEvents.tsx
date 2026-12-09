@@ -1,4 +1,4 @@
-import { ACTIVITY_KINDS, checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, type ActivityKind } from '@parish/shared/community';
+import { ACTIVITY_KINDS, checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, type ActivityKind, type EventCost } from '@parish/shared/community';
 import { deviceLocalDate, formatDate, languageName } from '@parish/shared/display';
 import { DAYS, DAY_NAMES, ORDINAL_NAMES, durationBetween, endTime, patternToRrule, rruleToPattern, type Day, type Ordinal, type Pattern } from '@parish/shared/schedule-form';
 import { useCallback, useEffect, useState } from 'react';
@@ -375,6 +375,11 @@ function EventForm({ initial, groups, today, onSave, onCancel }: {
   const [address, setAddress] = useState(initial?.address ?? '');
   const [hidden, setHidden] = useState(!!initial && initial.status !== 'live');
   const contact = useContact(initial);
+  const [cost, setCost] = useState<EventCost | ''>(initial?.cost ?? '');
+  const [costNote, setCostNote] = useState(initial?.cost_note ?? '');
+  const [rsvp, setRsvp] = useState(initial?.rsvp_url ?? '');
+  const [rsvpBy, setRsvpBy] = useState(initial?.rsvp_by ?? '');
+  const [details, setDetails] = useState(initial?.details ?? '');
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -394,6 +399,7 @@ function EventForm({ initial, groups, today, onSave, onCancel }: {
         const last = multiDay ? endsOn : '';
         const list = checkEventForm({
           title, startsOn, startLocal, endsOn: last, endLocal, contactEmail: contact.email, website: contact.website, today, isNew: !initial,
+          cost: cost || null, costNote, rsvp, rsvpBy,
         });
         setProblems(list);
         if (list.length) return;
@@ -403,6 +409,8 @@ function EventForm({ initial, groups, today, onSave, onCancel }: {
             title: title.trim(), kind, group_id: groupId || null, description: blank(description),
             starts_on: startsOn, start_local: startLocal || null, ends_on: last || null, end_local: startLocal ? endLocal || null : null,
             language: language || null, location_name: blank(locationName), address: blank(address), ...contact.row,
+            cost: cost || null, cost_note: blank(costNote), rsvp_url: blank(rsvp), rsvp_by: rsvp.trim() ? rsvpBy || null : null,
+            details: blank(details),
             status: hidden ? 'retired' : 'live',
           });
         } catch (err) {
@@ -423,7 +431,7 @@ function EventForm({ initial, groups, today, onSave, onCancel }: {
           </select>
         </label>
       )}
-      <label className="field">What it is <span className="hint">Optional. Who it’s for, what to bring, whether to sign up.</span>
+      <label className="field">What it is <span className="hint">Optional. A sentence or two: who it’s for, what happens.</span>
         <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
       </label>
 
@@ -438,6 +446,36 @@ function EventForm({ initial, groups, today, onSave, onCancel }: {
       </div>
 
       <Place locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} />
+
+      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Cost</legend>
+        <div className="row">
+          <label className="check"><input type="radio" checked={cost === ''} onChange={() => setCost('')} />Not stated</label>
+          <label className="check"><input type="radio" checked={cost === 'free'} onChange={() => setCost('free')} />Free of charge</label>
+          <label className="check"><input type="radio" checked={cost === 'donation'} onChange={() => setCost('donation')} />Donate what you are able</label>
+          <label className="check"><input type="radio" checked={cost === 'price'} onChange={() => setCost('price')} />There is a cost</label>
+        </div>
+        {cost !== '' && (
+          <label className="field">{cost === 'price' ? 'How much' : 'Note'}
+            <span className="hint">{cost === 'price' ? 'Required. e.g. “$10, children free” or “$25 per family”' : 'Optional. e.g. “Proceeds go to the food bank”'}</span>
+            <input value={costNote} onChange={(e) => setCostNote(e.target.value)} maxLength={200} required={cost === 'price'} />
+          </label>
+        )}
+      </fieldset>
+
+      <div className="grid2">
+        <label className="field">RSVP <span className="hint">Optional. Where people RSVP: a web page or form, or an email address.</span>
+          <input value={rsvp} onChange={(e) => setRsvp(e.target.value)} placeholder="https://… or name@example.org" />
+        </label>
+        <label className="field">RSVP by <span className="hint">Optional</span>
+          <input type="date" value={rsvpBy} max={startsOn || undefined} onChange={(e) => setRsvpBy(e.target.value)} disabled={!rsvp.trim()} />
+        </label>
+      </div>
+
+      <label className="field">Details <span className="hint">Optional. Anything else people should know: what to bring, parking, accessibility, the day’s schedule.</span>
+        <textarea rows={4} value={details} onChange={(e) => setDetails(e.target.value)} maxLength={4000} />
+      </label>
+
       {contact.fields}
       <label className="check"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />Hide from the app for now</label>
       <Problems list={problems} />

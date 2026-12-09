@@ -5,7 +5,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AboutCard, ActionRow, ContactCard, PlaceCard, WebsiteCard, eventWhen, openGroup } from '@/components/community';
+import { AboutCard, ActionRow, ContactCard, CostCard, DetailsCard, PlaceCard, RsvpCard, WebsiteCard, eventWhen, openGroup } from '@/components/community';
 import { Banner, Loading, Pill } from '@/components/ui';
 import { fetchEvent, type CommunityEvent } from '@/lib/api';
 import { addEventToCalendar } from '@/lib/calendar';
@@ -118,6 +118,9 @@ export default function EventScreen() {
       ) : null}
 
       <AboutCard text={event.description} />
+      <CostCard event={event} />
+      <RsvpCard event={event} today={today} />
+      <DetailsCard text={event.details} />
       <PlaceCard item={event} />
       <ContactCard item={event} title={event.title} />
       <WebsiteCard url={event.website} title={event.title} />

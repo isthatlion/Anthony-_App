@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { ActivityKind } from '@parish/shared/community';
+import type { ActivityKind, EventCost } from '@parish/shared/community';
 import type { ExceptionKind, ServiceType } from '@parish/shared/types';
 import type { AccountStatus } from './auth-context';
 
@@ -333,5 +333,10 @@ export interface EventRow {
   contact_email: string | null;
   contact_phone: string | null;
   website: string | null;
+  cost: EventCost | null;
+  cost_note: string | null;
+  rsvp_url: string | null;
+  rsvp_by: string | null;
+  details: string | null;
   status: 'live' | 'pending' | 'retired';
 }

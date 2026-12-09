@@ -1,5 +1,5 @@
-import { ACTIVITY_KINDS, describeEventWhen, describeMeeting, kindLabel, type ActivityKind } from '@parish/shared/community';
-import { languageName } from '@parish/shared/display';
+import { ACTIVITY_KINDS, describeCost, describeEventWhen, describeMeeting, kindLabel, rsvpKind, type ActivityKind } from '@parish/shared/community';
+import { formatDate, languageName } from '@parish/shared/display';
 import { t } from '@parish/shared/strings';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -254,6 +254,61 @@ export function GroupTile({ group }: { group: CommunityGroup }) {
       <Text style={[type.small, { color: c.muted }]} numberOfLines={2}>{group.parish_name}</Text>
       {group.distance_m != null ? <Text style={[type.small, { color: c.muted }]}>{distance(group.distance_m)}</Text> : null}
     </Pressable>
+  );
+}
+
+/** "Free of charge", "Donate what you are able", or the amount. */
+export function CostCard({ event }: { event: CommunityEvent }) {
+  const c = useColors();
+  const cost = describeCost(event.cost ?? null, event.cost_note ?? null);
+  if (!cost) return null;
+  return (
+    <Card>
+      <SectionTitle icon="pricetag-outline" label={t.community.costTitle} />
+      <Text style={[type.body, { color: c.text, fontFamily: font.bold }]}>{cost.headline}</Text>
+      {cost.note ? <Text style={[type.body, { color: c.muted }]}>{cost.note}</Text> : null}
+    </Card>
+  );
+}
+
+/** Where the organizers want RSVPs: their web page or form, or an email address. */
+export function RsvpCard({ event, today }: { event: CommunityEvent; today: string }) {
+  const c = useColors();
+  const rsvp = event.rsvp_url?.trim();
+  if (!rsvp) return null;
+  const email = rsvpKind(rsvp) === 'email';
+  const closed = !!event.rsvp_by && event.rsvp_by < today;
+  return (
+    <Card>
+      <SectionTitle icon="checkmark-done-outline" label={t.community.rsvpTitle} />
+      <Text style={[type.body, { color: closed ? c.warningText : c.text }]}>
+        {event.rsvp_by
+          ? closed
+            ? t.community.rsvpClosed(formatDate(event.rsvp_by))
+            : t.community.rsvpBy(formatDate(event.rsvp_by))
+          : t.community.rsvpAsked}
+      </Text>
+      <Button
+        label={email ? t.community.rsvpEmailButton : t.community.rsvpButton}
+        icon={email ? 'mail-outline' : 'open-outline'}
+        variant={closed ? 'secondary' : 'primary'}
+        style={{ marginTop: space.xs }}
+        accessibilityLabel={t.community.rsvpA11y(event.title)}
+        onPress={() => (email ? sendEmail(rsvp, `RSVP: ${event.title}`) : openWebsite(rsvp))}
+      />
+      {email ? <Text style={[type.small, { color: c.muted }]}>{rsvp}</Text> : null}
+    </Card>
+  );
+}
+
+export function DetailsCard({ text }: { text: string | null | undefined }) {
+  const c = useColors();
+  if (!text?.trim()) return null;
+  return (
+    <Card>
+      <SectionTitle icon="document-text-outline" label={t.community.detailsTitle} />
+      <Text style={[type.body, { color: c.text }]}>{text.trim()}</Text>
+    </Card>
   );
 }
 

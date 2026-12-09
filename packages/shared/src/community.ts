@@ -150,6 +150,10 @@ export function checkEventForm(f: {
   website: string;
   today: LocalDate;
   isNew: boolean;
+  cost?: EventCost | null;
+  costNote?: string;
+  rsvp?: string;
+  rsvpBy?: string;
 }): string[] {
   const out: string[] = [];
   if (!f.title.trim()) out.push('Give the event a title.');
@@ -161,6 +165,11 @@ export function checkEventForm(f: {
   if (f.endLocal && f.startLocal && (!f.endsOn || f.endsOn === f.startsOn) && f.endLocal <= f.startLocal) {
     out.push('The end time must be after the start time.');
   }
+  if (f.cost === 'price' && !f.costNote?.trim()) out.push('Say how much it costs, e.g. "$10, children free".');
+  const rsvp = f.rsvp?.trim() ?? '';
+  if (rsvp && !WEB.test(rsvp) && !EMAIL.test(rsvp)) out.push('For RSVPs, enter a full web address (starting with https://) or an email address.');
+  if (f.rsvpBy && !rsvp) out.push('Add where to RSVP, or leave the RSVP date empty.');
+  if (f.rsvpBy && /^\d{4}-\d{2}-\d{2}$/.test(f.startsOn) && f.rsvpBy > f.startsOn) out.push('The RSVP date must be on or before the event.');
   return [...out, ...contactProblems(f)];
 }
 
@@ -194,4 +203,22 @@ export function nextMeetingDate(rrule: string | null, from: LocalDate): LocalDat
     if (p.ordinal === nth || (p.ordinal === -1 && isLast)) return d.toISOString().slice(0, 10);
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// What an event costs, and where to RSVP
+
+export const EVENT_COSTS = ['free', 'donation', 'price'] as const;
+export type EventCost = (typeof EVENT_COSTS)[number];
+
+/** "Free of charge", "Donate what you are able", or the amount the parish entered. */
+export function describeCost(cost: EventCost | null, note: string | null): { headline: string; note: string | null } | null {
+  if (!cost) return note?.trim() ? { headline: note.trim(), note: null } : null;
+  if (cost === 'price') return { headline: note?.trim() || t.community.cost.price, note: null };
+  return { headline: t.community.cost[cost]!, note: note?.trim() || null };
+}
+
+/** An RSVP is either a web page or an email address. */
+export function rsvpKind(rsvp: string): 'web' | 'email' {
+  return EMAIL.test(rsvp.trim()) && !WEB.test(rsvp.trim()) ? 'email' : 'web';
 }
