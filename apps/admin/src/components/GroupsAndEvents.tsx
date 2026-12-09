@@ -231,6 +231,7 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
   const [address, setAddress] = useState(initial?.address ?? '');
   const [hidden, setHidden] = useState(!!initial && initial.status !== 'live');
   const contact = useContact(initial);
+  const [joinUrl, setJoinUrl] = useState(initial?.join_url ?? '');
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const months = pattern.kind === 'weekly' || pattern.kind === 'monthly' ? pattern.months : [];
@@ -244,7 +245,7 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
       style={{ background: 'var(--surface-alt)' }}
       onSubmit={async (e) => {
         e.preventDefault();
-        const list = checkGroupForm({ name, pattern, startLocal: start, durationMin: duration, scheduleNote: note, contactEmail: contact.email, website: contact.website });
+        const list = checkGroupForm({ name, pattern, startLocal: start, durationMin: duration, scheduleNote: note, contactEmail: contact.email, website: contact.website, joinUrl });
         setProblems(list);
         if (list.length) return;
         setBusy(true);
@@ -254,7 +255,7 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
             name: name.trim(), kind, description: blank(description),
             rrule: patternToRrule(pattern), start_local: timed ? start : null, duration_min: timed ? duration : 90,
             schedule_note: blank(note), language: language || null,
-            location_name: blank(locationName), address: blank(address), ...contact.row,
+            location_name: blank(locationName), address: blank(address), ...contact.row, join_url: blank(joinUrl),
             status: hidden ? 'retired' : 'live',
           });
         } catch (err) {
@@ -341,6 +342,10 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
 
       <Place locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} />
       {contact.fields}
+      <label className="field">Sign-up page
+        <span className="hint">Optional. Where people sign up to join: the group’s form or a page on the parish website. Shown as a “Join” button.</span>
+        <input type="url" value={joinUrl} onChange={(e) => setJoinUrl(e.target.value)} placeholder="https://…" />
+      </label>
       <label className="check"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />Hide from the app for now</label>
       <Problems list={problems} />
       <div className="row">

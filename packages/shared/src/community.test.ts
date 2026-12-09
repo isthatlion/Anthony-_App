@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pattern } from './schedule-form';
-import { checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel } from './community';
+import { checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, nextMeetingDate } from './community';
 
 describe('describeMeeting', () => {
   it('reads weekly meetings with their time', () => {
@@ -59,4 +59,23 @@ describe('form checks', () => {
     expect(checkEventForm({ ...event, startLocal: '' })).toEqual(['Add a start time, or leave the end time empty.']);
   });
   it('labels kinds', () => expect(kindLabel('young_adults')).toBe('Young adults'));
+});
+
+describe('nextMeetingDate', () => {
+  it('finds the next weekly day, today included', () => {
+    // 2026-12-09 is a Wednesday.
+    expect(nextMeetingDate('FREQ=WEEKLY;BYDAY=TU,TH', '2026-12-09')).toBe('2026-12-10');
+    expect(nextMeetingDate('FREQ=WEEKLY;BYDAY=WE', '2026-12-09')).toBe('2026-12-09');
+  });
+  it('finds the second Tuesday, and the last Friday', () => {
+    expect(nextMeetingDate('FREQ=MONTHLY;BYDAY=2TU', '2026-12-09')).toBe('2027-01-12');
+    expect(nextMeetingDate('FREQ=MONTHLY;BYDAY=2TU', '2026-12-08')).toBe('2026-12-08');
+    expect(nextMeetingDate('FREQ=MONTHLY;BYDAY=-1FR', '2026-12-09')).toBe('2026-12-25');
+  });
+  it('skips the months off', () => {
+    expect(nextMeetingDate('FREQ=WEEKLY;BYDAY=TH;BYMONTH=1,2,3,4,5,6,9,10,11,12', '2027-07-01')).toBe('2027-09-02');
+  });
+  it('has nothing for no regular days', () => {
+    expect(nextMeetingDate(null, '2026-12-09')).toBeNull();
+  });
 });

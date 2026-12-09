@@ -124,9 +124,11 @@ export function checkGroupForm(f: {
   scheduleNote: string;
   contactEmail: string;
   website: string;
+  joinUrl?: string;
 }): string[] {
   const out: string[] = [];
   if (!f.name.trim()) out.push('Give the group a name.');
+  if (f.joinUrl?.trim() && !WEB.test(f.joinUrl.trim())) out.push('Enter the full sign-up page address, starting with https://');
   if (f.pattern.kind === 'none') {
     if (!f.scheduleNote.trim()) out.push('Without regular meeting days, add a note such as "Meets as announced in the bulletin".');
   } else {
@@ -160,4 +162,36 @@ export function checkEventForm(f: {
     out.push('The end time must be after the start time.');
   }
   return [...out, ...contactProblems(f)];
+}
+
+// ---------------------------------------------------------------------------------------------
+// The next meeting day (for "Add to calendar")
+
+const DAY_INDEX: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+
+/**
+ * The first meeting on or after `from` (a parish-local date), for the rules the dashboard
+ * makes: weekly days or a monthly "second Tuesday", optionally only in some months.
+ * Null for no regular days, or a custom rule.
+ */
+export function nextMeetingDate(rrule: string | null, from: LocalDate): LocalDate | null {
+  const p = rruleToPattern(rrule);
+  if (p.kind !== 'weekly' && p.kind !== 'monthly') return null;
+  if (p.kind === 'weekly' && !p.days.length) return null;
+  const start = new Date(`${from}T00:00:00Z`);
+  for (let i = 0; i < 400; i++) {
+    const d = new Date(start.getTime() + i * 86_400_000);
+    if (p.months.length && !p.months.includes(d.getUTCMonth() + 1)) continue;
+    const dow = d.getUTCDay();
+    if (p.kind === 'weekly') {
+      if (p.days.some((x) => DAY_INDEX[x] === dow)) return d.toISOString().slice(0, 10);
+      continue;
+    }
+    if (DAY_INDEX[p.day] !== dow) continue;
+    const nth = Math.floor((d.getUTCDate() - 1) / 7) + 1;
+    const daysInMonth = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    const isLast = d.getUTCDate() + 7 > daysInMonth;
+    if (p.ordinal === nth || (p.ordinal === -1 && isLast)) return d.toISOString().slice(0, 10);
+  }
+  return null;
 }

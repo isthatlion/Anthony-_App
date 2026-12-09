@@ -309,6 +309,7 @@ export interface GroupRow {
   contact_email: string | null;
   contact_phone: string | null;
   website: string | null;
+  join_url: string | null;
   status: 'live' | 'pending' | 'retired';
   last_verified_at: string | null;
 }
