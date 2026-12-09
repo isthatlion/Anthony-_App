@@ -18,6 +18,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./pdf": "./src/pdf.ts",
-    "./ocr-layout": "./src/ocr-layout.ts"
+    "./ocr-layout": "./src/ocr-layout.ts",
+    "./tokens": "./src/tokens.ts"
   }
 }

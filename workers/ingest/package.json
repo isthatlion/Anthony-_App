@@ -15,7 +15,8 @@
     "reader:show": "tsx src/reader/show.ts",
     "reader:learn": "tsx src/reader/learn.ts",
     "reader:web": "tsx src/reader/web.ts",
-    "reader:ocr": "tsx src/reader/ocr.ts"
+    "reader:ocr": "tsx src/reader/ocr.ts",
+    "ai:data": "tsx src/ai/dataset.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.10",
@@ -23,7 +24,8 @@
     "@parish/shared": "*",
     "luxon": "^3.7.2",
     "postgres": "^3.4.9",
-    "unpdf": "^1.3.2"
+    "unpdf": "^1.3.2",
+    "@parish/ai": "*"
   },
   "devDependencies": {
     "@types/luxon": "^3.7.6",
