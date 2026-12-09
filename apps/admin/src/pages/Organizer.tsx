@@ -134,6 +134,26 @@ export function GroupEdit() {
             </div>
           </div>
           {group.description && <p style={{ margin: 0 }}>{group.description}</p>}
+          {group.chat_url && (
+            <p className="small" style={{ margin: 0 }}>
+              Group chat: <a href={group.chat_url} target="_blank" rel="noreferrer">{group.chat_url} ↗</a>
+            </p>
+          )}
+          {group.status === 'live' && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={group.in_feed}
+                onChange={async (e) => {
+                  const on = e.target.checked;
+                  must(await supabase.from('parish_group').update({ in_feed: on }).eq('id', group.id));
+                  await load();
+                  flash(on ? 'Your group now shows in the app’s Groups tab.' : 'Your group no longer shows in the Groups tab. Its page still opens from a link.');
+                }}
+              />
+              <span>Show in the app’s Groups tab <span className="hint">You can change this at any time.</span></span>
+            </label>
+          )}
           <div className="row">
             <ConfirmButton
               label="Remove group"

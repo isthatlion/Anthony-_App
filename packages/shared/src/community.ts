@@ -125,10 +125,12 @@ export function checkGroupForm(f: {
   contactEmail: string;
   website: string;
   joinUrl?: string;
+  chatUrl?: string;
 }): string[] {
   const out: string[] = [];
   if (!f.name.trim()) out.push('Give the group a name.');
   if (f.joinUrl?.trim() && !WEB.test(f.joinUrl.trim())) out.push('Enter the full sign-up page address, starting with https://');
+  if (f.chatUrl?.trim() && !WEB.test(f.chatUrl.trim())) out.push('Enter the group chat’s full invitation link, starting with https://');
   if (f.pattern.kind === 'none') {
     if (!f.scheduleNote.trim()) out.push('Without regular meeting days, add a note such as "Meets as announced in the bulletin".');
   } else {
@@ -222,3 +224,28 @@ export function describeCost(cost: EventCost | null, note: string | null): { hea
 export function rsvpKind(rsvp: string): 'web' | 'email' {
   return EMAIL.test(rsvp.trim()) && !WEB.test(rsvp.trim()) ? 'email' : 'web';
 }
+
+// ---------------------------------------------------------------------------------------------
+// Group chats
+
+export type ChatPlatform = 'whatsapp' | 'telegram' | 'signal' | 'discord' | 'groupme' | 'facebook' | 'other';
+
+const CHAT_HOSTS: [RegExp, ChatPlatform][] = [
+  [/(^|\.)(chat\.whatsapp\.com|wa\.me|whatsapp\.com)$/, 'whatsapp'],
+  [/(^|\.)(t\.me|telegram\.me|telegram\.dog)$/, 'telegram'],
+  [/(^|\.)signal\.(group|me)$/, 'signal'],
+  [/(^|\.)(discord\.gg|discord\.com|discordapp\.com)$/, 'discord'],
+  [/(^|\.)groupme\.com$/, 'groupme'],
+  [/(^|\.)(facebook\.com|fb\.com|m\.me|messenger\.com)$/, 'facebook'],
+];
+
+/** Which app a group chat link opens, from its address. */
+export function chatPlatform(url: string): ChatPlatform {
+  const host = /^https?:\/\/([^/:?#]+)/i.exec(url.trim())?.[1]?.toLowerCase() ?? '';
+  return CHAT_HOSTS.find(([re]) => re.test(host))?.[1] ?? 'other';
+}
+
+export const CHAT_NAMES: Record<ChatPlatform, string> = {
+  whatsapp: 'WhatsApp', telegram: 'Telegram', signal: 'Signal', discord: 'Discord', groupme: 'GroupMe',
+  facebook: 'Facebook', other: 'the group chat',
+};

@@ -1,4 +1,4 @@
-import { ACTIVITY_KINDS, describeCost, describeEventWhen, describeMeeting, kindLabel, rsvpKind, type ActivityKind } from '@parish/shared/community';
+import { ACTIVITY_KINDS, CHAT_NAMES, chatPlatform, describeCost, describeEventWhen, describeMeeting, kindLabel, rsvpKind, type ActivityKind } from '@parish/shared/community';
 import { formatDate, languageName } from '@parish/shared/display';
 import { t } from '@parish/shared/strings';
 import { router } from 'expo-router';
@@ -215,6 +215,31 @@ export function WebsiteCard({ url, title }: { url: string | null; title: string 
         <Text style={[type.body, { color: c.primary, flex: 1, textDecorationLine: 'underline' }]} numberOfLines={2}>{shown}</Text>
         <Ionicons name="open-outline" size={18} color={c.primary} />
       </Pressable>
+    </Card>
+  );
+}
+
+const CHAT_ICONS: Record<ReturnType<typeof chatPlatform>, IconName> = {
+  whatsapp: 'logo-whatsapp', telegram: 'paper-plane-outline', signal: 'chatbubble-ellipses-outline', discord: 'logo-discord',
+  groupme: 'chatbubbles-outline', facebook: 'logo-facebook', other: 'chatbubbles-outline',
+};
+
+/** The group's own chat (WhatsApp, Telegram…). Joining may need approval there, in the chat app. */
+export function ChatCard({ url, name }: { url: string | null | undefined; name: string }) {
+  const c = useColors();
+  if (!url?.trim()) return null;
+  const platform = chatPlatform(url);
+  const app = CHAT_NAMES[platform];
+  return (
+    <Card>
+      <SectionTitle icon="chatbubbles-outline" label={t.community.chatTitle} />
+      <Button
+        label={t.community.chatButton(app)}
+        icon={CHAT_ICONS[platform]}
+        accessibilityLabel={t.community.chatA11y(name, app)}
+        onPress={() => openWebsite(url.trim())}
+      />
+      <Text style={[type.small, { color: c.muted }]}>{t.community.chatNote(app)}</Text>
     </Card>
   );
 }

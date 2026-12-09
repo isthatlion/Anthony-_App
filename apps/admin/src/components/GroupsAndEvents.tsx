@@ -1,4 +1,4 @@
-import { ACTIVITY_KINDS, checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, type ActivityKind, type EventCost } from '@parish/shared/community';
+import { ACTIVITY_KINDS, CHAT_NAMES, chatPlatform, checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, type ActivityKind, type EventCost } from '@parish/shared/community';
 import { deviceLocalDate, formatDate, languageName } from '@parish/shared/display';
 import { DAYS, DAY_NAMES, ORDINAL_NAMES, durationBetween, endTime, patternToRrule, rruleToPattern, type Day, type Ordinal, type Pattern } from '@parish/shared/schedule-form';
 import { useCallback, useEffect, useState } from 'react';
@@ -81,6 +81,7 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
               </div>
             </div>
             {g.status !== 'live' && <span className="pill warn">Hidden</span>}
+            {g.status === 'live' && !g.in_feed && <span className="pill">Not in Groups tab</span>}
             <div className="row">
               <button className="secondary" onClick={() => setEditingGroup(g)}>Edit</button>
               <ConfirmButton
@@ -427,6 +428,8 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
   const [hidden, setHidden] = useState(!!initial && initial.status !== 'live');
   const contact = useContact(initial ?? (draft?.website ? { contact_name: null, contact_email: null, contact_phone: null, website: draft.website } : null));
   const [joinUrl, setJoinUrl] = useState(initial?.join_url ?? '');
+  const [chatUrl, setChatUrl] = useState(initial?.chat_url ?? '');
+  const [inFeed, setInFeed] = useState(initial?.in_feed ?? true);
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const months = pattern.kind === 'weekly' || pattern.kind === 'monthly' ? pattern.months : [];
@@ -440,7 +443,7 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
       style={{ background: 'var(--surface-alt)' }}
       onSubmit={async (e) => {
         e.preventDefault();
-        const list = checkGroupForm({ name, pattern, startLocal: start, durationMin: duration, scheduleNote: note, contactEmail: contact.email, website: contact.website, joinUrl });
+        const list = checkGroupForm({ name, pattern, startLocal: start, durationMin: duration, scheduleNote: note, contactEmail: contact.email, website: contact.website, joinUrl, chatUrl });
         if (independent) {
           if (!address.trim() || !city.trim()) list.push('Enter the street address and city where the group meets.');
           else if (!pin) list.push('Press “Find on the map” so people nearby can find the group.');
@@ -455,6 +458,7 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
             rrule: patternToRrule(pattern), start_local: timed ? start : null, duration_min: timed ? duration : 90,
             schedule_note: blank(note), language: language || null,
             location_name: blank(locationName), address: blank(address), ...contact.row, join_url: blank(joinUrl),
+            chat_url: blank(chatUrl), in_feed: inFeed,
             ...(independent ? { city: blank(city), location: pin ? pinEwkt(pin.lat, pin.lng) : null } : { city: null }),
             status: hidden ? 'retired' : 'live',
           });
@@ -548,7 +552,21 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
         <span className="hint">Optional. Where people sign up to join: the group’s form or a page on {independent ? 'its' : 'the parish'} website. Shown as a “Join” button.</span>
         <input type="url" value={joinUrl} onChange={(e) => setJoinUrl(e.target.value)} placeholder="https://…" />
       </label>
-      <label className="check"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />Hide from the app for now</label>
+      <label className="field">Group chat
+        <span className="hint">
+          Optional. An invitation link to the group’s WhatsApp, Telegram, Signal, Discord or other chat. People tap it to ask to join;
+          if your chat needs an admin to approve new members, that happens in the chat app as usual.
+        </span>
+        <input type="url" value={chatUrl} onChange={(e) => setChatUrl(e.target.value)} placeholder="e.g. https://chat.whatsapp.com/… or https://t.me/…" />
+        {chatUrl.trim() && /^https?:\/\/\S+$/i.test(chatUrl.trim()) && (
+          <span className="small muted">Shown in the app as “{chatPlatform(chatUrl) === 'other' ? 'Join the group chat' : `Join on ${CHAT_NAMES[chatPlatform(chatUrl)]}`}”.</span>
+        )}
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={inFeed} onChange={(e) => setInFeed(e.target.checked)} />
+        <span>Show in the app’s Groups tab <span className="hint">Untick to keep the group off the Groups tab. Its page still opens from a shared link, from its events, and from a connected parish’s page.</span></span>
+      </label>
+      <label className="check"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />Hide from the app completely for now</label>
       <Problems list={problems} />
       <div className="row">
         <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save group'}</button>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pattern } from './schedule-form';
-import { checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, nextMeetingDate, describeCost, rsvpKind } from './community';
+import { checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, nextMeetingDate, describeCost, rsvpKind, chatPlatform } from './community';
 
 describe('describeMeeting', () => {
   it('reads weekly meetings with their time', () => {
@@ -97,5 +97,17 @@ describe('describeCost and RSVP checks', () => {
     expect(checkEventForm({ ...base, cost: 'price', costNote: ' ' })).toHaveLength(1);
     expect(rsvpKind('office@example.org')).toBe('email');
     expect(rsvpKind('https://example.org/rsvp')).toBe('web');
+  });
+});
+
+describe('chatPlatform', () => {
+  it('recognises chat apps from their invitation links', () => {
+    expect(chatPlatform('https://chat.whatsapp.com/AbC123')).toBe('whatsapp');
+    expect(chatPlatform('https://t.me/+xyz')).toBe('telegram');
+    expect(chatPlatform('https://signal.group/#abc')).toBe('signal');
+    expect(chatPlatform('https://discord.gg/abc')).toBe('discord');
+    expect(chatPlatform('https://www.facebook.com/groups/123')).toBe('facebook');
+    expect(chatPlatform('https://example.org/chat')).toBe('other');
+    expect(chatPlatform('https://notwhatsapp.com.evil.example/x')).toBe('other');
   });
 });

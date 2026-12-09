@@ -479,6 +479,8 @@ export interface CommunityGroup extends CommunityBase {
   last_verified_at: string | null;
   /** The group's sign-up page (detail pages only). */
   join_url?: string | null;
+  /** Invitation link to the group's chat: WhatsApp, Telegram… (detail pages only). */
+  chat_url?: string | null;
 }
 
 export interface CommunityEvent extends CommunityBase {
@@ -501,7 +503,7 @@ export const COMMUNITY_RADII_KM = [25, 60, 150];
 const ENOUGH_COMMUNITY = 3;
 
 export function fetchNearbyGroups(origin: Origin, kind: ActivityKind | null): Promise<Cached<Widened<CommunityGroup>>> {
-  return withOfflineCache(`v2:groups:${origin.lat.toFixed(3)},${origin.lng.toFixed(3)}:${kind ?? '*'}`, () =>
+  return withOfflineCache(`v3:groups:${origin.lat.toFixed(3)},${origin.lng.toFixed(3)}:${kind ?? '*'}`, () =>
     widen(COMMUNITY_RADII_KM, ENOUGH_COMMUNITY, async (radiusKm) => {
       const { data, error } = await supabase.rpc('nearby_groups', {
         p_lat: origin.lat, p_lng: origin.lng, p_radius_km: radiusKm, p_kinds: kind ? [kind] : null,
@@ -544,7 +546,7 @@ function parishFields(parish: ParishEmbed) {
 }
 
 const GROUP_COLUMNS = `id, parish_id, run_by, name, kind, description, rrule, start_local, duration_min, schedule_note, language,
-  location_name, address, city, lat, lng, timezone, contact_name, contact_email, contact_phone, website, join_url, last_verified_at`;
+  location_name, address, city, lat, lng, timezone, contact_name, contact_email, contact_phone, website, join_url, chat_url, last_verified_at`;
 const EVENT_COLUMNS = `id, parish_id, group_id, title, kind, description, starts_on, start_local, ends_on, end_local, language,
   location_name, address, city, lat, lng, contact_name, contact_email, contact_phone, website, cost, cost_note, rsvp_url, rsvp_by, details,
   parish_group ( name, location_name, address, city, lat, lng, timezone )`;
@@ -592,7 +594,7 @@ function toEvent(row: EventRowRaw): CommunityEvent {
 
 /** A group with its upcoming events. */
 export function fetchGroup(id: string): Promise<Cached<{ group: CommunityGroup; events: CommunityEvent[] }>> {
-  return withOfflineCache(`v4:group:${id}`, async () => {
+  return withOfflineCache(`v5:group:${id}`, async () => {
     const { data, error } = await supabase.from('parish_group').select(`${GROUP_COLUMNS}, ${PARISH_FIELDS}`).eq('id', id).single();
     if (error) throw error;
     const ev = await supabase
@@ -623,7 +625,7 @@ export function fetchEvent(id: string): Promise<Cached<CommunityEvent>> {
  * agreed to connect with.
  */
 export function fetchParishCommunity(parishId: string): Promise<Cached<{ groups: CommunityGroup[]; events: CommunityEvent[] }>> {
-  return withOfflineCache(`v4:parish-community:${parishId}`, () => loadParishCommunity(parishId));
+  return withOfflineCache(`v5:parish-community:${parishId}`, () => loadParishCommunity(parishId));
 }
 
 async function loadParishCommunity(parishId: string): Promise<{ groups: CommunityGroup[]; events: CommunityEvent[] }> {

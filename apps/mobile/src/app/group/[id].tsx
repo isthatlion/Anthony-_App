@@ -4,7 +4,7 @@ import { t } from '@parish/shared/strings';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AboutCard, ActionRow, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting, placeText, subtitle } from '@/components/community';
+import { AboutCard, ActionRow, ChatCard, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting, placeText, subtitle } from '@/components/community';
 import { Banner, Button, Loading, Pill } from '@/components/ui';
 import { fetchGroup, type CommunityEvent, type CommunityGroup } from '@/lib/api';
 import { addGroupToCalendar } from '@/lib/calendar';
@@ -123,6 +123,7 @@ export default function GroupScreen() {
       <Text style={[type.heading, { color: c.text, fontFamily: font.bold }]}>{groupMeeting(group)}</Text>
 
       <AboutCard text={group.description} />
+      <ChatCard url={group.chat_url} name={group.name} />
       <PlaceCard item={group} />
       <ContactCard item={group} title={group.name} />
       <WebsiteCard url={group.website} title={group.name} />

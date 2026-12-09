@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(26);
+select plan(30);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-00000000ca01', 'org@ig.test',    'authenticated', 'authenticated'),
@@ -83,6 +83,23 @@ select results_eq($$select round(lat::numeric, 1), round(lng::numeric, 1) from n
   $$values (51.1, -61.2)$$, 'at their own place when they have one');
 select results_eq($$select name, parish_name from nearby_groups(51, -61, 50) where name = 'Café theology'$$,
   $$values ('Café theology'::text, null::text)$$, 'the group is found nearby, with no parish');
+
+-- 3b. Off the Groups tab, and a group chat ----------------------------------------------------
+reset role;
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000ca01');
+select lives_ok($$update parish_group set in_feed = false, chat_url = 'https://chat.whatsapp.com/AbC123'
+  where id = '00000000-0000-0000-0000-0000000c6001'$$, 'the organizer takes the group off the Groups tab and adds its chat');
+select throws_ok($$update parish_group set chat_url = 'whatsapp group' where id = '00000000-0000-0000-0000-0000000c6001'$$,
+  '23514', null, 'a group chat must be a link');
+reset role;
+set local role anon;
+select set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+select is((select count(*)::int from nearby_groups(51, -61, 50) where name = 'Café theology'), 0, 'off the Groups tab, it isn''t found nearby');
+select results_eq($$select chat_url from parish_group where id = '00000000-0000-0000-0000-0000000c6001'$$,
+  $$values ('https://chat.whatsapp.com/AbC123'::text)$$, 'but its page (and chat link) still opens');
+reset role;
+update parish_group set in_feed = true where id = '00000000-0000-0000-0000-0000000c6001';
 
 -- 4. Connecting to a parish -------------------------------------------------------------------
 reset role;

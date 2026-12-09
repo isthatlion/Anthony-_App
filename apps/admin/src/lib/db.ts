@@ -313,6 +313,10 @@ export interface GroupRow {
   contact_phone: string | null;
   website: string | null;
   join_url: string | null;
+  /** Invitation link to the group's chat (WhatsApp, Telegram…). */
+  chat_url: string | null;
+  /** Shown in the app's Groups tab. False: only by link, its events, or its parish's page. */
+  in_feed: boolean;
   city: string | null;
   /** Map pin (organizer groups). Write it as EWKT; read lat/lng. */
   location?: string | null;
