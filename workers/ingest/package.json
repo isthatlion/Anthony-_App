@@ -16,7 +16,8 @@
     "reader:learn": "tsx src/reader/learn.ts",
     "reader:web": "tsx src/reader/web.ts",
     "reader:ocr": "tsx src/reader/ocr.ts",
-    "ai:data": "tsx src/ai/dataset.ts"
+    "ai:data": "tsx src/ai/dataset.ts",
+    "ai:train": "tsx src/ai/train.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.10",

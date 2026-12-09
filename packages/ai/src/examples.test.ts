@@ -32,6 +32,13 @@ describe('training examples from a bulletin and the times on file', () => {
     expect(at(5, '19:30')).toEqual({ schedule: false });
   });
 
+  it('keeps a one-off Mass as a counter-example, at lower weight', () => {
+    const ex = examplesFrom('p', [['Sunday 9:00 am', 'Monday, October 26  10:30 a.m. Oak Terrace Mass']], new Set(['MASS SU 09:00']));
+    const oneOff = ex.find((e) => e.time === '10:30')!;
+    expect(oneOff.label).toEqual({ schedule: false });
+    expect(oneOff.weight).toBeCloseTo(1 / 3);
+  });
+
   it('takes the day from a line above (Mass intentions)', () => {
     const ex = examplesFrom('p', [['Sunday, October 18', '9:00 am  John Smith (†)', '11:00 am  For the people']], onFile);
     expect(ex.map((e) => e.label)).toEqual([
