@@ -42,6 +42,9 @@ function App() {
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack
           screenOptions={{
+            // SDK 58 makes iOS headers see-through (Liquid Glass) by default; keep the solid,
+            // high-contrast header this app is designed around.
+            headerTransparent: false,
             headerStyle: { backgroundColor: c.background },
             headerTintColor: c.primary,
             headerTitleStyle: { color: c.text, fontFamily: font.serif },

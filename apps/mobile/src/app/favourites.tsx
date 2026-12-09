@@ -86,7 +86,7 @@ export default function FavouritesScreen() {
               <Text style={[type.body, { color: c.muted, textAlign: 'center' }]}>{t.saved.empty}</Text>
               <Text style={[type.body, { color: c.muted, textAlign: 'center' }]}>{t.community.savedEmpty}</Text>
             </View>
-          ) : null
+          ) : undefined
         }
         ListFooterComponent={
           <View style={{ gap: space.md }}>

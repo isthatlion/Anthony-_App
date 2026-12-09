@@ -94,7 +94,7 @@ function GroupsView({ origin, onChangeLocation }: { origin: Origin; onChangeLoca
         ListEmptyComponent={
           loading ? (
             <Loading style={{ marginTop: space.lg, alignSelf: 'center' }} />
-          ) : result?.error ? null : (
+          ) : result?.error ? undefined : (
             <Text style={[type.body, { color: c.muted, textAlign: 'center', marginTop: space.xl }]}>
               {kind ? t.community.noneOfKind : t.community.noGroups}
             </Text>
