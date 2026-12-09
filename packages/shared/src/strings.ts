@@ -118,6 +118,36 @@ export const en = {
     allDay: 'All day',
     /** Date range: "Fri, Dec 12 – Sun, Dec 14". */
     range: (from: string, to: string) => `${from} – ${to}`,
+
+    groupsTitle: 'Groups',
+    groupsIntro: 'Parish groups that meet regularly. All are welcome to ask about joining.',
+    eventsTitle: 'Events',
+    eventsIntro: 'Coming up at parishes near you.',
+    allKinds: 'All',
+    when: { all: 'Anytime', week: 'Next 7 days', weekend: 'This weekend', month: 'Next 30 days' } as Record<string, string>,
+    noGroups: 'No groups listed nearby yet. Parishes are adding them, so check back soon.',
+    noEvents: 'No events listed nearby for these dates. Parishes are adding them, so check back soon.',
+    noneOfKind: 'None of this kind nearby. Try “All”.',
+    widened: (distance: string) => `Few listed nearby, so Anthony looked up to ${distance} away.`,
+    atParish: (parish: string) => `At ${parish}`,
+    hostedBy: (group: string) => `Hosted by ${group}`,
+    where: 'Where',
+    whenHeading: 'When',
+    contact: 'Contact',
+    about: 'About',
+    email: 'Email',
+    viewParish: 'View parish',
+    upcomingEvents: 'Coming up',
+    parishSection: 'Groups & events',
+    parishGroups: 'Groups',
+    parishEvents: 'Coming up',
+    confirmed: (date: string) => `Confirmed by the parish ${date}`,
+    notFound: 'This listing isn’t available any more. It may have ended or been removed by the parish.',
+    loadError: 'Couldn’t load the list. Check your connection and pull down to try again.',
+    opensDetails: 'Opens details',
+    offline: 'You’re offline, so this is the list Anthony saved last time.',
+    emailA11y: (name: string) => `Email ${name}`,
+    callA11y: (name: string) => `Call ${name}`,
   },
 
   /** Lines in the "Times changed at…" card. */
@@ -282,7 +312,7 @@ export const en = {
   // ---------------------------------------------------------------------------------
   // Screens
   // ---------------------------------------------------------------------------------
-  tabs: { find: 'Find', parishes: 'Parishes', saved: 'Saved', more: 'More' },
+  tabs: { find: 'Find', parishes: 'Parishes', events: 'Events', groups: 'Groups', saved: 'Saved', more: 'More' },
 
   home: {
     title: 'What can Anthony help you find?',
@@ -295,6 +325,7 @@ export const en = {
     nothingThisWeek: 'Nothing nearby in the next 7 days.',
     changedAtSaved: (n: number) =>
       n === 1 ? 'Times changed at one of your saved parishes. Tap to see.' : `Times changed at ${n} of your saved parishes. Tap to see.`,
+    savedLink: (n: number) => (n === 1 ? 'Your saved parish' : `Your ${n} saved parishes`),
     holyDays: 'Holy Days & Holy Week',
     nextFeast: (name: string, when: string) => `Next: ${name} · ${when}`,
     holyDaysA11y: (name: string, when: string) => `Holy Days and Holy Week. Next: ${name}, ${when}`,
@@ -438,6 +469,8 @@ export const en = {
 
   more: {
     title: 'More',
+    saved: 'Saved parishes',
+    savedHint: (n: number) => (n === 0 ? 'None yet' : n === 1 ? '1 parish' : `${n} parishes`),
     account: 'Account',
     accountHint: 'Coming soon',
     help: 'Help',

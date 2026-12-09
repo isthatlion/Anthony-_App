@@ -4,15 +4,21 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MenuGroup, MenuRow } from '@/components/menu';
+import { useFavourites } from '@/lib/favourites';
 import { space, type, useColors } from '@/lib/theme';
 
 /** Account, help, settings and about, one tap away. */
 export default function MoreScreen() {
   const c = useColors();
+  const { favourites } = useFavourites();
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={[styles.pad, { gap: space.xl }]}>
         <Text style={[type.title, { color: c.text }]} accessibilityRole="header">{t.more.title}</Text>
+
+        <MenuGroup>
+          <MenuRow first icon="star-outline" label={t.more.saved} detail={t.more.savedHint(favourites.length)} onPress={() => router.push('/favourites')} />
+        </MenuGroup>
 
         <MenuGroup>
           <MenuRow first icon="person-circle-outline" label={t.more.account} detail={t.more.accountHint} onPress={() => router.push('/account')} />

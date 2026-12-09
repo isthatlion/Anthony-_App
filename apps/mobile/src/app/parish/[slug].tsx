@@ -20,7 +20,16 @@ import { SmallMap } from '@/components/MapPane';
 import { TrustBadge } from '@/components/TrustBadge';
 import { Banner, Button, Card, IconButton, Loading, Pill } from '@/components/ui';
 import { addToCalendar } from '@/lib/calendar';
-import { fetchParish, toScheduleService, type ParishDetail, type ParishException } from '@/lib/api';
+import { EventCard, GroupCard } from '@/components/community';
+import {
+  fetchParish,
+  fetchParishCommunity,
+  toScheduleService,
+  type CommunityEvent,
+  type CommunityGroup,
+  type ParishDetail,
+  type ParishException,
+} from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
 import { callParish, openDirections, openWebsite } from '@/lib/links';
 import { font, space, type, useColors } from '@/lib/theme';
@@ -83,6 +92,20 @@ export default function ParishScreen() {
 
   const load = useCallback(() => setRefreshTick((t) => t + 1), []);
   const parish = result?.parish ?? null;
+
+  // Groups and events load separately so a problem with them never hides the Mass times.
+  const parishId = parish?.id ?? null;
+  const [community, setCommunity] = useState<{ key: string; groups: CommunityGroup[]; events: CommunityEvent[] } | null>(null);
+  useEffect(() => {
+    if (!parishId) return;
+    let live = true;
+    fetchParishCommunity(parishId)
+      .then((r) => live && setCommunity({ key: `${parishId}:${refreshTick}`, ...r.data }))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [parishId, refreshTick]);
   const savedAt = result?.savedAt ?? null;
   const error = result?.error ?? null;
 
@@ -101,6 +124,11 @@ export default function ParishScreen() {
   const upcomingExceptions = (parish?.schedule_exception ?? [])
     .filter((e) => e.end_date >= today)
     .sort((a, b) => a.start_date.localeCompare(b.start_date));
+
+  const communityGroups = community?.key.startsWith(`${parish?.id}:`) ? community.groups : [];
+  const communityEvents = (community?.key.startsWith(`${parish?.id}:`) ? community.events : [])
+    .filter((e) => (e.ends_on ?? e.starts_on) >= today)
+    .slice(0, 5);
 
   const upcomingSeasons = (parish?.schedule_season ?? [])
     .filter((x) => x.end_date >= today)
@@ -354,6 +382,24 @@ export default function ParishScreen() {
             );
           })}
         </>
+      ) : null}
+
+      {communityGroups.length || communityEvents.length ? (
+        <View style={{ gap: space.md }}>
+          <Text style={[type.heading, { color: c.text }]} accessibilityRole="header">{t.community.parishSection}</Text>
+          {communityEvents.length ? (
+            <>
+              <Text style={[type.subheading, { color: c.text }]}>{t.community.parishEvents}</Text>
+              {communityEvents.map((e) => <EventCard key={e.id} event={e} showParish={false} />)}
+            </>
+          ) : null}
+          {communityGroups.length ? (
+            <>
+              <Text style={[type.subheading, { color: c.text }]}>{t.community.parishGroups}</Text>
+              {communityGroups.map((g) => <GroupCard key={g.id} group={g} showParish={false} />)}
+            </>
+          ) : null}
+        </View>
       ) : null}
 
       {parish.notes ? <Text style={[type.body, { color: c.muted }]}>{parish.notes}</Text> : null}

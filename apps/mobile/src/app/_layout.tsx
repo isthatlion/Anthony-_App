@@ -52,8 +52,11 @@ function App() {
           <Stack.Screen name="parish/[slug]" options={{ title: '' }} />
           <Stack.Screen name="report" options={{ title: t.report.title, presentation: 'modal' }} />
           <Stack.Screen name="services/[type]" options={{ title: '' }} />
+          <Stack.Screen name="group/[id]" options={{ title: '' }} />
+          <Stack.Screen name="event/[id]" options={{ title: '' }} />
           <Stack.Screen name="holy-days/index" options={{ title: '' }} />
           <Stack.Screen name="holy-days/[id]" options={{ title: '' }} />
+          <Stack.Screen name="favourites" options={{ title: t.saved.title }} />
           <Stack.Screen name="settings" options={{ title: t.settings.title }} />
           <Stack.Screen name="faq" options={{ title: t.faq.title }} />
           <Stack.Screen name="account" options={{ title: t.account.title }} />

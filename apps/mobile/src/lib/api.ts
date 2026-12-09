@@ -1,5 +1,6 @@
 import { t } from '@parish/shared/strings';
 import type { ScheduleService } from '@parish/shared/display';
+import type { ActivityKind } from '@parish/shared/community';
 import type { ServiceType } from '@parish/shared/types';
 import { supabase } from './supabase';
 import { withOfflineCache, type Cached } from './storage';
@@ -430,5 +431,160 @@ export function toScheduleService(s: ParishService, all: ParishService[]): Sched
     language: s.language, notes: s.notes, isVigil: s.is_vigil, byAppointment: s.by_appointment,
     validFrom: s.valid_from, validUntil: s.valid_until,
     linked: s.anchor_relation && mass?.start_local ? { relation: s.anchor_relation, massStart: mass.start_local } : null,
+  };
+}
+
+// ── Community groups and events ─────────────────────────────────────────────
+
+/** Where a group or event is, and the parish it belongs to. */
+interface CommunityBase {
+  id: string;
+  kind: ActivityKind;
+  description: string | null;
+  language: string | null;
+  location_name: string | null;
+  address: string | null;
+  contact_name: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  website: string | null;
+  parish_id: string;
+  parish_slug: string;
+  parish_name: string;
+  parish_address: string;
+  parish_city: string;
+  lat: number;
+  lng: number;
+  distance_m: number | null;
+}
+
+export interface CommunityGroup extends CommunityBase {
+  name: string;
+  rrule: string | null;
+  start_local: string | null;
+  duration_min: number;
+  schedule_note: string | null;
+  last_verified_at: string | null;
+}
+
+export interface CommunityEvent extends CommunityBase {
+  title: string;
+  starts_on: string;
+  start_local: string | null;
+  ends_on: string | null;
+  end_local: string | null;
+  group_id: string | null;
+  group_name: string | null;
+}
+
+export const COMMUNITY_RADII_KM = [25, 60, 150];
+const ENOUGH_COMMUNITY = 3;
+
+export function fetchNearbyGroups(origin: Origin, kind: ActivityKind | null): Promise<Cached<Widened<CommunityGroup>>> {
+  return withOfflineCache(`v1:groups:${origin.lat.toFixed(3)},${origin.lng.toFixed(3)}:${kind ?? '*'}`, () =>
+    widen(COMMUNITY_RADII_KM, ENOUGH_COMMUNITY, async (radiusKm) => {
+      const { data, error } = await supabase.rpc('nearby_groups', {
+        p_lat: origin.lat, p_lng: origin.lng, p_radius_km: radiusKm, p_kinds: kind ? [kind] : null,
+      });
+      if (error) throw error;
+      return data as CommunityGroup[];
+    }),
+  );
+}
+
+/** Events not over yet; `from`/`to` (local dates) keep those overlapping the window. */
+export function fetchNearbyEvents(
+  origin: Origin,
+  kind: ActivityKind | null,
+  window: { from: string; to: string } | null,
+): Promise<Cached<Widened<CommunityEvent>>> {
+  const w = window ? `${window.from}..${window.to}` : '*';
+  return withOfflineCache(`v1:events:${origin.lat.toFixed(3)},${origin.lng.toFixed(3)}:${kind ?? '*'}:${w}`, () =>
+    widen(COMMUNITY_RADII_KM, ENOUGH_COMMUNITY, async (radiusKm) => {
+      const { data, error } = await supabase.rpc('nearby_events', {
+        p_lat: origin.lat, p_lng: origin.lng, p_radius_km: radiusKm, p_kinds: kind ? [kind] : null,
+        p_from: window?.from ?? null, p_to: window?.to ?? null,
+      });
+      if (error) throw error;
+      return data as CommunityEvent[];
+    }),
+  );
+}
+
+const PARISH_FIELDS = 'parish ( slug, name, address_line, city, lat, lng )';
+type WithParish = { parish: { slug: string; name: string; address_line: string; city: string; lat: number; lng: number } };
+
+function flattenParish<T extends WithParish & { parish_id: string }>(row: T) {
+  const { parish, ...rest } = row;
+  return {
+    ...rest,
+    parish_slug: parish.slug, parish_name: parish.name, parish_address: parish.address_line, parish_city: parish.city,
+    lat: parish.lat, lng: parish.lng, distance_m: null,
+  };
+}
+
+const GROUP_COLUMNS = `id, parish_id, name, kind, description, rrule, start_local, duration_min, schedule_note, language,
+  location_name, address, contact_name, contact_email, contact_phone, website, last_verified_at`;
+const EVENT_COLUMNS = `id, parish_id, group_id, title, kind, description, starts_on, start_local, ends_on, end_local, language,
+  location_name, address, contact_name, contact_email, contact_phone, website, parish_group ( name )`;
+
+type EventRowRaw = Omit<CommunityEvent, keyof CommunityBase | 'group_name'> &
+  Pick<CommunityBase, 'id' | 'kind' | 'description' | 'language' | 'location_name' | 'address' | 'contact_name' | 'contact_email' | 'contact_phone' | 'website' | 'parish_id'> &
+  WithParish & { parish_group: { name: string } | null };
+
+function toEvent(row: EventRowRaw): CommunityEvent {
+  const { parish_group, ...rest } = row;
+  return { ...flattenParish(rest), group_name: parish_group?.name ?? null } as CommunityEvent;
+}
+
+/** A group with its upcoming events. */
+export function fetchGroup(id: string): Promise<Cached<{ group: CommunityGroup; events: CommunityEvent[] }>> {
+  return withOfflineCache(`v1:group:${id}`, async () => {
+    const { data, error } = await supabase.from('parish_group').select(`${GROUP_COLUMNS}, ${PARISH_FIELDS}`).eq('id', id).single();
+    if (error) throw error;
+    const ev = await supabase
+      .from('parish_event')
+      .select(`${EVENT_COLUMNS}, ${PARISH_FIELDS}`)
+      .eq('group_id', id)
+      .order('starts_on')
+      .order('start_local', { nullsFirst: true })
+      .limit(20);
+    if (ev.error) throw ev.error;
+    return {
+      group: flattenParish(data as unknown as CommunityGroup & WithParish) as CommunityGroup,
+      events: (ev.data as unknown as EventRowRaw[]).map(toEvent),
+    };
+  });
+}
+
+export function fetchEvent(id: string): Promise<Cached<CommunityEvent>> {
+  return withOfflineCache(`v1:event:${id}`, async () => {
+    const { data, error } = await supabase.from('parish_event').select(`${EVENT_COLUMNS}, ${PARISH_FIELDS}`).eq('id', id).single();
+    if (error) throw error;
+    return toEvent(data as unknown as EventRowRaw);
+  });
+}
+
+/** A parish's own groups and events, for its page. */
+export function fetchParishCommunity(parishId: string): Promise<Cached<{ groups: CommunityGroup[]; events: CommunityEvent[] }>> {
+  return withOfflineCache(`v1:parish-community:${parishId}`, () => loadParishCommunity(parishId));
+}
+
+async function loadParishCommunity(parishId: string): Promise<{ groups: CommunityGroup[]; events: CommunityEvent[] }> {
+  const [g, e] = await Promise.all([
+    supabase.from('parish_group').select(`${GROUP_COLUMNS}, ${PARISH_FIELDS}`).eq('parish_id', parishId).order('name'),
+    supabase
+      .from('parish_event')
+      .select(`${EVENT_COLUMNS}, ${PARISH_FIELDS}`)
+      .eq('parish_id', parishId)
+      .order('starts_on')
+      .order('start_local', { nullsFirst: true })
+      .limit(20),
+  ]);
+  if (g.error) throw g.error;
+  if (e.error) throw e.error;
+  return {
+    groups: (g.data as unknown as (CommunityGroup & WithParish)[]).map((r) => flattenParish(r) as CommunityGroup),
+    events: (e.data as unknown as EventRowRaw[]).map(toEvent),
   };
 }

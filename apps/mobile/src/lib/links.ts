@@ -43,3 +43,16 @@ export function openDirections(lat: number, lng: number, name: string) {
 export function openWebsite(url: string) {
   void open(url.startsWith('http') ? url : `https://${url}`);
 }
+
+/** Directions to a street address (for a group or event held away from the parish). */
+export function openAddress(address: string) {
+  const q = encodeURIComponent(address);
+  const google = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  if (Platform.OS === 'ios') void open(`http://maps.apple.com/?q=${q}`, google);
+  else if (Platform.OS === 'android') void open(`geo:0,0?q=${q}`, google);
+  else void open(google);
+}
+
+export function sendEmail(address: string, subject?: string) {
+  void open(`mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`);
+}

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { t } from '@parish/shared/strings';
 import { Tabs } from 'expo-router';
+import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font, useColors } from '@/lib/theme';
 
@@ -8,6 +9,8 @@ export default function TabsLayout() {
   const c = useColors();
   // Taller than the default 49 pt: the larger, hyperlegible labels need the room.
   const insets = useSafeAreaInsets();
+  // Five tabs: on the narrowest phones (iPhone SE, 320 pt) 14 pt would cut "Parishes" short.
+  const narrow = useWindowDimensions().width < 360;
   return (
     <Tabs
       screenOptions={{
@@ -15,7 +18,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.muted,
         tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border, height: 64 + insets.bottom, paddingTop: 6 },
-        tabBarLabelStyle: { fontSize: 14, lineHeight: 18, fontFamily: font.bold },
+        tabBarLabelStyle: { fontSize: narrow ? 12 : 14, lineHeight: 18, fontFamily: font.bold },
       }}
     >
       <Tabs.Screen
@@ -27,8 +30,12 @@ export default function TabsLayout() {
         options={{ title: t.tabs.parishes, tabBarIcon: ({ color, size }) => <Ionicons name="location-outline" color={color as string} size={size} /> }}
       />
       <Tabs.Screen
-        name="favourites"
-        options={{ title: t.tabs.saved, tabBarIcon: ({ color, size }) => <Ionicons name="star-outline" color={color as string} size={size} /> }}
+        name="events"
+        options={{ title: t.tabs.events, tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color as string} size={size} /> }}
+      />
+      <Tabs.Screen
+        name="groups"
+        options={{ title: t.tabs.groups, tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" color={color as string} size={size} /> }}
       />
       <Tabs.Screen
         name="more"

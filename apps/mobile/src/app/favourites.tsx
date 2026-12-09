@@ -5,7 +5,6 @@ import type { ServiceType } from '@parish/shared/types';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChangesCard } from '@/components/ChangesCard';
 import { Banner, Button, Card, Chip, IconButton } from '@/components/ui';
 import { acknowledgeChanges, checkSavedChanges, type ParishChanges } from '@/lib/changes';
@@ -41,14 +40,13 @@ export default function FavouritesScreen() {
   );
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
+    <View style={[styles.screen, { backgroundColor: c.background }]}>
       <FlatList
         data={favourites}
         keyExtractor={(f) => f.slug}
         contentContainerStyle={[styles.pad, { gap: space.md }]}
         ListHeaderComponent={
           <View style={{ gap: space.md, paddingBottom: space.sm }}>
-            <Text style={[type.title, { color: c.text }]}>{t.saved.title}</Text>
             <ChangesCard
               changes={changes}
               onAcknowledge={(ch) => {
@@ -117,7 +115,7 @@ export default function FavouritesScreen() {
           );
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

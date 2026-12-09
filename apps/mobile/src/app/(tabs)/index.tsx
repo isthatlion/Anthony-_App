@@ -140,6 +140,18 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
             </Text>
             <Ionicons name="chevron-forward" size={20} color={c.warningText} />
           </Pressable>
+        ) : favourites.length ? (
+          <Pressable
+            onPress={() => router.push('/favourites')}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.changes, { backgroundColor: c.surface, borderColor: c.border, opacity: pressed ? 0.8 : 1 }]}
+          >
+            <Ionicons name="star" size={22} color={c.highlightText} />
+            <Text style={[type.body, { color: c.text, flex: 1, fontFamily: font.bold }]}>
+              {t.home.savedLink(favourites.length)}
+            </Text>
+            <Ionicons name="chevron-forward" size={20} color={c.muted} />
+          </Pressable>
         ) : null}
         {summary?.savedAt ? <Banner icon="cloud-offline-outline" text={t.offline.lastSaved} /> : null}
         {summary?.error && !summary.rows ? (

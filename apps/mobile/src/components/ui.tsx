@@ -134,10 +134,12 @@ export function Card({
   accessibilityLabel,
   aside,
   footer,
+  accessibilityHint = t.common.opensParish,
 }: {
   children: ReactNode;
   onPress?: () => void;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
   aside?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -147,7 +149,7 @@ export function Card({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityHint={t.common.opensParish}
+      accessibilityHint={accessibilityHint}
       style={({ pressed }) => [styles.cardContent, { opacity: pressed ? 0.7 : 1 }]}
     >
       {children}
