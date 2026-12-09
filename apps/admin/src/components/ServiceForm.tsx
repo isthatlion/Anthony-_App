@@ -18,10 +18,9 @@ import type { ServiceRow } from '../lib/db';
 import type { LiturgicalForm, Rite, SourceType } from '../lib/db';
 import type { ServiceDraft } from '../lib/drafts';
 import { describeService } from '../lib/describe';
-import { FORM_LABELS, RITE_LABELS, SOURCE_LABELS } from '../lib/labels';
+import { COMMON_LANGUAGES, FORM_LABELS, RITE_LABELS, SOURCE_LABELS } from '../lib/labels';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const COMMON_LANGUAGES = ['en', 'fr', 'pl', 'pt', 'it', 'es', 'tl', 'ko', 'zh', 'yue', 'vi', 'ta', 'ml', 'uk', 'hr', 'hu', 'sk', 'lt', 'ar', 'la'];
 
 /**
  * Add or change one recurring time. Days are checkboxes; nobody types RRULE syntax.

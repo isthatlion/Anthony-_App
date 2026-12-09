@@ -63,3 +63,6 @@ export const PARISH_ROLE_LABELS: Record<ParishRole, string> = {
   volunteer: 'Volunteer',
   other: 'Other',
 };
+
+/** Languages offered first in the forms (codes as in the app's language names). */
+export const COMMON_LANGUAGES = ['en', 'fr', 'pl', 'pt', 'it', 'es', 'tl', 'ko', 'zh', 'yue', 'vi', 'ta', 'ml', 'uk', 'hr', 'hu', 'sk', 'lt', 'ar', 'la'];

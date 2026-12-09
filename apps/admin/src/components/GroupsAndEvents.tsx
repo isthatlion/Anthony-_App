@@ -1,0 +1,445 @@
+import { ACTIVITY_KINDS, checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel, type ActivityKind } from '@parish/shared/community';
+import { deviceLocalDate, formatDate, languageName } from '@parish/shared/display';
+import { DAYS, DAY_NAMES, ORDINAL_NAMES, durationBetween, endTime, patternToRrule, rruleToPattern, type Day, type Ordinal, type Pattern } from '@parish/shared/schedule-form';
+import { useCallback, useEffect, useState } from 'react';
+import { must, supabase, type EventRow, type GroupRow } from '../lib/db';
+import { ConfirmButton } from './ConfirmButton';
+import { COMMON_LANGUAGES } from '../lib/labels';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const blank = (s: string) => s.trim() || null;
+
+/**
+ * A parish's groups (meet regularly) and events (have a date), on the parish page of the
+ * dashboard. Parish managers and admins add, change, hide and remove them.
+ */
+export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSaved: (message: string) => void }) {
+  const [groups, setGroups] = useState<GroupRow[] | null>(null);
+  const [events, setEvents] = useState<EventRow[]>([]);
+  const [editingGroup, setEditingGroup] = useState<GroupRow | 'new' | null>(null);
+  const [editingEvent, setEditingEvent] = useState<EventRow | 'new' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [today] = useState(() => deviceLocalDate(new Date()));
+
+  const load = useCallback(async () => {
+    try {
+      const [g, e] = await Promise.all([
+        supabase.from('parish_group').select('*').eq('parish_id', parishId).order('name'),
+        supabase.from('parish_event').select('*').eq('parish_id', parishId).order('starts_on'),
+      ]);
+      setGroups(must(g) as GroupRow[]);
+      setEvents(must(e) as EventRow[]);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }, [parishId]);
+  useEffect(() => void load(), [load]);
+
+  const saved = async (message: string) => {
+    setEditingGroup(null);
+    setEditingEvent(null);
+    await load();
+    onSaved(message);
+  };
+
+  if (!groups) return <section className="card"><h2>Groups & events</h2><p className="muted">{error ?? 'Loading…'}</p></section>;
+  const upcoming = events.filter((e) => eventLastDay(toWhen(e)) >= today);
+  const past = events.filter((e) => eventLastDay(toWhen(e)) < today);
+
+  return (
+    <>
+      <section className="card">
+        <div className="card-head">
+          <div>
+            <h2>Groups</h2>
+            <p className="muted small" style={{ margin: 0 }}>Groups that meet regularly: Knights of Columbus, Bible study, young adults, the choir.</p>
+          </div>
+          {!editingGroup && <button onClick={() => setEditingGroup('new')}>+ Add a group</button>}
+        </div>
+        {editingGroup && (
+          <GroupForm
+            initial={editingGroup === 'new' ? null : editingGroup}
+            onCancel={() => setEditingGroup(null)}
+            onSave={async (row) => {
+              if (editingGroup === 'new') must(await supabase.from('parish_group').insert({ ...row, parish_id: parishId }));
+              else must(await supabase.from('parish_group').update(row).eq('id', editingGroup.id));
+              await saved('Group saved.');
+            }}
+          />
+        )}
+        {groups.length === 0 && !editingGroup && <p className="muted">No groups yet.</p>}
+        {groups.map((g) => (
+          <div key={g.id} className="service">
+            <div className="when">{g.name}</div>
+            <div style={{ flex: 1 }}>
+              <div>{describeMeeting({ rrule: g.rrule, startLocal: g.start_local, durationMin: g.duration_min, scheduleNote: g.schedule_note })}</div>
+              <div className="small muted">
+                {kindLabel(g.kind)}
+                {g.location_name ? ` · ${g.location_name}` : ''}
+                {g.last_verified_at ? ` · Confirmed ${formatDate(g.last_verified_at)}` : ''}
+              </div>
+            </div>
+            {g.status !== 'live' && <span className="pill warn">Hidden</span>}
+            <div className="row">
+              <button className="secondary" onClick={() => { setEditingEvent(null); setEditingGroup(g); }}>Edit</button>
+              <ConfirmButton
+                label="Remove"
+                question={`Remove “${g.name}”? Its events stay, without the link to the group.`}
+                onConfirm={async () => {
+                  must(await supabase.from('parish_group').delete().eq('id', g.id));
+                  await saved('Group removed.');
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="card">
+        <div className="card-head">
+          <div>
+            <h2>Events</h2>
+            <p className="muted small" style={{ margin: 0 }}>Things on a date: a retreat, a parish picnic, a fish fry. They disappear from the app once they’re over.</p>
+          </div>
+          {!editingEvent && <button onClick={() => setEditingEvent('new')}>+ Add an event</button>}
+        </div>
+        {editingEvent && (
+          <EventForm
+            initial={editingEvent === 'new' ? null : editingEvent}
+            groups={groups}
+            today={today}
+            onCancel={() => setEditingEvent(null)}
+            onSave={async (row) => {
+              if (editingEvent === 'new') must(await supabase.from('parish_event').insert({ ...row, parish_id: parishId }));
+              else must(await supabase.from('parish_event').update(row).eq('id', editingEvent.id));
+              await saved('Event saved.');
+            }}
+          />
+        )}
+        {upcoming.length === 0 && !editingEvent && <p className="muted">No upcoming events.</p>}
+        {upcoming.map((e) => (
+          <div key={e.id} className="service">
+            <div className="when">{describeEventWhen(toWhen(e))}</div>
+            <div style={{ flex: 1 }}>
+              <div>{e.title}</div>
+              <div className="small muted">
+                {kindLabel(e.kind)}
+                {e.group_id ? ` · ${groups.find((g) => g.id === e.group_id)?.name ?? ''}` : ''}
+                {e.location_name ? ` · ${e.location_name}` : ''}
+              </div>
+            </div>
+            {e.status !== 'live' && <span className="pill warn">Hidden</span>}
+            <div className="row">
+              <button className="secondary" onClick={() => { setEditingGroup(null); setEditingEvent(e); }}>Edit</button>
+              <ConfirmButton
+                label="Remove"
+                question={`Remove “${e.title}”?`}
+                onConfirm={async () => {
+                  must(await supabase.from('parish_event').delete().eq('id', e.id));
+                  await saved('Event removed.');
+                }}
+              />
+            </div>
+          </div>
+        ))}
+        {past.length > 0 && <p className="small muted">{past.length} past {past.length === 1 ? 'event' : 'events'} kept for records.</p>}
+      </section>
+    </>
+  );
+}
+
+const toWhen = (e: EventRow) => ({ startsOn: e.starts_on, startLocal: e.start_local, endsOn: e.ends_on, endLocal: e.end_local });
+
+// ---------------------------------------------------------------------------------------------
+
+type Contact = Pick<GroupRow, 'contact_name' | 'contact_email' | 'contact_phone' | 'website'>;
+
+function useContact(initial: Contact | null) {
+  const [name, setName] = useState(initial?.contact_name ?? '');
+  const [email, setEmail] = useState(initial?.contact_email ?? '');
+  const [phone, setPhone] = useState(initial?.contact_phone ?? '');
+  const [website, setWebsite] = useState(initial?.website ?? '');
+  const fields = (
+    <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
+      <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Contact <span className="hint">Optional. Shown to people in the app.</span></legend>
+      <div className="grid2">
+        <label className="field">Name <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Grand Knight John Smith" /></label>
+        <label className="field">Email <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label className="field">Phone <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+        <label className="field">Web page <input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://…" /></label>
+      </div>
+    </fieldset>
+  );
+  const row: Contact = { contact_name: blank(name), contact_email: blank(email), contact_phone: blank(phone), website: blank(website) };
+  return { fields, row, email, website };
+}
+
+function KindAndLanguage({ kind, setKind, language, setLanguage }: {
+  kind: ActivityKind; setKind: (k: ActivityKind) => void; language: string; setLanguage: (l: string) => void;
+}) {
+  return (
+    <div className="grid2">
+      <label className="field">
+        Type
+        <select value={kind} onChange={(e) => setKind(e.target.value as ActivityKind)}>
+          {ACTIVITY_KINDS.map((k) => <option key={k} value={k}>{kindLabel(k)}</option>)}
+        </select>
+      </label>
+      <label className="field">
+        Language <span className="hint">Optional</span>
+        <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+          <option value="">Not specified</option>
+          {COMMON_LANGUAGES.map((l) => <option key={l} value={l}>{languageName(l)}</option>)}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+function Place({ locationName, setLocationName, address, setAddress }: {
+  locationName: string; setLocationName: (s: string) => void; address: string; setAddress: (s: string) => void;
+}) {
+  return (
+    <div className="grid2">
+      <label className="field">Where <span className="hint">Optional. e.g. “Parish hall”, “Church basement”</span>
+        <input value={locationName} onChange={(e) => setLocationName(e.target.value)} />
+      </label>
+      <label className="field">Address <span className="hint">Only if it isn’t at the parish</span>
+        <input value={address} onChange={(e) => setAddress(e.target.value)} />
+      </label>
+    </div>
+  );
+}
+
+function Problems({ list }: { list: string[] }) {
+  return list.length ? <div className="banner error" role="alert">{list.map((p) => <div key={p}>{p}</div>)}</div> : null;
+}
+
+type GroupSave = Omit<GroupRow, 'id' | 'parish_id' | 'last_verified_at'>;
+
+function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; onSave: (row: GroupSave) => Promise<void>; onCancel: () => void }) {
+  const [name, setName] = useState(initial?.name ?? '');
+  const [kind, setKind] = useState<ActivityKind>(initial?.kind ?? 'other');
+  const [description, setDescription] = useState(initial?.description ?? '');
+  const [pattern, setPattern] = useState<Pattern>(initial ? rruleToPattern(initial.rrule) : { kind: 'weekly', days: ['TU'], months: [] });
+  const [start, setStart] = useState(initial?.start_local?.slice(0, 5) ?? '19:00');
+  const [end, setEnd] = useState(endTime(initial?.start_local?.slice(0, 5) ?? '19:00', initial?.duration_min ?? 90));
+  const [note, setNote] = useState(initial?.schedule_note ?? '');
+  const [language, setLanguage] = useState(initial?.language ?? '');
+  const [locationName, setLocationName] = useState(initial?.location_name ?? '');
+  const [address, setAddress] = useState(initial?.address ?? '');
+  const [hidden, setHidden] = useState(!!initial && initial.status !== 'live');
+  const contact = useContact(initial);
+  const [problems, setProblems] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const months = pattern.kind === 'weekly' || pattern.kind === 'monthly' ? pattern.months : [];
+  const [partYear, setPartYear] = useState(months.length > 0);
+  const setMonths = (m: number[]) => (pattern.kind === 'weekly' || pattern.kind === 'monthly') && setPattern({ ...pattern, months: m });
+  const duration = durationBetween(start || '00:00', end || '00:00');
+
+  return (
+    <form
+      className="card"
+      style={{ background: 'var(--surface-alt)' }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const list = checkGroupForm({ name, pattern, startLocal: start, durationMin: duration, scheduleNote: note, contactEmail: contact.email, website: contact.website });
+        setProblems(list);
+        if (list.length) return;
+        setBusy(true);
+        try {
+          const timed = pattern.kind !== 'none';
+          await onSave({
+            name: name.trim(), kind, description: blank(description),
+            rrule: patternToRrule(pattern), start_local: timed ? start : null, duration_min: timed ? duration : 90,
+            schedule_note: blank(note), language: language || null,
+            location_name: blank(locationName), address: blank(address), ...contact.row,
+            status: hidden ? 'retired' : 'live',
+          });
+        } catch (err) {
+          setProblems([(err as Error).message]);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h3>{initial ? `Edit ${initial.name}` : 'Add a group'}</h3>
+      <label className="field">Name <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Knights of Columbus Council 1234" required /></label>
+      <KindAndLanguage kind={kind} setKind={setKind} language={language} setLanguage={setLanguage} />
+      <label className="field">What it is <span className="hint">Optional. A sentence or two for newcomers: who it’s for, what happens.</span>
+        <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
+      </label>
+
+      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>When it meets</legend>
+        <div className="row">
+          <label className="check"><input type="radio" checked={pattern.kind === 'weekly'} onChange={() => setPattern({ kind: 'weekly', days: ['TU'], months })} />Every week</label>
+          <label className="check"><input type="radio" checked={pattern.kind === 'monthly'} onChange={() => setPattern({ kind: 'monthly', ordinal: 1, day: 'TU', months })} />Once a month (e.g. second Tuesday)</label>
+          <label className="check"><input type="radio" checked={pattern.kind === 'none'} onChange={() => setPattern({ kind: 'none' })} />No regular days</label>
+          {pattern.kind === 'custom' ? <span className="pill warn">Advanced rule</span> : null}
+        </div>
+      </fieldset>
+
+      {pattern.kind === 'weekly' && (
+        <div className="days" role="group" aria-label="Days of the week">
+          {DAYS.map((d) => (
+            <label key={d} className={pattern.days.includes(d) ? 'on' : ''}>
+              <input
+                type="checkbox" aria-label={DAY_NAMES[d]} checked={pattern.days.includes(d)}
+                onChange={() => setPattern({ ...pattern, days: pattern.days.includes(d) ? pattern.days.filter((x) => x !== d) : [...pattern.days, d] })}
+              />
+              {DAY_NAMES[d].slice(0, 3)}
+            </label>
+          ))}
+        </div>
+      )}
+      {pattern.kind === 'monthly' && (
+        <div className="row">
+          <select aria-label="Which week" value={pattern.ordinal} onChange={(e) => setPattern({ ...pattern, ordinal: Number(e.target.value) as Ordinal })} style={{ width: 140 }}>
+            {Object.entries(ORDINAL_NAMES).map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+          </select>
+          <select aria-label="Day" value={pattern.day} onChange={(e) => setPattern({ ...pattern, day: e.target.value as Day })} style={{ width: 160 }}>
+            {DAYS.map((d) => <option key={d} value={d}>{DAY_NAMES[d]}</option>)}
+          </select>
+          <span className="muted">of every month</span>
+        </div>
+      )}
+      {pattern.kind === 'custom' && (
+        <label className="field">Rule (RRULE) <span className="hint">This group uses a rule the simple form can’t show. Edit carefully, or switch to “Every week”.</span>
+          <input value={pattern.rrule} onChange={(e) => setPattern({ kind: 'custom', rrule: e.target.value })} />
+        </label>
+      )}
+      {pattern.kind !== 'none' && (
+        <div className="grid2">
+          <label className="field">Starts <input type="time" value={start} onChange={(e) => { setStart(e.target.value); if (e.target.value) setEnd(endTime(e.target.value, duration)); }} required /></label>
+          <label className="field">Ends <span className="hint">Approximate is fine</span><input type="time" value={end} onChange={(e) => setEnd(e.target.value)} required /></label>
+        </div>
+      )}
+      {(pattern.kind === 'weekly' || pattern.kind === 'monthly') && (
+        <div className="stack">
+          <label className="check">
+            <input type="checkbox" checked={partYear} onChange={(e) => { setPartYear(e.target.checked); if (!e.target.checked) setMonths([]); }} />
+            Only part of the year (e.g. September to June)
+          </label>
+          {partYear && (
+            <div className="days" role="group" aria-label="Months" style={{ paddingLeft: 28 }}>
+              {MONTHS.map((m, i) => (
+                <label key={m} className={months.includes(i + 1) ? 'on' : ''}>
+                  <input type="checkbox" checked={months.includes(i + 1)} onChange={() => setMonths(months.includes(i + 1) ? months.filter((x) => x !== i + 1) : [...months, i + 1])} />
+                  {m}
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <label className="field">Note shown to people
+        <span className="hint">{pattern.kind === 'none' ? 'Required: e.g. “Meets as announced in the bulletin”' : 'Optional. e.g. “No meetings in July and August”'}</span>
+        <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
+      </label>
+
+      <Place locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} />
+      {contact.fields}
+      <label className="check"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />Hide from the app for now</label>
+      <Problems list={problems} />
+      <div className="row">
+        <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save group'}</button>
+        <button type="button" className="quiet" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+type EventSave = Omit<EventRow, 'id' | 'parish_id'>;
+
+function EventForm({ initial, groups, today, onSave, onCancel }: {
+  initial: EventRow | null; groups: GroupRow[]; today: string; onSave: (row: EventSave) => Promise<void>; onCancel: () => void;
+}) {
+  const [title, setTitle] = useState(initial?.title ?? '');
+  const [kind, setKind] = useState<ActivityKind>(initial?.kind ?? 'social');
+  const [groupId, setGroupId] = useState(initial?.group_id ?? '');
+  const [description, setDescription] = useState(initial?.description ?? '');
+  const [startsOn, setStartsOn] = useState(initial?.starts_on ?? '');
+  const [multiDay, setMultiDay] = useState(!!initial?.ends_on && initial.ends_on !== initial.starts_on);
+  const [endsOn, setEndsOn] = useState(initial?.ends_on ?? '');
+  const [startLocal, setStartLocal] = useState(initial?.start_local?.slice(0, 5) ?? '');
+  const [endLocal, setEndLocal] = useState(initial?.end_local?.slice(0, 5) ?? '');
+  const [language, setLanguage] = useState(initial?.language ?? '');
+  const [locationName, setLocationName] = useState(initial?.location_name ?? '');
+  const [address, setAddress] = useState(initial?.address ?? '');
+  const [hidden, setHidden] = useState(!!initial && initial.status !== 'live');
+  const contact = useContact(initial);
+  const [problems, setProblems] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  // Picking a host group suggests its type.
+  const chooseGroup = (id: string) => {
+    setGroupId(id);
+    const g = groups.find((x) => x.id === id);
+    if (g && !initial) setKind(g.kind);
+  };
+
+  return (
+    <form
+      className="card"
+      style={{ background: 'var(--surface-alt)' }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const last = multiDay ? endsOn : '';
+        const list = checkEventForm({
+          title, startsOn, startLocal, endsOn: last, endLocal, contactEmail: contact.email, website: contact.website, today, isNew: !initial,
+        });
+        setProblems(list);
+        if (list.length) return;
+        setBusy(true);
+        try {
+          await onSave({
+            title: title.trim(), kind, group_id: groupId || null, description: blank(description),
+            starts_on: startsOn, start_local: startLocal || null, ends_on: last || null, end_local: startLocal ? endLocal || null : null,
+            language: language || null, location_name: blank(locationName), address: blank(address), ...contact.row,
+            status: hidden ? 'retired' : 'live',
+          });
+        } catch (err) {
+          setProblems([(err as Error).message]);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h3>{initial ? `Edit ${initial.title}` : 'Add an event'}</h3>
+      <label className="field">Title <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Lenten fish fry" required /></label>
+      <KindAndLanguage kind={kind} setKind={setKind} language={language} setLanguage={setLanguage} />
+      {groups.length > 0 && (
+        <label className="field">Hosted by <span className="hint">Optional</span>
+          <select value={groupId} onChange={(e) => chooseGroup(e.target.value)}>
+            <option value="">The parish</option>
+            {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+          </select>
+        </label>
+      )}
+      <label className="field">What it is <span className="hint">Optional. Who it’s for, what to bring, whether to sign up.</span>
+        <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
+      </label>
+
+      <div className="grid2">
+        <label className="field">{multiDay ? 'First day' : 'Date'} <input type="date" value={startsOn} min={initial ? undefined : today} onChange={(e) => setStartsOn(e.target.value)} required /></label>
+        {multiDay && <label className="field">Last day <input type="date" value={endsOn} min={startsOn || today} onChange={(e) => setEndsOn(e.target.value)} required /></label>}
+      </div>
+      <label className="check"><input type="checkbox" checked={multiDay} onChange={(e) => setMultiDay(e.target.checked)} />More than one day (a retreat, a mission)</label>
+      <div className="grid2">
+        <label className="field">Starts <span className="hint">Leave empty for all day</span><input type="time" value={startLocal} onChange={(e) => setStartLocal(e.target.value)} /></label>
+        <label className="field">Ends <span className="hint">Optional{multiDay ? ', on the last day' : ''}</span><input type="time" value={endLocal} onChange={(e) => setEndLocal(e.target.value)} disabled={!startLocal} /></label>
+      </div>
+
+      <Place locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} />
+      {contact.fields}
+      <label className="check"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />Hide from the app for now</label>
+      <Problems list={problems} />
+      <div className="row">
+        <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save event'}</button>
+        <button type="button" className="quiet" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+}

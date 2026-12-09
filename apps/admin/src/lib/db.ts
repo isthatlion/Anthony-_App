@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { ActivityKind } from '@parish/shared/community';
 import type { ExceptionKind, ServiceType } from '@parish/shared/types';
 import type { AccountStatus } from './auth-context';
 
@@ -288,4 +289,48 @@ export interface InviteRow {
 /** The link someone opens to accept an invite (shown to the admin once; emailed from phase 4). */
 export function inviteLink(token: string): string {
   return `${window.location.origin}/invite/${token}`;
+}
+
+/** A parish group (Knights of Columbus, Bible study…): meets regularly. */
+export interface GroupRow {
+  id: string;
+  parish_id: string;
+  name: string;
+  kind: ActivityKind;
+  description: string | null;
+  rrule: string | null;
+  start_local: string | null;
+  duration_min: number;
+  schedule_note: string | null;
+  language: string | null;
+  location_name: string | null;
+  address: string | null;
+  contact_name: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  website: string | null;
+  status: 'live' | 'pending' | 'retired';
+  last_verified_at: string | null;
+}
+
+/** A parish event (a retreat, a fish fry): has a date. Dates and times are parish-local. */
+export interface EventRow {
+  id: string;
+  parish_id: string;
+  group_id: string | null;
+  title: string;
+  kind: ActivityKind;
+  description: string | null;
+  starts_on: string;
+  start_local: string | null;
+  ends_on: string | null;
+  end_local: string | null;
+  language: string | null;
+  location_name: string | null;
+  address: string | null;
+  contact_name: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  website: string | null;
+  status: 'live' | 'pending' | 'retired';
 }
