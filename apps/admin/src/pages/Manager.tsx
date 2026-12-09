@@ -34,7 +34,7 @@ export function MyParishes() {
 
 /** Your account: two-step sign-in (optional for managers) and your password. */
 export function MyAccount() {
-  const { access, session, refresh } = useAuth();
+  const { access, session, refresh, isOrganizer } = useAuth();
   const [settingUp, setSettingUp] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -57,10 +57,16 @@ export function MyAccount() {
       <section className="card">
         <h2>Need to change something?</h2>
         <p style={{ margin: 0 }}>
-          To change your parish’s name, address, map location or diocese, or your own name or email, write to the Anthony team:
+          {isOrganizer
+            ? 'To change your own name or email, add another organizer to your group, or hand the group over to someone else, write to the Anthony team:'
+            : 'To change your parish’s name, address, map location or diocese, or your own name or email, write to the Anthony team:'}
         </p>
         <p style={{ margin: 0 }}><a href={`mailto:${TEAM_EMAIL}`}><strong>{TEAM_EMAIL}</strong></a></p>
-        <p className="small muted" style={{ margin: 0 }}>Times, schedule changes, phone, website and bulletin links you can change yourself on your parish page.</p>
+        <p className="small muted" style={{ margin: 0 }}>
+          {isOrganizer
+            ? 'Your group’s details, meeting times and events you can change yourself on your group’s page.'
+            : 'Times, schedule changes, phone, website and bulletin links you can change yourself on your parish page.'}
+        </p>
       </section>
 
       {settingUp ? (
@@ -89,8 +95,8 @@ const STATUS_TEXT: Record<string, { title: string; body: string }> = {
   pending_email_verification: { title: 'Confirm your email', body: 'Open the link we emailed you to confirm your address. Your request then goes to the Anthony team.' },
   pending_review: { title: 'Request received', body: 'Thank you. The Anthony team is checking your request and will email you when it’s approved, usually within a few days.' },
   invited: { title: 'Invite waiting', body: 'Open the invite link you were emailed to finish setting up your account.' },
-  rejected: { title: 'Request not approved', body: 'Your request to manage a parish wasn’t approved. If you think this is a mistake, write to the Anthony team; we can let you apply again.' },
-  deactivated: { title: 'Account deactivated', body: 'This account can no longer change parish information. Contact the Anthony team if you need access again.' },
+  rejected: { title: 'Request not approved', body: 'Your request wasn’t approved. If you think this is a mistake, write to the Anthony team; we can let you apply again.' },
+  deactivated: { title: 'Account deactivated', body: 'This account can no longer change information on Anthony. Contact the Anthony team if you need access again.' },
   none: { title: 'No parish account', body: 'This sign-in isn’t linked to a parish or admin account. If you were invited, open the invite link from your email.' },
 };
 
@@ -124,7 +130,7 @@ export function AccountStatusPage({ access }: { access: Access }) {
       {requests?.filter((r) => r.status !== 'pending_email_verification').map((r) => (
         <RequestCard key={r.id} r={r} names={names} onChange={load} />
       ))}
-      {access.status === 'rejected' && mayReapply && (
+      {access.status === 'rejected' && mayReapply && access.role !== 'organizer' && (
         <div className="stack">
           <h2>Apply again</h2>
           <RequestParishesForm exclude={[]} onSent={async () => { await load(); await refresh(); }} />

@@ -19,6 +19,7 @@ import { Verify } from './pages/Verify';
 import { ImportParishes } from './pages/ImportParishes';
 import { Signup } from './pages/Signup';
 import { AccountStatusPage, MyAccount, MyParishes } from './pages/Manager';
+import { GroupEdit, IndependentGroups, MyGroups } from './pages/Organizer';
 import { TwoFactor } from './pages/TwoFactor';
 import { ParishEdit } from './pages/ParishEdit';
 import { ParishList } from './pages/ParishList';
@@ -37,7 +38,7 @@ function WaitingBadge({ rpc = 'admin_waiting_count', event = QUEUE_CHANGED }: { 
 }
 
 function Shell() {
-  const { session, access, isAdmin, isManager, loading, signOut } = useAuth();
+  const { session, access, isAdmin, isManager, isOrganizer, loading, signOut } = useAuth();
   const invite = useMatch('/invite/:token');
   const signup = useMatch('/signup');
   if (configError) return <main><div className="banner error">{configError}</div></main>;
@@ -47,20 +48,42 @@ function Shell() {
   if (signup) return session ? <Navigate to="/" replace /> : <main><Signup /></main>;
   if (!session) return <Login />;
   if (access.status === 'active' && (access.mfa === 'needs_code' || access.mfa === 'needs_setup')) return <TwoFactor />;
-  if (!isAdmin && !isManager) return <AccountStatusPage access={access} />;
+  if (!isAdmin && !isManager && !isOrganizer) return <AccountStatusPage access={access} />;
+  const roleName = isAdmin ? 'Admin' : isOrganizer ? 'Group Organizer' : 'Parish Manager';
 
   const topbar = (nav: React.ReactNode) => (
     <header className="topbar">
-      <NavLink to="/" className="brand" aria-label={isAdmin ? 'Anthony Admin' : 'Anthony Parish Manager'}>
+      <NavLink to="/" className="brand" aria-label={`Anthony ${roleName}`}>
         {/* Narrow screens show the icon alone; wider ones the wordmark and the site's role. */}
         <span className="brand-icon"><Logo variant="icon" height={32} /></span>
-        <span className="brand-full"><Logo height={26} /><span className="brand-role">{isAdmin ? 'Admin' : 'Parish Manager'}</span></span>
+        <span className="brand-full"><Logo height={26} /><span className="brand-role">{roleName}</span></span>
       </NavLink>
       <nav>{nav}</nav>
       <span className="small muted topbar-email">{session.user.email}</span>
       <button className="quiet" onClick={() => void signOut()}>Sign out</button>
     </header>
   );
+
+  if (isOrganizer) {
+    return (
+      <>
+        {topbar(
+          <>
+            <NavLink to="/" end>{(access.groups?.length ?? 0) > 1 ? 'Your groups' : 'Your group'}</NavLink>
+            <NavLink to="/account">Account</NavLink>
+          </>,
+        )}
+        <main>
+          <Routes>
+            <Route path="/" element={<MyGroups />} />
+            <Route path="/group/:id" element={<GroupEdit />} />
+            <Route path="/account" element={<MyAccount />} />
+            <Route path="*" element={<MyGroups />} />
+          </Routes>
+        </main>
+      </>
+    );
+  }
 
   if (isManager) {
     const several = (access.parishes?.length ?? 0) > 1;
@@ -93,6 +116,7 @@ function Shell() {
           <NavLink to="/readings">Bulletins <WaitingBadge rpc="admin_open_readings" event={READINGS_CHANGED} /></NavLink>
           <NavLink to="/checks">Checks</NavLink>
           <NavLink to="/" end>Parishes</NavLink>
+          <NavLink to="/groups">Groups</NavLink>
           <NavLink to="/sources">Sources</NavLink>
           <NavLink to="/accounts">Accounts</NavLink>
           <NavLink to="/coverage">Coverage</NavLink>
@@ -113,6 +137,8 @@ function Shell() {
           <Route path="/readings" element={<Readings />} />
           <Route path="/readings/:id" element={<Verify />} />
           <Route path="/import" element={<ImportParishes />} />
+          <Route path="/groups" element={<IndependentGroups />} />
+          <Route path="/group/:id" element={<GroupEdit />} />
         </Routes>
       </main>
     </>

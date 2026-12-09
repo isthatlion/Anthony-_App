@@ -30,7 +30,7 @@ import { ACCOUNT_STATUS_LABELS } from '../lib/labels';
 import { TEAM_EMAIL } from '../lib/contact';
 import { ChangeRequests } from '../components/ChangeRequests';
 import { ConfirmButton } from '../components/ConfirmButton';
-import { GroupsAndEvents } from '../components/GroupsAndEvents';
+import { ConnectionNotice, GroupsAndEvents } from '../components/GroupsAndEvents';
 
 const LANGS = ['en', 'fr', 'pl', 'pt', 'it', 'es', 'tl', 'ko', 'zh', 'yue', 'vi', 'ta', 'ml', 'uk', 'hr', 'hu', 'sk', 'lt', 'ar'];
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'YT', 'NT', 'NU'];
@@ -219,6 +219,8 @@ export function ParishEdit() {
           </div>
         )}
       </div>
+
+      {!isNew && <ConnectionNotice parishId={id!} />}
 
       {!isAdmin && !isNew && (
         <>

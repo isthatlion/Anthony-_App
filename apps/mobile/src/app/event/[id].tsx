@@ -5,7 +5,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AboutCard, ActionRow, ContactCard, CostCard, DetailsCard, PlaceCard, RsvpCard, WebsiteCard, eventWhen, openGroup } from '@/components/community';
+import { AboutCard, ActionRow, ContactCard, CostCard, DetailsCard, PlaceCard, RsvpCard, WebsiteCard, eventWhen, openGroup, placeText, subtitle } from '@/components/community';
 import { Banner, Loading, Pill } from '@/components/ui';
 import { fetchEvent, type CommunityEvent } from '@/lib/api';
 import { addEventToCalendar } from '@/lib/calendar';
@@ -64,7 +64,7 @@ export default function EventScreen() {
       <Stack.Screen options={{ title: event.title }} />
       <View style={{ gap: space.xs }}>
         <Text style={[type.title, { color: c.text }]} accessibilityRole="header">{event.title}</Text>
-        <Text style={[type.body, { color: c.muted }]}>{t.community.atParish(event.parish_name)}</Text>
+        <Text style={[type.body, { color: c.muted }]}>{subtitle(event)}</Text>
         <View style={styles.tags}>
           <Pill label={kindLabel(event.kind)} tone="accent" />
           {event.language ? <Pill label={languageName(event.language)} /> : null}
@@ -84,8 +84,8 @@ export default function EventScreen() {
             onPress: () =>
               void addEventToCalendar({
                 id: event.id, title: event.title, parishName: event.parish_name,
-                location: [event.location_name, event.address ?? `${event.parish_name}, ${event.parish_address}, ${event.parish_city}`].filter(Boolean).join(', '),
-                timezone: event.parish_timezone ?? 'America/Toronto',
+                location: placeText(event),
+                timezone: event.timezone ?? 'America/Toronto',
                 startsOn: event.starts_on, startLocal: event.start_local, endsOn: event.ends_on, endLocal: event.end_local,
                 description: event.description,
               }),
@@ -100,7 +100,7 @@ export default function EventScreen() {
             label: t.community.share,
             icon: 'share-outline',
             accessibilityLabel: t.community.shareA11y(event.title),
-            onPress: () => void shareLink(t.community.shareText(event.title, event.parish_name), `/event/${event.id}`),
+            onPress: () => void shareLink(t.community.shareText(event.title, event.parish_name ?? event.group_name), `/event/${event.id}`),
           },
         ]}
       />

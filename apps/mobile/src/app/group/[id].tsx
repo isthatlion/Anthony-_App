@@ -4,7 +4,7 @@ import { t } from '@parish/shared/strings';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AboutCard, ActionRow, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting } from '@/components/community';
+import { AboutCard, ActionRow, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting, placeText, subtitle } from '@/components/community';
 import { Banner, Button, Loading, Pill } from '@/components/ui';
 import { fetchGroup, type CommunityEvent, type CommunityGroup } from '@/lib/api';
 import { addGroupToCalendar } from '@/lib/calendar';
@@ -13,10 +13,6 @@ import { useSavedCommunity } from '@/lib/savedCommunity';
 import { shareLink } from '@/lib/share';
 import { font, space, type, useColors } from '@/lib/theme';
 
-/** "Parish hall, St. Paul's Basilica, 83 Power Street, Toronto", for calendar entries. */
-function placeText(g: CommunityGroup) {
-  return [g.location_name, g.address ?? `${g.parish_name}, ${g.parish_address}, ${g.parish_city}`].filter(Boolean).join(', ');
-}
 
 interface Result {
   key: string;
@@ -73,7 +69,7 @@ export default function GroupScreen() {
       <Stack.Screen options={{ title: group.name }} />
       <View style={{ gap: space.xs }}>
         <Text style={[type.title, { color: c.text }]} accessibilityRole="header">{group.name}</Text>
-        <Text style={[type.body, { color: c.muted }]}>{t.community.atParish(group.parish_name)}</Text>
+        <Text style={[type.body, { color: c.muted }]}>{subtitle(group)}</Text>
         <View style={styles.tags}>
           <Pill label={kindLabel(group.kind)} tone="accent" />
           {group.language ? <Pill label={languageName(group.language)} /> : null}
@@ -103,7 +99,7 @@ export default function GroupScreen() {
                 accessibilityLabel: t.community.addToCalendarA11y(group.name),
                 onPress: () =>
                   void addGroupToCalendar({
-                    id: group.id, name: group.name, location: placeText(group), timezone: group.parish_timezone ?? 'America/Toronto',
+                    id: group.id, name: group.name, location: placeText(group), timezone: group.timezone ?? 'America/Toronto',
                     rrule: group.rrule!, firstDate: firstMeeting, startLocal: group.start_local!, durationMin: group.duration_min,
                     description: group.description,
                   }),
@@ -119,7 +115,7 @@ export default function GroupScreen() {
             label: t.community.share,
             icon: 'share-outline',
             accessibilityLabel: t.community.shareA11y(group.name),
-            onPress: () => void shareLink(t.community.shareText(group.name, group.parish_name), `/group/${group.id}`),
+            onPress: () => void shareLink(t.community.shareText(group.name, group.parish_name ?? group.location_name), `/group/${group.id}`),
           },
         ]}
       />

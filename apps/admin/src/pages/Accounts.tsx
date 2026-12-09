@@ -176,6 +176,8 @@ function AccountItem({
           <span className="small muted">
             {a.role === 'admin'
               ? 'Admin · all parishes'
+              : a.role === 'organizer'
+              ? 'Organizer of an independent group'
               : `${a.parish_role ? `${PARISH_ROLE_LABELS[a.parish_role]} · ` : ''}${parishIds.map((p) => parishName.get(p)).join('; ') || 'No parishes'}`}
           </span>
         </span>

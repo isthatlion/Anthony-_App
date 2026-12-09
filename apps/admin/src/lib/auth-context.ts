@@ -7,7 +7,7 @@ export type AccountStatus =
 /** What the database says the signed-in person may do (the `my_access` function). */
 export interface Access {
   account_id?: string;
-  role: 'admin' | 'parish_manager' | null;
+  role: 'admin' | 'parish_manager' | 'organizer' | null;
   status: AccountStatus;
   status_reason?: string | null;
   full_name?: string | null;
@@ -15,6 +15,8 @@ export interface Access {
   mfa?: 'ok' | 'needs_code' | 'needs_setup';
   has_mfa?: boolean;
   parishes?: { id: string; name: string; city: string }[];
+  /** Organizers: the groups they run. */
+  groups?: { id: string; name: string; city: string | null }[];
 }
 
 export const NO_ACCESS: Access = { role: null, status: 'none' };
@@ -26,6 +28,8 @@ export interface AuthState {
   isAdmin: boolean;
   /** Active parish manager (with two-factor if they turned it on). */
   isManager: boolean;
+  /** Active organizer of independent groups (with two-factor if they turned it on). */
+  isOrganizer: boolean;
   /** Re-checks access, e.g. right after two-factor succeeds or an invite is accepted. */
   refresh: () => Promise<void>;
   loading: boolean;

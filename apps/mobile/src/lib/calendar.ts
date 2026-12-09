@@ -79,7 +79,7 @@ async function openCalendar(icsPath: string, google: Record<string, string>) {
 export interface CalendarEvent {
   id: string;
   title: string;
-  parishName: string;
+  parishName: string | null;
   location: string;
   timezone: string;
   startsOn: string;
@@ -98,7 +98,7 @@ export function addEventToCalendar(e: CalendarEvent): Promise<void> {
         e.endLocal ? localStamp(last, e.endLocal) : localStamp(e.startsOn, oneHourLater(e.startLocal))
       }`;
   return openCalendar(`event_ics?p_event_id=${e.id}`, {
-    text: `${e.title} · ${e.parishName}`,
+    text: e.parishName ? `${e.title} · ${e.parishName}` : e.title,
     dates,
     ctz: e.timezone,
     details: [e.description, t.calendar.from].filter(Boolean).join('\n'),

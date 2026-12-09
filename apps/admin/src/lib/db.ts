@@ -268,7 +268,7 @@ export interface AccountRow {
   full_name: string | null;
   phone: string | null;
   parish_role: ParishRole | null;
-  role: 'admin' | 'parish_manager';
+  role: 'admin' | 'parish_manager' | 'organizer';
   status: Exclude<AccountStatus, 'none'>;
   status_reason: string | null;
   status_changed_at: string;
@@ -294,7 +294,10 @@ export function inviteLink(token: string): string {
 /** A parish group (Knights of Columbus, Bible study…): meets regularly. */
 export interface GroupRow {
   id: string;
-  parish_id: string;
+  /** A parish's own group; or, for an organizer's group, the parish it's connected to (if any). */
+  parish_id: string | null;
+  /** 'parish': run by the parish's managers. 'organizer': run by organizer accounts, with its own place. */
+  run_by: 'parish' | 'organizer';
   name: string;
   kind: ActivityKind;
   description: string | null;
@@ -310,14 +313,35 @@ export interface GroupRow {
   contact_phone: string | null;
   website: string | null;
   join_url: string | null;
+  city: string | null;
+  /** Map pin (organizer groups). Write it as EWKT; read lat/lng. */
+  location?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   status: 'live' | 'pending' | 'retired';
   last_verified_at: string | null;
 }
 
+/** An organizer asking a parish to list their group on its page. */
+export interface ConnectionRow {
+  id: string;
+  group_id: string;
+  parish_id: string;
+  message: string | null;
+  status: 'pending' | 'accepted' | 'declined' | 'withdrawn';
+  decision_note: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+/** A point for a geography column. */
+export const pinEwkt = (lat: number, lng: number) => `SRID=4326;POINT(${lng} ${lat})`;
+
 /** A parish event (a retreat, a fish fry): has a date. Dates and times are parish-local. */
 export interface EventRow {
   id: string;
-  parish_id: string;
+  /** A parish's event; null for an organizer group's event. */
+  parish_id: string | null;
   group_id: string | null;
   title: string;
   kind: ActivityKind;
@@ -338,5 +362,9 @@ export interface EventRow {
   rsvp_url: string | null;
   rsvp_by: string | null;
   details: string | null;
+  city: string | null;
+  location?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   status: 'live' | 'pending' | 'retired';
 }

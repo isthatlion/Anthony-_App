@@ -192,11 +192,11 @@ function AccessRequestCard({ r, data, onDone }: { r: AccessRequestRow; data: Dat
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div>
           <strong>{account.full_name || account.email}</strong>{' '}
-          <span className="muted">· {account.parish_role ? PARISH_ROLE_LABELS[account.parish_role] : 'Role not given'}</span>
+          <span className="muted">· {r.kind === 'organizer' ? 'Group organizer' : account.parish_role ? PARISH_ROLE_LABELS[account.parish_role] : 'Role not given'}</span>
           <div className="small"><a href={`mailto:${account.email}`}>{account.email}</a>{account.phone ? ` · ${account.phone}` : ''}</div>
         </div>
         <div className="row" style={{ gap: 6 }}>
-          <span className="pill">{r.kind === 'signup' ? 'New sign-up' : 'Existing manager: more parishes'}</span>
+          <span className="pill">{r.kind === 'signup' ? 'New sign-up' : r.kind === 'organizer' ? 'New sign-up: independent group' : 'Existing manager: more parishes'}</span>
           {r.status === 'needs_info' && <span className="pill accent">Waiting for their answer</span>}
           {decided && <span className={`pill ${r.status === 'approved' ? 'ok' : 'bad'}`}>{r.status === 'approved' ? 'Approved' : r.status === 'rejected' ? 'Rejected' : 'Withdrawn'}</span>}
           {!decided && <span className={`pill ${overdue ? 'warn' : ''}`}>{age === 0 ? 'Today' : `Waiting ${age} day${age === 1 ? '' : 's'}`}</span>}
@@ -224,6 +224,18 @@ function AccessRequestCard({ r, data, onDone }: { r: AccessRequestRow; data: Dat
           </div>
         );
       })}
+      {r.new_group && (
+        <div className="panel" style={{ gap: 6 }}>
+          <div><strong>Group:</strong> {r.new_group.name}{r.new_group.city ? `, ${r.new_group.city}` : ''}</div>
+          <div className="small">
+            {r.new_group.website ? <a href={r.new_group.website} target="_blank" rel="noreferrer">{r.new_group.website} ↗</a> : 'No website given.'}
+          </div>
+          <div className="small muted">
+            Not run by a parish. Before approving, check that it’s a real Catholic group and that this person organizes it:
+            its website or social pages, or a call. Once approved, they add the group’s details themselves.
+          </div>
+        </div>
+      )}
       {r.new_parish && (
         <div className="panel" style={{ gap: 6 }}>
           <div><strong>Not listed yet:</strong> {r.new_parish.name}{r.new_parish.city ? `, ${r.new_parish.city}` : ''}</div>
@@ -254,7 +266,12 @@ function AccessRequestCard({ r, data, onDone }: { r: AccessRequestRow; data: Dat
           </div>
         ) : (
           <div className="panel">
-            {action === 'approve' && (
+            {action === 'approve' && r.kind === 'organizer' && (
+              <label className="field"><span>Note <span className="hint">(optional, shown to them)</span></span>
+                <input value={text} onChange={(e) => setText(e.target.value)} />
+              </label>
+            )}
+            {action === 'approve' && r.kind !== 'organizer' && (
               <>
                 <ParishPicker parishes={data.parishes} value={grant} onChange={setGrant} label="Give access to (remove any you couldn’t confirm)" />
                 <label className="field"><span>Note <span className="hint">(optional, shown to them)</span></span>
@@ -276,10 +293,10 @@ function AccessRequestCard({ r, data, onDone }: { r: AccessRequestRow; data: Dat
             <div className="row">
               <button
                 className={action === 'reject' ? 'danger' : ''}
-                disabled={busy || (action === 'approve' ? grant.length === 0 : !text.trim())}
+                disabled={busy || (action === 'approve' ? r.kind !== 'organizer' && grant.length === 0 : !text.trim())}
                 onClick={() => void decide()}
               >
-                {busy ? 'Saving…' : action === 'approve' ? `Approve ${grant.length} parish${grant.length === 1 ? '' : 'es'}` : action === 'reject' ? 'Reject' : 'Send question'}
+                {busy ? 'Saving…' : action === 'approve' ? (r.kind === 'organizer' ? 'Approve organizer' : `Approve ${grant.length} parish${grant.length === 1 ? '' : 'es'}`) : action === 'reject' ? 'Reject' : 'Send question'}
               </button>
               <button className="secondary" onClick={() => { setAction(null); setText(''); setError(null); }}>Cancel</button>
             </div>

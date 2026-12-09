@@ -46,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     access,
     isAdmin: access.role === 'admin' && access.status === 'active' && mfaOk,
     isManager: access.role === 'parish_manager' && access.status === 'active' && mfaOk,
+    isOrganizer: access.role === 'organizer' && access.status === 'active' && mfaOk,
     refresh: async () => setAccess(await checkAccess()),
     loading,
     signIn: async (email, password, captchaToken) => {

@@ -6,9 +6,11 @@ import { must, supabase } from '../lib/db';
 export interface AccessRequestRow {
   id: string;
   account_id: string;
-  kind: 'signup' | 'more_parishes';
+  kind: 'signup' | 'more_parishes' | 'organizer';
   parish_ids: string[];
   new_parish: { name: string; address?: string; city?: string; website?: string; phone?: string } | null;
+  /** Organizer sign-ups: the group they want to list. */
+  new_group: { name: string; city?: string; website?: string } | null;
   message: string | null;
   status: 'pending_email_verification' | 'pending' | 'needs_info' | 'approved' | 'rejected' | 'withdrawn';
   info_question: string | null;
@@ -53,12 +55,16 @@ export function RequestCard({ r, names, onChange }: { r: AccessRequestRow; names
   const [reply, setReply] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const asked = [...r.parish_ids.map((id) => names.get(id) ?? 'A parish'), ...(r.new_parish ? [`${r.new_parish.name}${r.new_parish.city ? `, ${r.new_parish.city}` : ''} (not listed yet)`] : [])];
+  const asked = [
+    ...r.parish_ids.map((id) => names.get(id) ?? 'A parish'),
+    ...(r.new_parish ? [`${r.new_parish.name}${r.new_parish.city ? `, ${r.new_parish.city}` : ''} (not listed yet)`] : []),
+    ...(r.new_group ? [`${r.new_group.name}${r.new_group.city ? `, ${r.new_group.city}` : ''}`] : []),
+  ];
   const status = STATUS[r.status];
   return (
     <div className="stack" style={{ borderTop: '1px solid var(--border)', paddingTop: 12 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong>{r.kind === 'signup' ? 'Request for access' : 'Request for another parish'} · {when(r.created_at)}</strong>
+        <strong>{r.kind === 'more_parishes' ? 'Request for another parish' : 'Request for access'} · {when(r.created_at)}</strong>
         <span className={`pill ${status.tone}`}>{status.label}</span>
       </div>
       <ul style={{ margin: 0 }}>{asked.map((a) => <li key={a}>{a}</li>)}</ul>

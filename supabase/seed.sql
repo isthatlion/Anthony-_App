@@ -11,7 +11,8 @@
 -- After `supabase db reset`, run `npm run occurrences` (db:reset does both).
 
 insert into diocese (slug, name, timezone, directory_url)
-values ('toronto', 'Archdiocese of Toronto', 'America/Toronto', 'https://www.archtoronto.org');
+values ('toronto', 'Archdiocese of Toronto', 'America/Toronto', 'https://www.archtoronto.org')
+on conflict (slug) do update set directory_url = excluded.directory_url;
 
 -- Helpers (session-local; vanish after seeding) -------------------------------
 create function pg_temp.parish(

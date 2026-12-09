@@ -2,8 +2,10 @@ import { ACTIVITY_KINDS, checkEventForm, checkGroupForm, describeEventWhen, desc
 import { deviceLocalDate, formatDate, languageName } from '@parish/shared/display';
 import { DAYS, DAY_NAMES, ORDINAL_NAMES, durationBetween, endTime, patternToRrule, rruleToPattern, type Day, type Ordinal, type Pattern } from '@parish/shared/schedule-form';
 import { useCallback, useEffect, useState } from 'react';
-import { must, supabase, type EventRow, type GroupRow } from '../lib/db';
+import { must, pinEwkt, supabase, type ConnectionRow, type EventRow, type GroupRow } from '../lib/db';
+import { geocodeAddress } from '../lib/geocode';
 import { ConfirmButton } from './ConfirmButton';
+import { MapPicker } from './MapPicker';
 import { COMMON_LANGUAGES } from '../lib/labels';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -15,21 +17,20 @@ const blank = (s: string) => s.trim() || null;
  * dashboard. Parish managers and admins add, change, hide and remove them.
  */
 export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSaved: (message: string) => void }) {
-  const [groups, setGroups] = useState<GroupRow[] | null>(null);
-  const [events, setEvents] = useState<EventRow[]>([]);
+  const [all, setAll] = useState<GroupRow[] | null>(null);
+  const [requests, setRequests] = useState<(ConnectionRow & { parish_group: Pick<GroupRow, 'name' | 'city' | 'description' | 'website'> | null })[]>([]);
   const [editingGroup, setEditingGroup] = useState<GroupRow | 'new' | null>(null);
-  const [editingEvent, setEditingEvent] = useState<EventRow | 'new' | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [today] = useState(() => deviceLocalDate(new Date()));
 
   const load = useCallback(async () => {
     try {
-      const [g, e] = await Promise.all([
+      const [g, c] = await Promise.all([
         supabase.from('parish_group').select('*').eq('parish_id', parishId).order('name'),
-        supabase.from('parish_event').select('*').eq('parish_id', parishId).order('starts_on'),
+        supabase.from('group_parish_request').select('*, parish_group ( name, city, description, website )')
+          .eq('parish_id', parishId).eq('status', 'pending').order('created_at'),
       ]);
-      setGroups(must(g) as GroupRow[]);
-      setEvents(must(e) as EventRow[]);
+      setAll(must(g) as GroupRow[]);
+      setRequests(must(c) as typeof requests);
     } catch (err) {
       setError((err as Error).message);
     }
@@ -38,14 +39,13 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
 
   const saved = async (message: string) => {
     setEditingGroup(null);
-    setEditingEvent(null);
     await load();
     onSaved(message);
   };
 
-  if (!groups) return <section className="card"><h2>Groups & events</h2><p className="muted">{error ?? 'Loading…'}</p></section>;
-  const upcoming = events.filter((e) => eventLastDay(toWhen(e)) >= today);
-  const past = events.filter((e) => eventLastDay(toWhen(e)) < today);
+  if (!all) return <section className="card"><h2>Groups & events</h2><p className="muted">{error ?? 'Loading…'}</p></section>;
+  const groups = all.filter((g) => g.run_by === 'parish');
+  const connected = all.filter((g) => g.run_by === 'organizer');
 
   return (
     <>
@@ -62,7 +62,7 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
             initial={editingGroup === 'new' ? null : editingGroup}
             onCancel={() => setEditingGroup(null)}
             onSave={async (row) => {
-              if (editingGroup === 'new') must(await supabase.from('parish_group').insert({ ...row, parish_id: parishId }));
+              if (editingGroup === 'new') must(await supabase.from('parish_group').insert({ ...row, run_by: 'parish', parish_id: parishId }));
               else must(await supabase.from('parish_group').update(row).eq('id', editingGroup.id));
               await saved('Group saved.');
             }}
@@ -82,7 +82,7 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
             </div>
             {g.status !== 'live' && <span className="pill warn">Hidden</span>}
             <div className="row">
-              <button className="secondary" onClick={() => { setEditingEvent(null); setEditingGroup(g); }}>Edit</button>
+              <button className="secondary" onClick={() => setEditingGroup(g)}>Edit</button>
               <ConfirmButton
                 label="Remove"
                 question={`Remove “${g.name}”? Its events stay, without the link to the group.`}
@@ -96,22 +96,146 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
         ))}
       </section>
 
+      {(requests.length > 0 || connected.length > 0) && (
+        <section className="card" id="independent-groups">
+          <h2>Independent groups</h2>
+          <p className="muted small" style={{ margin: 0 }}>
+            Catholic groups run by their own organizers, not by the parish. Connected groups are listed on your parish’s page in the app.
+            Their organizers keep them up to date; you can disconnect one at any time.
+          </p>
+          {requests.map((c) => <ConnectionRequest key={c.id} c={c} onDone={async (m) => saved(m)} />)}
+          {connected.map((g) => (
+            <div key={g.id} className="service">
+              <div className="when">{g.name}</div>
+              <div style={{ flex: 1 }}>
+                <div className="small muted">{kindLabel(g.kind)}{g.city ? ` · ${g.city}` : ''} · Connected</div>
+              </div>
+              {g.status !== 'live' && <span className="pill warn">Hidden by organizer</span>}
+              <ConfirmButton
+                label="Disconnect"
+                question={`Disconnect “${g.name}”? It will no longer show on your parish’s page. Its organizers keep running it.`}
+                onConfirm={async () => {
+                  must(await supabase.rpc('disconnect_group', { p_group_id: g.id }));
+                  await saved('Group disconnected.');
+                }}
+              />
+            </div>
+          ))}
+        </section>
+      )}
+
+      <EventsSection parishId={parishId} groups={groups} onSaved={onSaved} />
+    </>
+  );
+}
+
+/** At the top of the parish page: independent groups waiting for the parish's answer. */
+export function ConnectionNotice({ parishId }: { parishId: string }) {
+  const [names, setNames] = useState<string[]>([]);
+  useEffect(() => {
+    void supabase.from('group_parish_request').select('parish_group ( name )').eq('parish_id', parishId).eq('status', 'pending')
+      .then(({ data }) => setNames(((data ?? []) as unknown as { parish_group: { name: string } | null }[]).map((r) => r.parish_group?.name ?? 'A group')));
+  }, [parishId]);
+  if (names.length === 0) return null;
+  return (
+    <div className="banner warn" role="status">
+      {names.length === 1 ? `${names[0]} asks` : `${names.length} groups ask`} to be listed on your parish’s page.{' '}
+      <a href="#independent-groups">Review</a>
+    </div>
+  );
+}
+
+/** An organizer asking the parish to list their group. The parish accepts or declines. */
+function ConnectionRequest({ c, onDone }: {
+  c: ConnectionRow & { parish_group: Pick<GroupRow, 'name' | 'city' | 'description' | 'website'> | null }; onDone: (message: string) => Promise<void>;
+}) {
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const g = c.parish_group;
+  const answer = async (accept: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      must(await supabase.rpc('decide_group_connection', { p_request_id: c.id, p_accept: accept, p_note: note || null }));
+      await onDone(accept ? 'Group connected. It now shows on your parish’s page.' : 'Request declined.');
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="panel" style={{ gap: 8 }}>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <strong>{g?.name ?? 'A group (currently hidden)'}{g?.city ? `, ${g.city}` : ''}</strong>
+        <span className="pill accent">Asks to connect</span>
+      </div>
+      {g?.description && <p className="small" style={{ margin: 0 }}>{g.description}</p>}
+      {g?.website && <a className="small" href={g.website} target="_blank" rel="noreferrer">{g.website} ↗</a>}
+      {c.message && <blockquote className="report" style={{ margin: 0 }}>“{c.message}”</blockquote>}
+      <label className="field">Note to the organizer <span className="hint">Optional</span>
+        <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
+      </label>
+      {error && <div className="banner error">{error}</div>}
+      <div className="row">
+        <button disabled={busy} onClick={() => void answer(true)}>Connect to our parish</button>
+        <button className="secondary" disabled={busy} onClick={() => void answer(false)}>Decline</button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Events: a parish's (parishId), or an organizer group's (groupId). An organizer's events
+ * belong to their group and may be held somewhere other than the group's usual place.
+ */
+export function EventsSection({ parishId, groupId, groups, onSaved }: {
+  parishId?: string; groupId?: string; groups: GroupRow[]; onSaved: (message: string) => void;
+}) {
+  const [events, setEvents] = useState<EventRow[] | null>(null);
+  const [editingEvent, setEditingEvent] = useState<EventRow | 'new' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [today] = useState(() => deviceLocalDate(new Date()));
+
+  const load = useCallback(async () => {
+    try {
+      const q = supabase.from('parish_event').select('*').order('starts_on');
+      setEvents(must(await (parishId ? q.eq('parish_id', parishId) : q.eq('group_id', groupId!).is('parish_id', null))) as EventRow[]);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }, [parishId, groupId]);
+  useEffect(() => void load(), [load]);
+
+  const saved = async (message: string) => {
+    setEditingEvent(null);
+    await load();
+    onSaved(message);
+  };
+
+  if (!events) return <section className="card"><h2>Events</h2><p className="muted">{error ?? 'Loading…'}</p></section>;
+  const upcoming = events.filter((e) => eventLastDay(toWhen(e)) >= today);
+  const past = events.filter((e) => eventLastDay(toWhen(e)) < today);
+  const owner = parishId ? { parish_id: parishId } : { parish_id: null, group_id: groupId! };
+
+  return (
       <section className="card">
         <div className="card-head">
           <div>
             <h2>Events</h2>
-            <p className="muted small" style={{ margin: 0 }}>Things on a date: a retreat, a parish picnic, a fish fry. They disappear from the app once they’re over.</p>
+            <p className="muted small" style={{ margin: 0 }}>{parishId ? 'Things on a date: a retreat, a parish picnic, a fish fry.' : 'Things on a date: a talk, a retreat, a night of prayer.'} They disappear from the app once they’re over.</p>
           </div>
           {!editingEvent && <button onClick={() => setEditingEvent('new')}>+ Add an event</button>}
         </div>
         {editingEvent && (
           <EventForm
             initial={editingEvent === 'new' ? null : editingEvent}
-            groups={groups}
+            groups={parishId ? groups : []}
+            independent={!parishId}
             today={today}
             onCancel={() => setEditingEvent(null)}
             onSave={async (row) => {
-              if (editingEvent === 'new') must(await supabase.from('parish_event').insert({ ...row, parish_id: parishId }));
+              if (editingEvent === 'new') must(await supabase.from('parish_event').insert({ ...row, ...owner }));
               else must(await supabase.from('parish_event').update(row).eq('id', editingEvent.id));
               await saved('Event saved.');
             }}
@@ -125,13 +249,13 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
               <div>{e.title}</div>
               <div className="small muted">
                 {kindLabel(e.kind)}
-                {e.group_id ? ` · ${groups.find((g) => g.id === e.group_id)?.name ?? ''}` : ''}
+                {parishId && e.group_id ? ` · ${groups.find((g) => g.id === e.group_id)?.name ?? ''}` : ''}
                 {e.location_name ? ` · ${e.location_name}` : ''}
               </div>
             </div>
             {e.status !== 'live' && <span className="pill warn">Hidden</span>}
             <div className="row">
-              <button className="secondary" onClick={() => { setEditingGroup(null); setEditingEvent(e); }}>Edit</button>
+              <button className="secondary" onClick={() => setEditingEvent(e)}>Edit</button>
               <ConfirmButton
                 label="Remove"
                 question={`Remove “${e.title}”?`}
@@ -145,7 +269,6 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
         ))}
         {past.length > 0 && <p className="small muted">{past.length} past {past.length === 1 ? 'event' : 'events'} kept for records.</p>}
       </section>
-    </>
   );
 }
 
@@ -212,14 +335,84 @@ function Place({ locationName, setLocationName, address, setAddress }: {
   );
 }
 
+type Pin = { lat: number; lng: number } | null;
+
+/**
+ * A place of its own, for independent groups and their events: the name of the place, the
+ * street address and city, and a map pin (found from the address, then dragged into place).
+ * `required`: groups must have one; an event only when it's held somewhere other than usual.
+ */
+function OwnPlace({ required, locationName, setLocationName, address, setAddress, city, setCity, pin, setPin }: {
+  required: boolean;
+  locationName: string; setLocationName: (s: string) => void;
+  address: string; setAddress: (s: string) => void;
+  city: string; setCity: (s: string) => void;
+  pin: Pin; setPin: (p: Pin) => void;
+}) {
+  const [finding, setFinding] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const find = async () => {
+    setFinding(true);
+    setNote(null);
+    try {
+      const [hit] = await geocodeAddress([address, city].filter((x) => x.trim()).join(', '));
+      if (hit) setPin({ lat: hit.lat, lng: hit.lng });
+      else setNote('We couldn’t find that address. Check it, or try just the street and city.');
+    } catch (e) {
+      setNote((e as Error).message);
+    } finally {
+      setFinding(false);
+    }
+  };
+  return (
+    <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
+      <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>
+        Where {required ? '' : <span className="hint">Leave the address empty if it’s at the group’s usual place.</span>}
+      </legend>
+      <label className="field">Name of the place <span className="hint">Optional. e.g. “Second Cup on Main St”, “St. Mary’s parish hall”</span>
+        <input value={locationName} onChange={(e) => setLocationName(e.target.value)} maxLength={200} />
+      </label>
+      <div className="grid2">
+        <label className="field">Street address {required && <span className="hint">Required</span>}
+          <input value={address} onChange={(e) => { setAddress(e.target.value); setPin(null); }} required={required} maxLength={300} />
+        </label>
+        <label className="field">City {required && <span className="hint">Required</span>}
+          <input value={city} onChange={(e) => { setCity(e.target.value); setPin(null); }} required={required || !!address.trim()} maxLength={100} />
+        </label>
+      </div>
+      {(address.trim() || required) && (
+        <div className="stack">
+          <div className="row">
+            <button type="button" className="secondary" disabled={finding || !address.trim() || !city.trim()} onClick={() => void find()}>
+              {finding ? 'Finding…' : pin ? 'Find the address again' : 'Find on the map'}
+            </button>
+            <span className="small muted">{pin ? 'Drag the pin, or click the map, to put it exactly on the place.' : 'Needed so people nearby can find it.'}</span>
+          </div>
+          {note && <div className="banner warn">{note}</div>}
+          {pin && <MapPicker lat={pin.lat} lng={pin.lng} onChange={(lat, lng) => setPin({ lat, lng })} />}
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+const startPin = (row: { lat?: number | null; lng?: number | null } | null): Pin =>
+  row?.lat != null && row?.lng != null ? { lat: row.lat, lng: row.lng } : null;
+
 function Problems({ list }: { list: string[] }) {
   return list.length ? <div className="banner error" role="alert">{list.map((p) => <div key={p}>{p}</div>)}</div> : null;
 }
 
-type GroupSave = Omit<GroupRow, 'id' | 'parish_id' | 'last_verified_at'>;
+export type GroupSave = Omit<GroupRow, 'id' | 'parish_id' | 'run_by' | 'last_verified_at' | 'lat' | 'lng'>;
 
-function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; onSave: (row: GroupSave) => Promise<void>; onCancel: () => void }) {
-  const [name, setName] = useState(initial?.name ?? '');
+/** Add or edit a group. `independent`: an organizer's group, with its own address and map pin. */
+export function GroupForm({ initial, draft, independent = false, onSave, onCancel }: {
+  initial: GroupRow | null;
+  /** A new group's starting values (e.g. from an organizer's sign-up). */
+  draft?: Partial<GroupRow> | null;
+  independent?: boolean; onSave: (row: GroupSave) => Promise<void>; onCancel: () => void;
+}) {
+  const [name, setName] = useState(initial?.name ?? draft?.name ?? '');
   const [kind, setKind] = useState<ActivityKind>(initial?.kind ?? 'other');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [pattern, setPattern] = useState<Pattern>(initial ? rruleToPattern(initial.rrule) : { kind: 'weekly', days: ['TU'], months: [] });
@@ -229,8 +422,10 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
   const [language, setLanguage] = useState(initial?.language ?? '');
   const [locationName, setLocationName] = useState(initial?.location_name ?? '');
   const [address, setAddress] = useState(initial?.address ?? '');
+  const [city, setCity] = useState(initial?.city ?? draft?.city ?? '');
+  const [pin, setPin] = useState<Pin>(startPin(initial));
   const [hidden, setHidden] = useState(!!initial && initial.status !== 'live');
-  const contact = useContact(initial);
+  const contact = useContact(initial ?? (draft?.website ? { contact_name: null, contact_email: null, contact_phone: null, website: draft.website } : null));
   const [joinUrl, setJoinUrl] = useState(initial?.join_url ?? '');
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -246,6 +441,10 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
       onSubmit={async (e) => {
         e.preventDefault();
         const list = checkGroupForm({ name, pattern, startLocal: start, durationMin: duration, scheduleNote: note, contactEmail: contact.email, website: contact.website, joinUrl });
+        if (independent) {
+          if (!address.trim() || !city.trim()) list.push('Enter the street address and city where the group meets.');
+          else if (!pin) list.push('Press “Find on the map” so people nearby can find the group.');
+        }
         setProblems(list);
         if (list.length) return;
         setBusy(true);
@@ -256,6 +455,7 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
             rrule: patternToRrule(pattern), start_local: timed ? start : null, duration_min: timed ? duration : 90,
             schedule_note: blank(note), language: language || null,
             location_name: blank(locationName), address: blank(address), ...contact.row, join_url: blank(joinUrl),
+            ...(independent ? { city: blank(city), location: pin ? pinEwkt(pin.lat, pin.lng) : null } : { city: null }),
             status: hidden ? 'retired' : 'live',
           });
         } catch (err) {
@@ -266,7 +466,7 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
       }}
     >
       <h3>{initial ? `Edit ${initial.name}` : 'Add a group'}</h3>
-      <label className="field">Name <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Knights of Columbus Council 1234" required /></label>
+      <label className="field">Name <input value={name} onChange={(e) => setName(e.target.value)} placeholder={independent ? 'e.g. Theology on Tap Midtown' : 'e.g. Knights of Columbus Council 1234'} required /></label>
       <KindAndLanguage kind={kind} setKind={setKind} language={language} setLanguage={setLanguage} />
       <label className="field">What it is <span className="hint">Optional. A sentence or two for newcomers: who it’s for, what happens.</span>
         <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
@@ -340,10 +540,12 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
       </label>
 
-      <Place locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} />
+      {independent
+        ? <OwnPlace required locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} city={city} setCity={setCity} pin={pin} setPin={setPin} />
+        : <Place locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} />}
       {contact.fields}
       <label className="field">Sign-up page
-        <span className="hint">Optional. Where people sign up to join: the group’s form or a page on the parish website. Shown as a “Join” button.</span>
+        <span className="hint">Optional. Where people sign up to join: the group’s form or a page on {independent ? 'its' : 'the parish'} website. Shown as a “Join” button.</span>
         <input type="url" value={joinUrl} onChange={(e) => setJoinUrl(e.target.value)} placeholder="https://…" />
       </label>
       <label className="check"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />Hide from the app for now</label>
@@ -356,10 +558,10 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupRow | null; on
   );
 }
 
-type EventSave = Omit<EventRow, 'id' | 'parish_id'>;
+type EventSave = Omit<EventRow, 'id' | 'parish_id' | 'group_id' | 'lat' | 'lng'> & { group_id?: string | null };
 
-function EventForm({ initial, groups, today, onSave, onCancel }: {
-  initial: EventRow | null; groups: GroupRow[]; today: string; onSave: (row: EventSave) => Promise<void>; onCancel: () => void;
+function EventForm({ initial, groups, independent, today, onSave, onCancel }: {
+  initial: EventRow | null; groups: GroupRow[]; independent: boolean; today: string; onSave: (row: EventSave) => Promise<void>; onCancel: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [kind, setKind] = useState<ActivityKind>(initial?.kind ?? 'social');
@@ -373,6 +575,8 @@ function EventForm({ initial, groups, today, onSave, onCancel }: {
   const [language, setLanguage] = useState(initial?.language ?? '');
   const [locationName, setLocationName] = useState(initial?.location_name ?? '');
   const [address, setAddress] = useState(initial?.address ?? '');
+  const [city, setCity] = useState(initial?.city ?? '');
+  const [pin, setPin] = useState<Pin>(startPin(initial));
   const [hidden, setHidden] = useState(!!initial && initial.status !== 'live');
   const contact = useContact(initial);
   const [cost, setCost] = useState<EventCost | ''>(initial?.cost ?? '');
@@ -401,16 +605,20 @@ function EventForm({ initial, groups, today, onSave, onCancel }: {
           title, startsOn, startLocal, endsOn: last, endLocal, contactEmail: contact.email, website: contact.website, today, isNew: !initial,
           cost: cost || null, costNote, rsvp, rsvpBy,
         });
+        if (independent && address.trim() && !pin) list.push('Press “Find on the map” for the event’s address, or leave the address empty if it’s at the group’s usual place.');
         setProblems(list);
         if (list.length) return;
         setBusy(true);
         try {
           await onSave({
-            title: title.trim(), kind, group_id: groupId || null, description: blank(description),
+            title: title.trim(), kind, ...(independent ? {} : { group_id: groupId || null }), description: blank(description),
             starts_on: startsOn, start_local: startLocal || null, ends_on: last || null, end_local: startLocal ? endLocal || null : null,
             language: language || null, location_name: blank(locationName), address: blank(address), ...contact.row,
             cost: cost || null, cost_note: blank(costNote), rsvp_url: blank(rsvp), rsvp_by: rsvp.trim() ? rsvpBy || null : null,
             details: blank(details),
+            ...(independent
+              ? { city: address.trim() ? blank(city) : null, location: address.trim() && pin ? pinEwkt(pin.lat, pin.lng) : null }
+              : { city: null }),
             status: hidden ? 'retired' : 'live',
           });
         } catch (err) {
@@ -445,7 +653,9 @@ function EventForm({ initial, groups, today, onSave, onCancel }: {
         <label className="field">Ends <span className="hint">Optional{multiDay ? ', on the last day' : ''}</span><input type="time" value={endLocal} onChange={(e) => setEndLocal(e.target.value)} disabled={!startLocal} /></label>
       </div>
 
-      <Place locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} />
+      {independent
+        ? <OwnPlace required={false} locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} city={city} setCity={setCity} pin={pin} setPin={setPin} />
+        : <Place locationName={locationName} setLocationName={setLocationName} address={address} setAddress={setAddress} />}
 
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>Cost</legend>

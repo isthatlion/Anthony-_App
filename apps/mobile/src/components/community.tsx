@@ -30,12 +30,32 @@ function nonEnglish(lang: string | null) {
   return lang && lang !== 'en' ? languageName(lang) : null;
 }
 
+type Item = CommunityGroup | CommunityEvent;
+
+/** The parish, or for a group not run by one, its place: "Second Cup, Toronto". */
+export function hostLine(item: Item): string {
+  return item.parish_name ?? [item.location_name, item.city].filter(Boolean).join(', ');
+}
+
+/** The whole place for calendar entries: "Parish hall, St. Paul's Basilica, 83 Power Street, Toronto". */
+export function placeText(item: Item): string {
+  const street = item.address
+    ? [item.address, item.city].filter(Boolean).join(', ')
+    : [item.parish_name, item.parish_address, item.parish_city].filter(Boolean).join(', ');
+  return [item.location_name, street].filter(Boolean).join(', ');
+}
+
+/** "At St. Paul's Basilica", or for a group not run by a parish, the town. */
+export function subtitle(item: Item): string {
+  return item.parish_name ? t.community.atParish(item.parish_name) : [item.location_name, item.city].filter(Boolean).join(', ');
+}
+
 /** "Men · St. Paul's Basilica · 1.7 km" (parish and distance left out on the parish's own page). */
-function metaLine(item: CommunityGroup | CommunityEvent, distance: (m: number) => string, showParish: boolean) {
+function metaLine(item: Item, distance: (m: number) => string, showParish: boolean) {
   return [
     kindLabel(item.kind),
     nonEnglish(item.language),
-    showParish ? item.parish_name : null,
+    showParish ? hostLine(item) || null : null,
     showParish && item.distance_m != null ? distance(item.distance_m) : null,
   ]
     .filter(Boolean)
@@ -100,14 +120,14 @@ export function PlaceCard({ item }: { item: CommunityGroup | CommunityEvent }) {
   const c = useColors();
   const elsewhere = !!item.address;
   const name = item.location_name ?? (elsewhere ? null : item.parish_name);
+  const street = elsewhere ? [item.address, item.city].filter(Boolean).join(', ') : `${item.parish_address}, ${item.parish_city}`;
+  const slug = item.parish_slug;
   return (
     <Card>
       <SectionTitle icon="location-outline" label={t.community.where} />
       {name ? <Text style={[type.body, { color: c.text, fontFamily: font.bold }]}>{name}</Text> : null}
-      <Text style={[type.body, { color: c.text }]}>
-        {elsewhere ? item.address : `${item.parish_address}, ${item.parish_city}`}
-      </Text>
-      {item.location_name && !elsewhere ? (
+      <Text style={[type.body, { color: c.text }]}>{street}</Text>
+      {item.location_name && !elsewhere && item.parish_name ? (
         <Text style={[type.small, { color: c.muted }]}>{t.community.atParish(item.parish_name)}</Text>
       ) : null}
       <View style={styles.buttons}>
@@ -116,15 +136,19 @@ export function PlaceCard({ item }: { item: CommunityGroup | CommunityEvent }) {
           icon="navigate"
           variant="secondary"
           compact
-          onPress={() => (elsewhere ? openAddress(item.address!) : openDirections(item.lat, item.lng, item.parish_name))}
+          onPress={() =>
+            elsewhere && !item.own_place ? openAddress(street) : openDirections(item.lat, item.lng, name ?? street)
+          }
         />
-        <Button
-          label={t.community.viewParish}
-          icon="business-outline"
-          variant="secondary"
-          compact
-          onPress={() => router.push({ pathname: '/parish/[slug]', params: { slug: item.parish_slug } })}
-        />
+        {slug ? (
+          <Button
+            label={t.community.viewParish}
+            icon="business-outline"
+            variant="secondary"
+            compact
+            onPress={() => router.push({ pathname: '/parish/[slug]', params: { slug } })}
+          />
+        ) : null}
       </View>
     </Card>
   );
@@ -236,7 +260,7 @@ export const KIND_ICONS: Record<ActivityKind, IconName> = {
 export function GroupTile({ group }: { group: CommunityGroup }) {
   const c = useColors();
   const { distance } = useDistance();
-  const where = [group.parish_name, group.distance_m != null ? distance(group.distance_m) : null].filter(Boolean).join(' · ');
+  const where = [hostLine(group), group.distance_m != null ? distance(group.distance_m) : null].filter(Boolean).join(' · ');
   return (
     <Pressable
       onPress={() => openGroup(group.id)}
@@ -251,7 +275,7 @@ export function GroupTile({ group }: { group: CommunityGroup }) {
       <Text style={[type.body, { color: c.text, fontFamily: font.bold }]} numberOfLines={3}>{group.name}</Text>
       <Text style={[type.small, { color: c.highlightText, fontFamily: font.bold }]} numberOfLines={1}>{kindLabel(group.kind)}</Text>
       <View style={{ flex: 1 }} />
-      <Text style={[type.small, { color: c.muted }]} numberOfLines={2}>{group.parish_name}</Text>
+      <Text style={[type.small, { color: c.muted }]} numberOfLines={2}>{hostLine(group)}</Text>
       {group.distance_m != null ? <Text style={[type.small, { color: c.muted }]}>{distance(group.distance_m)}</Text> : null}
     </Pressable>
   );
