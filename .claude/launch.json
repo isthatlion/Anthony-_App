@@ -3,15 +3,11 @@
   "configurations": [
     {
       "name": "mobile-web",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "sh",
       "runtimeArgs": [
-        "expo",
-        "start",
-        "--web",
-        "--port",
-        "8081"
+        "-c",
+        "node scripts/mobile-env.mjs && cd apps/mobile && npx expo start --web --port 8081"
       ],
-      "cwd": "apps/mobile",
       "port": 8081
     },
     {
@@ -30,15 +26,12 @@
     },
     {
       "name": "admin",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "vite",
-        "--port",
-        "5173",
-        "--strictPort"
+        "run",
+        "admin"
       ],
-      "cwd": "apps/admin",
-      "port": 5173
+      "port": 5180
     }
   ]
 }
