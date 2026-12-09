@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import type { Pattern } from './schedule-form';
+import { checkEventForm, checkGroupForm, describeEventWhen, describeMeeting, eventLastDay, kindLabel } from './community';
+
+describe('describeMeeting', () => {
+  it('reads weekly meetings with their time', () => {
+    expect(describeMeeting({ rrule: 'FREQ=WEEKLY;BYDAY=TU', startLocal: '19:00:00', durationMin: 90, scheduleNote: null }))
+      .toBe('Every Tuesday · 7:00–8:30 PM');
+    expect(describeMeeting({ rrule: 'FREQ=WEEKLY;BYDAY=WE,MO', startLocal: '10:00', durationMin: 60, scheduleNote: null }))
+      .toBe('Every Mon & Wed · 10:00–11:00 AM');
+  });
+  it('reads monthly meetings, a season and a note', () => {
+    expect(describeMeeting({ rrule: 'FREQ=MONTHLY;BYDAY=2TU', startLocal: '19:30', durationMin: 90, scheduleNote: 'Council 1234' }))
+      .toBe('Second Tuesday of the month · 7:30–9:00 PM · Council 1234');
+    expect(describeMeeting({ rrule: 'FREQ=WEEKLY;BYDAY=TH;BYMONTH=1,2,3,4,5,6,9,10,11,12', startLocal: '19:00', durationMin: 120, scheduleNote: null }))
+      .toBe('Every Thursday · Sep–Jun · 7:00–9:00 PM');
+  });
+  it('falls back to the note when there are no fixed days', () => {
+    expect(describeMeeting({ rrule: null, startLocal: null, durationMin: 90, scheduleNote: 'As announced in the bulletin' }))
+      .toBe('As announced in the bulletin');
+    expect(describeMeeting({ rrule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=FR', startLocal: '18:00', durationMin: 60, scheduleNote: null }))
+      .toBe('Meets regularly · 6:00–7:00 PM');
+  });
+});
+
+describe('describeEventWhen', () => {
+  it('reads one-day events', () => {
+    expect(describeEventWhen({ startsOn: '2026-12-12', startLocal: '17:00', endsOn: null, endLocal: '20:00' })).toBe('Sat, Dec 12 · 5:00–8:00 PM');
+    expect(describeEventWhen({ startsOn: '2026-12-12', startLocal: '17:00', endsOn: null, endLocal: null })).toBe('Sat, Dec 12 · 5:00 PM');
+    expect(describeEventWhen({ startsOn: '2026-12-12', startLocal: null, endsOn: '2026-12-12', endLocal: null })).toBe('Sat, Dec 12 · All day');
+  });
+  it('reads multi-day events', () => {
+    expect(describeEventWhen({ startsOn: '2026-12-11', startLocal: null, endsOn: '2026-12-13', endLocal: null })).toBe('Fri, Dec 11 – Sun, Dec 13');
+    expect(describeEventWhen({ startsOn: '2026-12-11', startLocal: '19:00', endsOn: '2026-12-13', endLocal: '12:00' }))
+      .toBe('Fri, Dec 11, 7:00 PM – Sun, Dec 13, 12:00 PM');
+    expect(eventLastDay({ startsOn: '2026-12-11', startLocal: null, endsOn: '2026-12-13', endLocal: null })).toBe('2026-12-13');
+  });
+});
+
+describe('form checks', () => {
+  const group = { name: 'Bible study', pattern: { kind: 'weekly', days: ['TU'], months: [] } as Pattern, startLocal: '19:00', durationMin: 90, scheduleNote: '', contactEmail: '', website: '' };
+  it('accepts a complete group', () => expect(checkGroupForm(group)).toEqual([]));
+  it('explains what a group is missing', () => {
+    expect(checkGroupForm({ ...group, name: ' ', pattern: { kind: 'none' }, website: 'example.org', contactEmail: 'nope' })).toEqual([
+      'Give the group a name.',
+      'Without regular meeting days, add a note such as "Meets as announced in the bulletin".',
+      'Check the email address.',
+      'Enter the full web address, starting with https://',
+    ]);
+    expect(checkGroupForm({ ...group, pattern: { kind: 'weekly', days: [], months: [] }, startLocal: '' })).toEqual(['Choose at least one day.', 'Enter a start time.']);
+  });
+  const event = { title: 'Fish fry', startsOn: '2026-12-12', startLocal: '17:00', endsOn: '', endLocal: '20:00', contactEmail: '', website: '', today: '2026-12-09', isNew: true };
+  it('accepts a complete event', () => expect(checkEventForm(event)).toEqual([]));
+  it('explains what an event gets wrong', () => {
+    expect(checkEventForm({ ...event, startsOn: '2026-12-01' })).toEqual(['That date has already passed.']);
+    expect(checkEventForm({ ...event, startsOn: '2026-12-01', isNew: false })).toEqual([]);
+    expect(checkEventForm({ ...event, endLocal: '16:00' })).toEqual(['The end time must be after the start time.']);
+    expect(checkEventForm({ ...event, endsOn: '2026-12-11' })).toEqual(['The last day must be on or after the first day.']);
+    expect(checkEventForm({ ...event, startLocal: '' })).toEqual(['Add a start time, or leave the end time empty.']);
+  });
+  it('labels kinds', () => expect(kindLabel('young_adults')).toBe('Young adults'));
+});

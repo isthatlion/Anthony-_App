@@ -93,6 +93,33 @@ export const en = {
       `${relation === 'after' ? 'After' : 'Before'} the ${massTime} Mass · approximate time`,
   },
 
+  /** Parish groups (Knights of Columbus, Bible study…) and events (a retreat, a fish fry). */
+  community: {
+    kind: {
+      young_adults: 'Young adults',
+      youth: 'Youth',
+      bible_study: 'Bible study',
+      mens: 'Men',
+      womens: 'Women',
+      families: 'Families & children',
+      seniors: 'Seniors',
+      prayer: 'Prayer',
+      sacramental_prep: 'Sacrament preparation',
+      music: 'Music & choir',
+      outreach: 'Outreach & volunteering',
+      social: 'Social',
+      other: 'Other',
+    } as Record<string, string>,
+    /** "Every Tuesday", "Every Mon & Wed". */
+    every: (days: string) => `Every ${days}`,
+    /** "Second Tuesday of the month". */
+    monthly: (ordinal: string, day: string) => `${ordinal} ${day} of the month`,
+    regularly: 'Meets regularly',
+    allDay: 'All day',
+    /** Date range: "Fri, Dec 12 – Sun, Dec 14". */
+    range: (from: string, to: string) => `${from} – ${to}`,
+  },
+
   /** Lines in the "Times changed at…" card. */
   changes: {
     changed: (key: string, before: string | null, after: string | null) => `${key}: was ${before}, now ${after}`,
