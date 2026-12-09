@@ -10,10 +10,9 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readSchedule, type ReadItem, type ReadResult } from '@parish/reader';
-import { SCANNED_CHARS_PER_PAGE } from '@parish/reader/pdf';
-import { readBulletinText } from './ocr.js';
+
 import { connect } from '../db.js';
-import { CORPUS, readIndex } from './corpus.js';
+import { bulletinText, CORPUS, dropPdf, readIndex } from './corpus.js';
 
 const REPORTS = join(import.meta.dirname, '../../../../reports');
 const DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
@@ -107,15 +106,16 @@ async function main() {
   const rows: { slug: string; name: string; verdict: Verdict; how: string; pictures: boolean; mass: ReturnType<typeof overlap>; other: ReturnType<typeof overlap>; result: ReadResult }[] = [];
   const unreadCount = new Map<string, number>();
   const sure = { total: 0, agree: 0 };
+  let dropped = 0;
 
   for (const e of index) {
     let pdf;
     try {
-      pdf = await readBulletinText(new Uint8Array(await readFile(join(CORPUS, e.file))),
-        (pages) => readSchedule(pages, { parishName: e.name, city: cityOf.get(e.parishId), towns }).items.length);
+      pdf = await bulletinText(e, (pages) => readSchedule(pages, { parishName: e.name, city: cityOf.get(e.parishId), towns }).items.length);
     } catch {
       continue;
     }
+    if (!pdf) continue;
     const result = readSchedule(pdf.pages, { parishName: e.name, city: cityOf.get(e.parishId), towns });
     for (const u of result.unread) unreadCount.set(u.text.trim(), (unreadCount.get(u.text.trim()) ?? 0) + 1);
     const stored = storedKeys(byParish.get(e.parishId) ?? []);
@@ -131,7 +131,7 @@ async function main() {
     // Other services only where the answer key has them, and only what the schedule says.
     const other = overlap(storedOther, new Set([...fromSchedule].filter((k) => !k.startsWith('MASS ') && storedOther.size)));
     let verdict: Verdict;
-    if (pdf.charsPerPage < SCANNED_CHARS_PER_PAGE) verdict = 'scanned';
+    if (!pdf.pages.some((lines) => lines.length)) verdict = 'scanned';
     else if (!storedMass.size) verdict = 'no-answer-key';
     else if (!mass.missed.length && !mass.extra.length) verdict = 'correct';
     else if (mass.found.length) verdict = 'partly';
@@ -142,8 +142,10 @@ async function main() {
       sure.total += sureKeys.size;
       sure.agree += [...sureKeys].filter((k) => storedMass.has(k)).length;
     }
-    const how = (useIntentions ? (readMass.size ? 'intentions' : 'nothing') : 'schedule') + ('ocr' in pdf ? ', read from pictures' : '');
-    rows.push({ slug: e.slug, name: e.name, verdict, how, mass, other, result, pictures: 'ocr' in pdf });
+    const how = (useIntentions ? (readMass.size ? 'intentions' : 'nothing') : 'schedule') + (pdf.ocr ? ', read from pictures' : '');
+    rows.push({ slug: e.slug, name: e.name, verdict, how, mass, other, result, pictures: pdf.ocr });
+    // Checked against the times on file: the PDF itself is no longer needed, only its text.
+    if (!only && (await dropPdf(e))) dropped++;
   }
 
   if (only) {
@@ -217,6 +219,7 @@ async function main() {
   await writeFile(file, lines.join('\n') + '\n');
   console.log(lines.slice(0, 18).join('\n'));
   console.log(`\nFull report: ${file}`);
+  if (dropped) console.log(`${dropped} bulletin PDFs deleted after checking (their text is kept).`);
   await sql.end();
 }
 

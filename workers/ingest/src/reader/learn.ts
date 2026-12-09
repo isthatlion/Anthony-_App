@@ -9,7 +9,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readPdf, SCANNED_CHARS_PER_PAGE } from '@parish/reader/pdf';
 import { connect } from '../db.js';
-import { CORPUS, readIndex } from './corpus.js';
+import { bulletinText, CORPUS, readIndex } from './corpus.js';
+import { existsSync } from 'node:fs';
+import { readSchedule } from '@parish/reader';
 import { rememberReading } from './memory.js';
 import { regenerateParish } from '../occurrences.js';
 
@@ -33,13 +35,17 @@ for (const e of await readIndex()) {
   const [b] = await sql<{ id: number; bulletin_date: string | null }[]>`
     select id, bulletin_date::text from bulletin where parish_id = ${parish.id} and url = ${e.url}
     order by fetched_at desc limit 1`;
+  // The PDF when still kept (for page pictures on the review page), else the kept text.
+  const kept = existsSync(join(CORPUS, e.file));
+  const bytes = kept ? new Uint8Array(await readFile(join(CORPUS, e.file))) : null;
   let pages: string[][] | null = null;
   let boxes = null;
-  const bytes = new Uint8Array(await readFile(join(CORPUS, e.file)));
   try {
-    const pdf = await readPdf(bytes.slice());
-    pages = pdf.charsPerPage >= SCANNED_CHARS_PER_PAGE ? pdf.pages : null;
-    boxes = pdf.boxes;
+    if (bytes && !(await readPdf(bytes.slice()).then((p) => p.charsPerPage < SCANNED_CHARS_PER_PAGE))) {
+      const pdf = await readPdf(bytes.slice());
+      pages = pdf.pages;
+      boxes = pdf.boxes;
+    } else pages = (await bulletinText(e, (p) => readSchedule(p, { parishName: e.name }).items.length))?.pages ?? null;
   } catch {
     pages = null;
   }
