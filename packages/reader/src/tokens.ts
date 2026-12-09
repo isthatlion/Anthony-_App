@@ -19,6 +19,8 @@ export function normalize(line: string): string {
     .replace(/\b([ap])\.\s?m\.?/g, '$1m')
     .replace(/(\d)\s*([ap])\s?m\b/g, '$1 $2m')
     .replace(/(\d)\s*h\s*(\d\d)\b/g, '$1:$2')
+    // French hours with no minutes: "à 16 h", "11h".
+    .replace(/\b(\d{1,2})\s?h\b(?!\s*\d)/g, '$1:00')
     .replace(/(\d)\s+:\s*(\d\d)\b/g, '$1:$2')
     .replace(/(\d{1,2}[:.]\d{2})\s*noon\b/g, '$1 pm')
     .replace(/\bnoon\b/g, '12:00 pm')
@@ -167,7 +169,8 @@ interface RawTime {
   mer: 'am' | 'pm' | null;
 }
 
-const RAW_TIME = /(?<![\d:.$#/])(\d{1,2})(?:[:.](\d{2}))?(?:\s*(am|pm)\b)?(?![\d%]|:\d|\.\d|\s*(?:st|nd|rd|th)\b|\s*(?:min|minutes|hours?|years?|people|%)\b)/g;
+// An ordinal ("21st") is checked right after the number, so "9:00 am St. Louis" keeps its "am".
+const RAW_TIME = /(?<![\d:.$#/])(\d{1,2})(?:[:.](\d{2}))?(?!\s*(?:st|nd|rd|th)\b)(?:\s*(am|pm)\b)?(?![\d%]|:\d|\.\d|\s*(?:min|minutes|hours?|years?|people|%)\b)/g;
 
 function rawTimes(s: string): RawTime[] {
   const out: RawTime[] = [];
