@@ -102,7 +102,7 @@ export function GroupEdit() {
 
   return (
     <>
-      <p className="small" style={{ margin: 0 }}><Link to={isAdmin ? '/groups' : '/'}>‹ {isAdmin ? 'Independent groups' : 'Your groups'}</Link></p>
+      <p className="small" style={{ margin: 0 }}><Link to={isAdmin ? '/groups' : '/'}>‹ {isAdmin ? 'Groups with organizers' : 'Your groups'}</Link></p>
       <h1>{group.name}</h1>
       {message && <div className="banner ok" role="status">{message}</div>}
 
@@ -229,8 +229,8 @@ function ParishConnection({ group, onChange }: { group: GroupRow; onChange: (mes
       ) : (
         <>
           <p style={{ margin: 0 }}>
-            Optional. If your group has a home parish, or meets at one, ask it to list your group on its page in the app.
-            The parish decides; you keep running the group either way.
+            Optional. If your group belongs to a parish, or meets at one, ask it to list your group on its page in the app.
+            The parish decides; you keep managing the group yourself either way.
           </p>
           {last?.status === 'declined' && (
             <div className="banner warn">
@@ -267,9 +267,9 @@ export function IndependentGroups() {
   if (!rows) return <p className="muted">Loading…</p>;
   return (
     <>
-      <h1>Independent groups</h1>
+      <h1>Groups with their own organizers</h1>
       <p className="muted" style={{ margin: 0 }}>
-        Catholic groups run by organizer accounts rather than a parish. Organizers sign up at /signup and are approved on the Requests page.
+        Catholic groups managed by their own organizer accounts (part of a parish or independent). Organizers sign up at /signup and are approved on the Requests page.
       </p>
       <section className="card">
         {rows.length === 0 && <p className="muted">None yet.</p>}

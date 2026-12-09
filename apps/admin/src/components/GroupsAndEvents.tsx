@@ -98,9 +98,9 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
 
       {(requests.length > 0 || connected.length > 0) && (
         <section className="card" id="independent-groups">
-          <h2>Independent groups</h2>
+          <h2>Groups with their own organizers</h2>
           <p className="muted small" style={{ margin: 0 }}>
-            Catholic groups run by their own organizers, not by the parish. Connected groups are listed on your parish’s page in the app.
+            Catholic groups whose organizers manage them on Anthony themselves. Connected groups are listed on your parish’s page in the app.
             Their organizers keep them up to date; you can disconnect one at any time.
           </p>
           {requests.map((c) => <ConnectionRequest key={c.id} c={c} onDone={async (m) => saved(m)} />)}

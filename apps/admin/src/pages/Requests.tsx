@@ -196,7 +196,7 @@ function AccessRequestCard({ r, data, onDone }: { r: AccessRequestRow; data: Dat
           <div className="small"><a href={`mailto:${account.email}`}>{account.email}</a>{account.phone ? ` · ${account.phone}` : ''}</div>
         </div>
         <div className="row" style={{ gap: 6 }}>
-          <span className="pill">{r.kind === 'signup' ? 'New sign-up' : r.kind === 'organizer' ? 'New sign-up: independent group' : 'Existing manager: more parishes'}</span>
+          <span className="pill">{r.kind === 'signup' ? 'New sign-up' : r.kind === 'organizer' ? 'New sign-up: Catholic group organizer' : 'Existing manager: more parishes'}</span>
           {r.status === 'needs_info' && <span className="pill accent">Waiting for their answer</span>}
           {decided && <span className={`pill ${r.status === 'approved' ? 'ok' : 'bad'}`}>{r.status === 'approved' ? 'Approved' : r.status === 'rejected' ? 'Rejected' : 'Withdrawn'}</span>}
           {!decided && <span className={`pill ${overdue ? 'warn' : ''}`}>{age === 0 ? 'Today' : `Waiting ${age} day${age === 1 ? '' : 's'}`}</span>}

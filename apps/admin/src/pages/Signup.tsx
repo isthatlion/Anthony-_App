@@ -9,7 +9,7 @@ import { Logo } from '../components/Logo';
 const MIN_PASSWORD = 10;
 
 /**
- * Parish staff, or organizers of Catholic groups that aren't run by a parish, ask for access
+ * Parish staff, or organizers of Catholic groups (part of a parish or independent), ask for access
  * (/signup; /signup?as=organizer opens the organizer form). The answers travel with the sign-up; the database
  * turns them into a request, which reaches our team only after the email is confirmed.
  */
@@ -109,12 +109,12 @@ export function Signup() {
       <h1>{organizer ? 'List your Catholic group' : 'Keep your parish’s times up to date'}</h1>
       <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>I’m signing up for</legend>
-        <label className="check"><input type="radio" checked={!organizer} onChange={() => setWho('parish')} />A parish: I’m on its staff or a volunteer there</label>
-        <label className="check"><input type="radio" checked={organizer} onChange={() => setWho('organizer')} />A Catholic group I organize that isn’t run by a parish (a young adults group, a book club, a prayer group)</label>
+        <label className="check"><input type="radio" checked={!organizer} onChange={() => setWho('parish')} />A parish’s Mass and confession times: I’m on its staff or a volunteer there</label>
+        <label className="check"><input type="radio" checked={organizer} onChange={() => setWho('organizer')} />A Catholic group I organize, part of a parish or independent (a young adults group, the Knights, a Bible study, a prayer group)</label>
       </fieldset>
       <p style={{ margin: 0 }}>
         {organizer
-          ? 'Organizers can list their group, when and where it meets, and its events on Anthony. Tell us about yourself and the group; we’ll check it, then give you access. Your group can also ask a parish to show it on the parish’s page.'
+          ? 'Group organizers manage their own group on Anthony: when and where it meets, how to join, and its events. This is separate from the parish’s own account, so you can keep your group up to date yourself. If your group belongs to a parish, you can connect it so it also shows on the parish’s page. Tell us about yourself and the group; we’ll check it, then give you access.'
           : 'Parish staff and volunteers can update Mass, confession and other times on Anthony. Tell us who you are and which parish; we’ll check with the parish, then give you access.'}
       </p>
 
@@ -152,7 +152,7 @@ export function Signup() {
             <input type="url" value={groupWebsite} onChange={(e) => setGroupWebsite(e.target.value)} placeholder="https://…" maxLength={300} />
           </label>
           <label className="field">About the group and your role
-            <span className="hint">Who it’s for, how long it’s been running, and anyone who can vouch for it (a priest, a parish).</span>
+            <span className="hint">Who it’s for, which parish it belongs to (if any), how long it’s been running, and someone who can vouch for it (a priest, the parish office).</span>
             <textarea rows={4} value={about} onChange={(e) => setAbout(e.target.value)} maxLength={2000} required />
           </label>
         </>

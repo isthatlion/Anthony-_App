@@ -27,7 +27,7 @@ export function Login() {
       }}
     >
       <h1 className="login-logo"><Logo layout="stacked" height={96} /></h1>
-      <p className="muted" style={{ margin: 0 }}>Sign in to update your parish’s times, or to run Anthony.</p>
+      <p className="muted" style={{ margin: 0 }}>Sign in to update your parish’s times, manage your Catholic group, or run Anthony.</p>
       <label className="field">
         Email
         <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -39,9 +39,15 @@ export function Login() {
       <Captcha ref={captcha} onToken={setToken} onError={setError} />
       {error ? <div className="banner error" role="alert">{error}</div> : null}
       <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      <p className="small" style={{ margin: 0 }}>
-        Work at a parish? <Link to="/signup">Ask for access to keep its times up to date</Link>.
-      </p>
+      <div className="stack" style={{ gap: 4 }}>
+        <span className="small" style={{ fontWeight: 600 }}>New to Anthony?</span>
+        <p className="small" style={{ margin: 0 }}>
+          Work at a parish? <Link to="/signup">Ask for access to keep its times up to date</Link>.
+        </p>
+        <p className="small" style={{ margin: 0 }}>
+          Run a Catholic group, at a parish or on its own? <Link to="/signup?as=organizer">Sign up to list your group and its events</Link>.
+        </p>
+      </div>
     </form>
   );
 }
