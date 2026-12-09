@@ -14,3 +14,6 @@ reports/
 
 # Local practice bulletins for the reader (third-party documents; never committed)
 corpus/
+
+# The text-recognition tool, built on this Mac from tools/ocr/ocr.swift
+tools/ocr/.build/

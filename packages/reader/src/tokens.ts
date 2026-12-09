@@ -90,7 +90,7 @@ export function findDays(s: string): DaySpan[] {
   const re = new RegExp(
     `(?<![a-zà-ÿ])(?:(first|1st|second|2nd|third|3rd|fourth|4th|last)\\s+(${day})` + // monthly
       `|(${day})\\s*(?:-|to|through|thru|until|au|à|a|al|do)\\s*(${day})` + // range
-      `|(${day}(?:\\s*(?:,|&|and|/|\\+)\\s*${day})*)(\\s+vigil)?` + // one or a list
+      `|(${day}(?:\\s*(?:,|&|and|/|\\+|\\s(?:et|e|y|i|und|oraz))\\s*${day})*)(\\s+vigil)?` + // one or a list ("Segunda, Quinta e Sexta-feira")
       `|(weekdays?|daily|every day|week ?ends?)|(vigil|vigile du samedi|vigile))(?![a-zà-ÿ])`,
     'g',
   );
@@ -100,7 +100,7 @@ export function findDays(s: string): DaySpan[] {
     if (m[1]) out.push({ start, end, days: [dayOf(m[2]!)!], monthly: `${ORDINALS[m[1]]}${dayOf(m[2]!)}` });
     else if (m[3]) out.push({ start, end, days: range(dayOf(m[3])!, dayOf(m[4]!)!) });
     else if (m[5]) {
-      const days = m[5].split(/\s*(?:,|&|and|\/|\+)\s*/).map(dayOf).filter((d): d is Day => !!d);
+      const days = m[5].split(/\s*(?:,|&|\band\b|\/|\+|\s(?:et|e|y|i|und|oraz)\s)\s*/).map(dayOf).filter((d): d is Day => !!d);
       // "Sunday vigil" is the Saturday-evening Mass.
       if (m[6] && days.length === 1 && days[0] === 'SU') out.push({ start, end, days: ['SA'], vigil: true });
       else out.push({ start, end, days, vigil: !!m[6] || undefined });

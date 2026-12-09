@@ -160,4 +160,18 @@ describe('lessons from real bulletins', () => {
     expect(keys(['WEEKDAY MASSES: 12:10 p.m. (except Wed.)'])).toEqual(['MASS FR 12:10', 'MASS MO 12:10', 'MASS TH 12:10', 'MASS TU 12:10']);
     expect(keys(['Messe Feriali: Mattina: Inglese: 8:00 a.m. Lunedi, Mercoledi', 'e Venerdi (9:00 a.m. Sabato)'])).toEqual(['MASS MO 08:00', 'MASS SA 09:00', 'MASS WE 08:00']);
   });
+
+  it('Portuguese: "Missa Dominical", day lists joined with "e", words like "em" and "às"', () => {
+    expect(keys(['MISSA DOMINICAL', 'Sábado:  6:00 pm Bilíngue (Inglês e Português).', 'Domingo: 10:30 am em Inglês.', '9:00 am e 12:00 pm em Português.',
+      'MISSA SEMANAL EM PORTUGUES', 'Segunda, Quinta e Sexta-feira às 9:00 am.', 'Terça e Quarta-feira às 6:00 pm.']))
+      .toEqual(['MASS FR 09:00', 'MASS MO 09:00', 'MASS SA 18:00', 'MASS SU 09:00', 'MASS SU 10:30', 'MASS SU 12:00', 'MASS TH 09:00', 'MASS TU 18:00', 'MASS WE 18:00']);
+  });
+
+  it('day names stacked over one time in a grid (read from a picture)', () => {
+    expect(keys(['MASS TIMES', 'Tuesday', 'Wednesday', '7:00 PM', 'Thursday', 'Friday', '9:00 AM', 'Saturday', '5:00 PM']))
+      .toEqual(['MASS FR 09:00', 'MASS SA 17:00', 'MASS TH 09:00', 'MASS TU 19:00', 'MASS WE 19:00']);
+    // The same grid with its heading read later (it sat higher up on the page).
+    expect(keys(['PARISH OFFICE HOURS', 'Monday to Saturday', '9:30 AM - 5:00 PM', 'Tuesday', 'Wednesday', '7:00 PM', 'MASS TIMES', 'Thursday', 'Friday', '9:00 AM']))
+      .toEqual(['MASS FR 09:00', 'MASS TH 09:00', 'MASS TU 19:00', 'MASS WE 19:00']);
+  });
 });

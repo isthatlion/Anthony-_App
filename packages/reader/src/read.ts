@@ -65,7 +65,7 @@ const TYPE_WORDS: [RegExp, Kind][] = [
   [/\b(confessions?|reconciliation|penance)\b/, 'CONFESSION'],
   [/\b(adoration|exposition|holy hour|benediction)\b/, 'ADORATION'],
   [/\b(rosary|rosaries|chapelet|rosario|ter[cç]o|r[oó][zż]aniec)\b/, 'ROSARY'],
-  [/\b(masse?s?|liturg(?:y|ies)|eucharist(?:ic celebrations?)?|holy qurbana|qurbono|msze?|misa|messa|messe)\b/, 'MASS'],
+  [/\b(masse?s?|liturg(?:y|ies)|eucharist(?:ic celebrations?)?|holy qurbana|qurbono|msze?|misa|missas?|messa|messe)\b/, 'MASS'],
 ];
 
 /** Headings of sections whose times are not services. */
@@ -90,7 +90,9 @@ const SCHEDULE_WORDS = new Set(('mass masses messe messes misa misas msza msze l
   'children childrens family youth blessed time times schedule schedules every each first second third fourth last month monthly ' +
   'week weekly no until from followed anytime any other please arrive minutes min mins english language languages ' +
   'heures heure horaire horario orario godziny solemn sung low high tridentine form ordinary extraordinary latin lord day days ' +
-  'saint st ste sts our lady').split(' '));
+  'saint st ste sts our lady ' +
+  // Portuguese, Spanish and Italian small words and language names in bilingual bulletins.
+  'em e às as das da do dos na no ao aos y en con il di alle ore bilingual bilíngue bilingue inglês ingles português portugues italiano espanol español english').split(' '));
 
 /** Activities that share schedule boxes but aren't services. */
 const NOT_SERVICE = /\b(novenas?|devotions?|community|group|groups|meetings?|class|classes|practice|bingo|food bank|bank|office|registration|bible|study|choir|rehearsal|coffee|social|dance|dancing|crafts?|knights|fraternity|alpha|band|prep|preparation|catechism|ministry|committee|council|club|seniors|league|bazaar|sale|lunch|dinner|breakfast|tea|walk|run|fundraiser|tickets?|draw|lotto|hall rental|program|programme|room|school|mentioned)\b/;
@@ -230,6 +232,8 @@ export function readSchedule(pages: string[][], opts: ReadOptions = {}): ReadRes
     let skip = -1;
     // The last line set aside as another activity.
     let activity = -2;
+    // The last line that was only day names.
+    let dayOnly = -2;
     // The items from the line just read, for a label on the next line ("4:00pm" / "Keswick").
     let previous: { line: number; items: ReadItem[]; onlyTimes: boolean } | null = null;
     lines.forEach((line, i) => {
@@ -316,7 +320,10 @@ export function readSchedule(pages: string[][], opts: ReadOptions = {}): ReadRes
           return;
         }
         if (zone && days.length && !dates.length) {
-          zone.days = days[0]!;
+          // Day names stacked over one time ("Tuesday" / "Wednesday" / "7:00 PM") all go with it.
+          const stacked = dayOnly === i - 1 && zone.days && !zone.days.monthly && !days[0]!.monthly;
+          zone.days = stacked ? { ...days[0]!, days: [...new Set([...zone.days!.days, ...days[0]!.days])] } : days[0]!;
+          dayOnly = i;
           zone.misses = 0;
           return;
         }
@@ -333,6 +340,7 @@ export function readSchedule(pages: string[][], opts: ReadOptions = {}): ReadRes
         zone = { type: 'MASS', days: null, misses: 0, implicit: true, until: i + run };
         if (!times.length && days.length) {
           zone.days = days[0]!;
+          dayOnly = i;
           return;
         }
       }
@@ -523,7 +531,7 @@ export function readSchedule(pages: string[][], opts: ReadOptions = {}): ReadRes
 /** Days implied by a heading: "Sunday Masses", "Weekday Mass", "Weekend Liturgies". */
 function headingDays(s: string): DaySpan | null {
   if (/\b(weekday|daily|feriali|feriales|semaine|en semana|dias de semana|powszednie)\b/.test(s)) return { start: 0, end: 0, days: ['MO', 'TU', 'WE', 'TH', 'FR'] };
-  if (/\b(week ?end|sunday|domenical[ei]|dominicales?|dominicais|niedzielne)\b/.test(s)) return { start: 0, end: 0, days: ['SA', 'SU'] };
+  if (/\b(week ?end|sunday|domenical[ei]|dominicales?|dominical|dominicais|niedzielne)\b/.test(s)) return { start: 0, end: 0, days: ['SA', 'SU'] };
   return null;
 }
 

@@ -10,7 +10,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readSchedule, type ReadItem, type ReadResult } from '@parish/reader';
-import { readPdf, SCANNED_CHARS_PER_PAGE } from '@parish/reader/pdf';
+import { SCANNED_CHARS_PER_PAGE } from '@parish/reader/pdf';
+import { readBulletinText } from './ocr.js';
 import { connect } from '../db.js';
 import { CORPUS, readIndex } from './corpus.js';
 
@@ -103,14 +104,15 @@ async function main() {
   const byParish = new Map<string, StoredService[]>();
   for (const s of services) byParish.set(s.parish_id, [...(byParish.get(s.parish_id) ?? []), s]);
 
-  const rows: { slug: string; name: string; verdict: Verdict; how: string; mass: ReturnType<typeof overlap>; other: ReturnType<typeof overlap>; result: ReadResult }[] = [];
+  const rows: { slug: string; name: string; verdict: Verdict; how: string; pictures: boolean; mass: ReturnType<typeof overlap>; other: ReturnType<typeof overlap>; result: ReadResult }[] = [];
   const unreadCount = new Map<string, number>();
   const sure = { total: 0, agree: 0 };
 
   for (const e of index) {
     let pdf;
     try {
-      pdf = await readPdf(new Uint8Array(await readFile(join(CORPUS, e.file))));
+      pdf = await readBulletinText(new Uint8Array(await readFile(join(CORPUS, e.file))),
+        (pages) => readSchedule(pages, { parishName: e.name, city: cityOf.get(e.parishId), towns }).items.length);
     } catch {
       continue;
     }
@@ -140,7 +142,8 @@ async function main() {
       sure.total += sureKeys.size;
       sure.agree += [...sureKeys].filter((k) => storedMass.has(k)).length;
     }
-    rows.push({ slug: e.slug, name: e.name, verdict, how: useIntentions ? (readMass.size ? 'intentions' : 'nothing') : 'schedule', mass, other, result });
+    const how = (useIntentions ? (readMass.size ? 'intentions' : 'nothing') : 'schedule') + ('ocr' in pdf ? ', read from pictures' : '');
+    rows.push({ slug: e.slug, name: e.name, verdict, how, mass, other, result, pictures: 'ocr' in pdf });
   }
 
   if (only) {
@@ -174,7 +177,7 @@ async function main() {
     `| All Mass times read correctly | **${count('correct')}** |`,
     `| Partly | ${count('partly')} |`,
     `| Missed | ${count('missed')} |`,
-    `| Scanned (pictures, skipped) | ${count('scanned')} |`,
+    `| Scanned, nothing readable even from the pictures | ${count('scanned')} |`,
     `| No Mass times on file to compare | ${count('no-answer-key')} |`,
     '',
     `Individual Mass times: **${massTotals.found} of ${massTotals.found + massTotals.missed} found (${pct(massTotals.found, massTotals.found + massTotals.missed)})**, ` +
@@ -183,8 +186,10 @@ async function main() {
       'The rest are either reader mistakes or times our records are missing; see "Read, not on file" below.',
     `Confession, adoration and rosary (where we have them on file): ${otherTotals.found} of ${otherTotals.found + otherTotals.missed} found (${pct(otherTotals.found, otherTotals.found + otherTotals.missed)}).`,
     '',
-    `Where the times came from: schedule section ${rows.filter((r) => r.how === 'schedule').length}, ` +
-      `Mass intentions only ${rows.filter((r) => r.how === 'intentions').length}, nothing found ${rows.filter((r) => r.how === 'nothing').length}.`,
+    `Where the times came from: schedule section ${rows.filter((r) => r.how.startsWith('schedule')).length}, ` +
+      `Mass intentions only ${rows.filter((r) => r.how.startsWith('intentions')).length}, nothing found ${rows.filter((r) => r.how.startsWith('nothing')).length}.`,
+    `Read from pictures (scans, or text that gave nothing): ${rows.filter((r) => r.pictures).length}` +
+      (rows.some((r) => r.pictures) ? ` — ${rows.filter((r) => r.pictures).map((r) => `${r.name} (${r.verdict})`).join(', ')}.` : '.'),
     '',
     '## Not fully correct',
     '',
