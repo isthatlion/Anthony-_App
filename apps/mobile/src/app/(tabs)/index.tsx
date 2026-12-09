@@ -14,6 +14,7 @@ import { Banner, Button, Loading } from '@/components/ui';
 import { fetchUpcoming, type UpcomingService } from '@/lib/api';
 import { checkSavedChanges } from '@/lib/changes';
 import { useFavourites } from '@/lib/favourites';
+import { useSavedCommunity } from '@/lib/savedCommunity';
 import type { Origin } from '@/lib/location';
 import { configError } from '@/lib/supabase';
 import { useDistance } from '@/lib/settings';
@@ -68,6 +69,7 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
 
   // Changes at saved parishes since the user last looked (checked whenever Home is shown).
   const { favourites } = useFavourites();
+  const savedCommunity = useSavedCommunity();
   const [changedCount, setChangedCount] = useState(0);
   useFocusEffect(
     useCallback(() => {
@@ -140,7 +142,7 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
             </Text>
             <Ionicons name="chevron-forward" size={20} color={c.warningText} />
           </Pressable>
-        ) : favourites.length ? (
+        ) : favourites.length || savedCommunity.groups.length || savedCommunity.events.length ? (
           <Pressable
             onPress={() => router.push('/favourites')}
             accessibilityRole="button"
@@ -148,7 +150,7 @@ function Home({ origin, onChangeLocation }: { origin: Origin; onChangeLocation: 
           >
             <Ionicons name="star" size={22} color={c.highlightText} />
             <Text style={[type.body, { color: c.text, flex: 1, fontFamily: font.bold }]}>
-              {t.home.savedLink(favourites.length)}
+              {t.home.savedLink}
             </Text>
             <Ionicons name="chevron-forward" size={20} color={c.muted} />
           </Pressable>

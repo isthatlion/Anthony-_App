@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { FavouritesProvider } from '@/lib/favourites';
+import { SavedCommunityProvider } from '@/lib/savedCommunity';
 import { OriginProvider } from '@/lib/location';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { SettingsProvider, useSettings } from '@/lib/settings';
@@ -37,6 +38,7 @@ function App() {
   return (
     <OriginProvider>
       <FavouritesProvider>
+      <SavedCommunityProvider>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack
           screenOptions={{
@@ -63,6 +65,7 @@ function App() {
           <Stack.Screen name="about" options={{ title: t.about.title }} />
         </Stack>
         {welcome.show ? <WelcomeScreen onDone={welcome.dismiss} /> : null}
+      </SavedCommunityProvider>
       </FavouritesProvider>
     </OriginProvider>
   );

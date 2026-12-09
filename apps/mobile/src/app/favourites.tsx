@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SERVICE_LABELS, describeWhen, serviceNoun, showsRange } from '@parish/shared/display';
+import { SERVICE_LABELS, describeWhen, deviceLocalDate, serviceNoun, showsRange } from '@parish/shared/display';
 import { t } from '@parish/shared/strings';
 import type { ServiceType } from '@parish/shared/types';
 import { router, useFocusEffect } from 'expo-router';
@@ -10,10 +10,18 @@ import { Banner, Button, Card, Chip, IconButton } from '@/components/ui';
 import { acknowledgeChanges, checkSavedChanges, type ParishChanges } from '@/lib/changes';
 import { fetchNextForParishes, type FavouriteNext } from '@/lib/api';
 import { useFavourites } from '@/lib/favourites';
+import { useSavedCommunity } from '@/lib/savedCommunity';
+import { EventCard, GroupTile } from '@/components/community';
 import { callParish, openDirections } from '@/lib/links';
 import { font, space, type, useColors } from '@/lib/theme';
 
 const TYPES: ServiceType[] = ['MASS', 'CONFESSION', 'ADORATION'];
+
+function pairs<T>(list: T[]): [T, T | undefined][] {
+  const out: [T, T | undefined][] = [];
+  for (let i = 0; i < list.length; i += 2) out.push([list[i]!, list[i + 1]]);
+  return out;
+}
 
 export default function FavouritesScreen() {
   const c = useColors();
@@ -23,6 +31,12 @@ export default function FavouritesScreen() {
   const [offline, setOffline] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [changes, setChanges] = useState<ParishChanges[]>([]);
+  const saved = useSavedCommunity();
+  // Events drop off once they're over.
+  const savedEvents = saved.events
+    .filter((e) => (e.ends_on ?? e.starts_on) >= deviceLocalDate(now))
+    .sort((a, b) => a.starts_on.localeCompare(b.starts_on) || (a.start_local ?? '').localeCompare(b.start_local ?? ''));
+  const nothingSaved = !favourites.length && !saved.groups.length && !savedEvents.length;
 
   useFocusEffect(
     useCallback(() => {
@@ -66,11 +80,33 @@ export default function FavouritesScreen() {
           </View>
         }
         ListEmptyComponent={
-          <View style={{ gap: space.md, alignItems: 'center', marginTop: space.xl }}>
-            <Ionicons name="star-outline" size={40} color={c.muted} />
-            <Text style={[type.body, { color: c.muted, textAlign: 'center' }]}>
-              {t.saved.empty}
-            </Text>
+          nothingSaved ? (
+            <View style={{ gap: space.md, alignItems: 'center', marginTop: space.xl }}>
+              <Ionicons name="star-outline" size={40} color={c.muted} />
+              <Text style={[type.body, { color: c.muted, textAlign: 'center' }]}>{t.saved.empty}</Text>
+              <Text style={[type.body, { color: c.muted, textAlign: 'center' }]}>{t.community.savedEmpty}</Text>
+            </View>
+          ) : null
+        }
+        ListFooterComponent={
+          <View style={{ gap: space.md }}>
+            {savedEvents.length ? (
+              <>
+                <Text style={[type.heading, { color: c.text, marginTop: space.md }]} accessibilityRole="header">{t.community.savedEvents}</Text>
+                {savedEvents.map((e) => <EventCard key={e.id} event={{ ...e, distance_m: null }} />)}
+              </>
+            ) : null}
+            {saved.groups.length ? (
+              <>
+                <Text style={[type.heading, { color: c.text, marginTop: space.md }]} accessibilityRole="header">{t.community.savedGroups}</Text>
+                {pairs(saved.groups).map(([a, b]) => (
+                  <View key={a.id} style={{ flexDirection: 'row', gap: space.md }}>
+                    <GroupTile group={{ ...a, distance_m: null }} />
+                    {b ? <GroupTile group={{ ...b, distance_m: null }} /> : <View style={{ flex: 1 }} />}
+                  </View>
+                ))}
+              </>
+            ) : null}
           </View>
         }
         renderItem={({ item: f }) => {

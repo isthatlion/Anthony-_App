@@ -3,7 +3,7 @@ import { languageName } from '@parish/shared/display';
 import { t } from '@parish/shared/strings';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { CommunityEvent, CommunityGroup } from '@/lib/api';
 import { callParish, openAddress, openDirections, openWebsite, sendEmail } from '@/lib/links';
 import { useDistance } from '@/lib/settings';
@@ -130,30 +130,130 @@ export function PlaceCard({ item }: { item: CommunityGroup | CommunityEvent }) {
   );
 }
 
-/** Who to ask: the group's contact if given, else nothing here (the parish page has the office). */
+/** Who to ask, with the phone number and email address written out. */
 export function ContactCard({ item, title }: { item: CommunityGroup | CommunityEvent; title: string }) {
   const c = useColors();
-  if (!item.contact_name && !item.contact_email && !item.contact_phone && !item.website) return null;
+  if (!item.contact_name && !item.contact_email && !item.contact_phone) return null;
   const who = item.contact_name ?? title;
   return (
     <Card>
       <SectionTitle icon="chatbubble-ellipses-outline" label={t.community.contact} />
-      {item.contact_name ? <Text style={[type.body, { color: c.text }]}>{item.contact_name}</Text> : null}
-      <View style={styles.buttons}>
-        {item.contact_phone ? (
-          <Button label={t.common.call} icon="call" variant="secondary" compact
-            accessibilityLabel={t.community.callA11y(who)} onPress={() => callParish(item.contact_phone!, who)} />
-        ) : null}
-        {item.contact_email ? (
-          <Button label={t.community.email} icon="mail-outline" variant="secondary" compact
-            accessibilityLabel={t.community.emailA11y(who)} onPress={() => sendEmail(item.contact_email!, title)} />
-        ) : null}
-        {item.website ? (
-          <Button label={t.common.website} icon="globe-outline" variant="secondary" compact
-            accessibilityLabel={t.common.openWebsite(title)} onPress={() => openWebsite(item.website!)} />
-        ) : null}
-      </View>
+      {item.contact_name ? <Text style={[type.body, { color: c.text, fontFamily: font.bold }]}>{item.contact_name}</Text> : null}
+      {item.contact_phone ? (
+        <ContactLine
+          icon="call-outline"
+          text={item.contact_phone}
+          accessibilityLabel={`${t.community.callA11y(who)}, ${item.contact_phone}`}
+          onPress={() => callParish(item.contact_phone!, who)}
+        />
+      ) : null}
+      {item.contact_email ? (
+        <ContactLine
+          icon="mail-outline"
+          text={item.contact_email}
+          accessibilityLabel={`${t.community.emailA11y(who)}, ${item.contact_email}`}
+          onPress={() => sendEmail(item.contact_email!, title)}
+        />
+      ) : null}
     </Card>
+  );
+}
+
+function ContactLine({ icon, text, onPress, accessibilityLabel }: { icon: IconName; text: string; onPress: () => void; accessibilityLabel: string }) {
+  const c = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.line, { opacity: pressed ? 0.6 : 1 }]}
+    >
+      <Ionicons name={icon} size={20} color={c.primary} />
+      <Text style={[type.body, { color: c.primary, fontFamily: font.bold, flex: 1 }]}>{text}</Text>
+    </Pressable>
+  );
+}
+
+/** The group's or event's own web page (often a page on the parish website). */
+export function WebsiteCard({ url, title }: { url: string | null; title: string }) {
+  const c = useColors();
+  if (!url) return null;
+  const shown = url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  return (
+    <Card>
+      <SectionTitle icon="globe-outline" label={t.community.website} />
+      <Pressable
+        onPress={() => openWebsite(url)}
+        accessibilityRole="link"
+        accessibilityLabel={t.common.openWebsite(title)}
+        style={({ pressed }) => [styles.line, { opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Text style={[type.body, { color: c.primary, flex: 1, textDecorationLine: 'underline' }]} numberOfLines={2}>{shown}</Text>
+        <Ionicons name="open-outline" size={18} color={c.primary} />
+      </Pressable>
+    </Card>
+  );
+}
+
+/** Calendar · Save · Share, side by side, each icon above its label. */
+export function ActionRow({ actions }: { actions: { label: string; icon: IconName; onPress: () => void; accessibilityLabel: string }[] }) {
+  const c = useColors();
+  return (
+    <View style={styles.actionRow}>
+      {actions.map((a) => (
+        <Pressable
+          key={a.label}
+          onPress={a.onPress}
+          accessibilityRole="button"
+          accessibilityLabel={a.accessibilityLabel}
+          style={({ pressed }) => [styles.action, { backgroundColor: c.primarySoft, opacity: pressed ? 0.75 : 1 }]}
+        >
+          <Ionicons name={a.icon} size={22} color={c.primary} />
+          <Text style={[type.small, { color: c.primary, fontFamily: font.bold }]} numberOfLines={1}>{a.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export const KIND_ICONS: Record<ActivityKind, IconName> = {
+  young_adults: 'people-outline',
+  youth: 'happy-outline',
+  bible_study: 'book-outline',
+  mens: 'man-outline',
+  womens: 'woman-outline',
+  families: 'home-outline',
+  seniors: 'leaf-outline',
+  prayer: 'flame-outline',
+  sacramental_prep: 'water-outline',
+  music: 'musical-notes-outline',
+  outreach: 'heart-outline',
+  social: 'cafe-outline',
+  other: 'ellipsis-horizontal-circle-outline',
+};
+
+/** A square-ish tile for the Groups grid: what kind, its name, and where. No meeting times. */
+export function GroupTile({ group }: { group: CommunityGroup }) {
+  const c = useColors();
+  const { distance } = useDistance();
+  const where = [group.parish_name, group.distance_m != null ? distance(group.distance_m) : null].filter(Boolean).join(' · ');
+  return (
+    <Pressable
+      onPress={() => openGroup(group.id)}
+      accessibilityRole="button"
+      accessibilityLabel={[group.name, kindLabel(group.kind), where].join(', ')}
+      accessibilityHint={t.community.opensDetails}
+      style={({ pressed }) => [styles.tile, { backgroundColor: c.surface, borderColor: c.border, opacity: pressed ? 0.75 : 1 }]}
+    >
+      <View style={[styles.tileIcon, { backgroundColor: c.primarySoft }]}>
+        <Ionicons name={KIND_ICONS[group.kind]} size={24} color={c.primary} />
+      </View>
+      <Text style={[type.body, { color: c.text, fontFamily: font.bold }]} numberOfLines={3}>{group.name}</Text>
+      <Text style={[type.small, { color: c.highlightText, fontFamily: font.bold }]} numberOfLines={1}>{kindLabel(group.kind)}</Text>
+      <View style={{ flex: 1 }} />
+      <Text style={[type.small, { color: c.muted }]} numberOfLines={2}>{group.parish_name}</Text>
+      {group.distance_m != null ? <Text style={[type.small, { color: c.muted }]}>{distance(group.distance_m)}</Text> : null}
+    </Pressable>
   );
 }
 
@@ -172,4 +272,9 @@ const styles = StyleSheet.create({
   chips: { gap: space.sm, paddingRight: space.lg },
   sectionTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
+  actionRow: { flexDirection: 'row', gap: space.sm },
+  action: { flex: 1, minHeight: 60, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: space.sm },
+  tile: { flex: 1, minHeight: 190, borderWidth: 1, borderRadius: 16, padding: space.md, gap: space.xs },
+  tileIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
 });

@@ -6,6 +6,7 @@ import { MenuGroup, MenuRow } from '@/components/menu';
 import { Banner, Segmented } from '@/components/ui';
 import { confirmAction } from '@/lib/confirm';
 import { useFavourites } from '@/lib/favourites';
+import { useSavedCommunity } from '@/lib/savedCommunity';
 import { useOrigin } from '@/lib/location';
 import { useSettings, type SearchWindow, type Settings } from '@/lib/settings';
 import { removeKeysWithPrefix } from '@/lib/storage';
@@ -19,6 +20,8 @@ export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const { origin, forget } = useOrigin();
   const { favourites, clearAll } = useFavourites();
+  const savedCommunity = useSavedCommunity();
+  const savedCount = favourites.length + savedCommunity.groups.length + savedCommunity.events.length;
   const [showLanguages, setShowLanguages] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -102,18 +105,18 @@ export default function SettingsScreen() {
             onPress={() => confirmAction(t.settings.forgetLocation, t.settings.forgetLocationConfirm, () => { forget(); finished(); })}
           />
         ) : null}
-        {favourites.length ? (
+        {savedCount ? (
           <MenuRow
             first={!origin}
             icon="star-outline"
             label={t.settings.clearSaved}
-            detail={String(favourites.length)}
+            detail={String(savedCount)}
             destructive
-            onPress={() => confirmAction(t.settings.clearSaved, t.settings.clearSavedConfirm(favourites.length), () => { clearAll(); finished(); })}
+            onPress={() => confirmAction(t.settings.clearSaved, t.settings.clearSavedConfirm(savedCount), () => { clearAll(); savedCommunity.clearAll(); finished(); })}
           />
         ) : null}
         <MenuRow
-          first={!origin && !favourites.length}
+          first={!origin && !savedCount}
           icon="cloud-offline-outline"
           label={t.settings.clearOffline}
           destructive

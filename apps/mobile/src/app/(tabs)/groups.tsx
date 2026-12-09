@@ -3,7 +3,7 @@ import { t } from '@parish/shared/strings';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GroupCard, KindChips } from '@/components/community';
+import { GroupTile, KindChips } from '@/components/community';
 import { LocationGate, LocationRow } from '@/components/LocationGate';
 import { Banner, Loading } from '@/components/ui';
 import { COMMUNITY_RADII_KM, fetchNearbyGroups, type CommunityGroup } from '@/lib/api';
@@ -27,6 +27,10 @@ export default function GroupsScreen() {
       {(origin) => <GroupsView origin={origin} onChangeLocation={() => setChanging(true)} />}
     </LocationGate>
   );
+}
+
+function pairUp<T>(rows: T[]): (T | null)[] {
+  return rows.length % 2 ? [...rows, null] : rows;
 }
 
 interface Result {
@@ -80,8 +84,11 @@ function GroupsView({ origin, onChangeLocation }: { origin: Origin; onChangeLoca
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: c.background }]} edges={['top']}>
       <FlatList
-        data={loading && !rows ? [] : rows ?? []}
-        keyExtractor={(g) => g.id}
+        // Two columns; an odd last tile gets an empty partner so it keeps its width.
+        data={loading && !rows ? [] : pairUp(rows ?? [])}
+        keyExtractor={(g, i) => g?.id ?? `spacer-${i}`}
+        numColumns={2}
+        columnWrapperStyle={{ gap: space.md }}
         contentContainerStyle={[styles.pad, { gap: space.md }]}
         ListHeaderComponent={header}
         ListEmptyComponent={
@@ -93,7 +100,7 @@ function GroupsView({ origin, onChangeLocation }: { origin: Origin; onChangeLoca
             </Text>
           )
         }
-        renderItem={({ item }) => <GroupCard group={item} />}
+        renderItem={({ item }) => (item ? <GroupTile group={item} /> : <View style={{ flex: 1 }} />)}
         refreshControl={<RefreshControl refreshing={loading && !!rows} onRefresh={refresh} />}
       />
     </SafeAreaView>

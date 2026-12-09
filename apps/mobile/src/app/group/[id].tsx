@@ -1,13 +1,22 @@
-import { eventLastDay, kindLabel } from '@parish/shared/community';
+import { eventLastDay, kindLabel, nextMeetingDate } from '@parish/shared/community';
 import { deviceLocalDate, formatDate, languageName } from '@parish/shared/display';
 import { t } from '@parish/shared/strings';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AboutCard, ContactCard, EventCard, PlaceCard, groupMeeting } from '@/components/community';
-import { Banner, Loading, Pill } from '@/components/ui';
+import { AboutCard, ActionRow, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting } from '@/components/community';
+import { Banner, Button, Loading, Pill } from '@/components/ui';
 import { fetchGroup, type CommunityEvent, type CommunityGroup } from '@/lib/api';
+import { addGroupToCalendar } from '@/lib/calendar';
+import { openWebsite } from '@/lib/links';
+import { useSavedCommunity } from '@/lib/savedCommunity';
+import { shareLink } from '@/lib/share';
 import { font, space, type, useColors } from '@/lib/theme';
+
+/** "Parish hall, St. Paul's Basilica, 83 Power Street, Toronto", for calendar entries. */
+function placeText(g: CommunityGroup) {
+  return [g.location_name, g.address ?? `${g.parish_name}, ${g.parish_address}, ${g.parish_city}`].filter(Boolean).join(', ');
+}
 
 interface Result {
   key: string;
@@ -35,6 +44,7 @@ export default function GroupScreen() {
   }, [id, requestKey]);
 
   const refresh = useCallback(() => setTick((n) => n + 1), []);
+  const { isSavedGroup, toggleGroup } = useSavedCommunity();
   const [today] = useState(() => deviceLocalDate(new Date()));
 
   const data = result?.data ?? null;
@@ -48,6 +58,8 @@ export default function GroupScreen() {
   }
 
   const { group, events } = data;
+  const saved = isSavedGroup(group.id);
+  const firstMeeting = nextMeetingDate(group.rrule, today);
   const upcoming = events.filter(
     (e) => eventLastDay({ startsOn: e.starts_on, startLocal: e.start_local, endsOn: e.ends_on, endLocal: e.end_local }) >= today,
   );
@@ -70,11 +82,54 @@ export default function GroupScreen() {
 
       {result?.savedAt ? <Banner icon="cloud-offline-outline" text={t.offline.parishCopy} /> : null}
 
+      {group.join_url ? (
+        <View style={{ gap: space.xs }}>
+          <Button
+            label={t.community.join}
+            icon="person-add-outline"
+            onPress={() => openWebsite(group.join_url!)}
+            accessibilityLabel={t.community.joinA11y(group.name)}
+          />
+          <Text style={[type.small, { color: c.muted, textAlign: 'center' }]}>{t.community.joinNote}</Text>
+        </View>
+      ) : null}
+
+      <ActionRow
+        actions={[
+          ...(firstMeeting && group.rrule && group.start_local
+            ? [{
+                label: t.community.addToCalendar,
+                icon: 'calendar-outline' as const,
+                accessibilityLabel: t.community.addToCalendarA11y(group.name),
+                onPress: () =>
+                  void addGroupToCalendar({
+                    id: group.id, name: group.name, location: placeText(group), timezone: group.parish_timezone ?? 'America/Toronto',
+                    rrule: group.rrule!, firstDate: firstMeeting, startLocal: group.start_local!, durationMin: group.duration_min,
+                    description: group.description,
+                  }),
+              }]
+            : []),
+          {
+            label: saved ? t.community.saved : t.community.save,
+            icon: saved ? 'star' : 'star-outline',
+            accessibilityLabel: saved ? t.community.unsaveA11y(group.name) : t.community.saveA11y(group.name),
+            onPress: () => toggleGroup(group),
+          },
+          {
+            label: t.community.share,
+            icon: 'share-outline',
+            accessibilityLabel: t.community.shareA11y(group.name),
+            onPress: () => void shareLink(t.community.shareText(group.name, group.parish_name), `/group/${group.id}`),
+          },
+        ]}
+      />
+
       <Text style={[type.heading, { color: c.text, fontFamily: font.bold }]}>{groupMeeting(group)}</Text>
 
       <AboutCard text={group.description} />
       <PlaceCard item={group} />
       <ContactCard item={group} title={group.name} />
+      <WebsiteCard url={group.website} title={group.name} />
 
       {upcoming.length ? (
         <View style={{ gap: space.md }}>
