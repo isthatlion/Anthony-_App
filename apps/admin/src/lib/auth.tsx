@@ -29,9 +29,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
     void supabase.auth.getSession().then(({ data }) => apply(data.session));
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
-      if (event === 'SIGNED_IN') void supabase.rpc('touch_login');
-      // Token refreshes don't change access; re-checking on each would flash the loading screen.
-      if (event !== 'TOKEN_REFRESHED') apply(s);
+      // This runs while Supabase holds its sign-in lock (e.g. renewing an expired session).
+      // Database calls made here would wait for that lock forever, so make them just after.
+      setTimeout(() => {
+        if (event === 'SIGNED_IN') void supabase.rpc('touch_login');
+        // Token refreshes don't change access; re-checking on each would flash the loading screen.
+        if (event !== 'TOKEN_REFRESHED') apply(s);
+      }, 0);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
