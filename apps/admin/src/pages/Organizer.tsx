@@ -6,6 +6,7 @@ import { EventsSection, GroupForm } from '../components/GroupsAndEvents';
 import { ParishPicker, type ParishOption } from '../components/ParishPicker';
 import { useAuth } from '../lib/auth-context';
 import { must, supabase, type ConnectionRow, type GroupRow } from '../lib/db';
+import { newId } from '../lib/uuid';
 
 /**
  * Organizers run Catholic groups that aren't run by a parish: a young adults group that meets in
@@ -60,7 +61,7 @@ export function MyGroups() {
           independent
           onCancel={() => setAdding(false)}
           onSave={async (row) => {
-            const id = crypto.randomUUID();
+            const id = newId();
             must(await supabase.from('parish_group').insert({ ...row, id, run_by: 'organizer', parish_id: null }));
             await refresh();
             setAdding(false);
