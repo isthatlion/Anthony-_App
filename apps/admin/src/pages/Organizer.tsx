@@ -278,11 +278,35 @@ function ParishConnection({ group, onChange }: { group: GroupRow; onChange: (mes
 }
 
 /** Admins: every independent group, and who runs it. */
+interface WaitingOrganizer {
+  account_id: string;
+  decided_at: string | null;
+  new_group: { name: string; city?: string } | null;
+  account: { email: string; full_name: string | null; status: string } | null;
+}
+
 export function IndependentGroups() {
   const [rows, setRows] = useState<(GroupRow & { group_organizer: { account: { email: string; full_name: string | null } | null }[] })[] | null>(null);
+  // Approving an organizer doesn't create their group: they add it themselves (address, map pin,
+  // meeting times). Until they do, list them here so an approval doesn't seem to vanish.
+  const [waiting, setWaiting] = useState<WaitingOrganizer[]>([]);
   useEffect(() => {
     void supabase.from('parish_group').select('*, group_organizer ( account ( email, full_name ) )').eq('run_by', 'organizer').order('name')
       .then((r) => setRows(must(r) as typeof rows));
+    void Promise.all([
+      supabase.from('access_request')
+        .select('account_id, decided_at, new_group, account!access_request_account_id_fkey ( email, full_name, status )')
+        .eq('kind', 'organizer').eq('status', 'approved').order('decided_at', { ascending: false }),
+      supabase.from('group_organizer').select('account_id'),
+    ]).then(([requests, links]) => {
+      const hasGroup = new Set((must(links) as { account_id: string }[]).map((l) => l.account_id));
+      const seen = new Set<string>();
+      setWaiting((must(requests) as unknown as WaitingOrganizer[]).filter((r) => {
+        if (hasGroup.has(r.account_id) || seen.has(r.account_id) || r.account?.status !== 'active') return false;
+        seen.add(r.account_id);
+        return true;
+      }));
+    });
   }, []);
   if (!rows) return <p className="muted">Loading…</p>;
   return (
@@ -293,6 +317,25 @@ export function IndependentGroups() {
       </p>
       <section className="card">
         {rows.length === 0 && <p className="muted">None yet.</p>}
+        {waiting.length > 0 && (
+          <>
+            <h2 style={{ margin: '8px 0 0' }}>Approved, waiting for the organizer to add their group</h2>
+            <p className="small muted" style={{ margin: 0 }}>
+              These organizers can sign in now. Their group appears above, and in the app, once they add where and when it meets.
+            </p>
+            {waiting.map((w) => (
+              <div key={w.account_id} className="service">
+                <span style={{ flex: 1 }}>
+                  <strong>{w.new_group?.name ?? 'Group not named yet'}</strong> <span className="pill">Not added yet</span><br />
+                  <span className="small muted">
+                    {w.new_group?.city ? `${w.new_group.city} · ` : ''}Organizer {w.account?.full_name || w.account?.email}
+                    {w.decided_at ? ` · approved ${new Date(w.decided_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}` : ''}
+                  </span>
+                </span>
+              </div>
+            ))}
+          </>
+        )}
         {rows.map((g) => (
           <Link key={g.id} to={`/group/${g.id}`} className="service" style={{ textDecoration: 'none' }}>
             <span style={{ flex: 1 }}>
