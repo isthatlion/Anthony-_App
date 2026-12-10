@@ -18,6 +18,7 @@ import { READINGS_CHANGED, Readings } from './pages/Readings';
 import { Verify } from './pages/Verify';
 import { ImportParishes } from './pages/ImportParishes';
 import { Signup } from './pages/Signup';
+import { ForgotPassword, ResetPassword } from './pages/ResetPassword';
 import { AccountStatusPage, MyAccount, MyParishes } from './pages/Manager';
 import { GroupEdit, IndependentGroups, MyGroups } from './pages/Organizer';
 import { TwoFactor } from './pages/TwoFactor';
@@ -41,11 +42,16 @@ function Shell() {
   const { session, access, isAdmin, isManager, isOrganizer, loading, signOut } = useAuth();
   const invite = useMatch('/invite/:token');
   const signup = useMatch('/signup');
+  const forgot = useMatch('/forgot');
+  const reset = useMatch('/reset');
   if (configError) return <main><div className="banner error">{configError}</div></main>;
   if (loading) return <main><p className="muted">Loading…</p></main>;
   // Invite links work signed in or out: the page handles both.
   if (invite) return <main><Invite token={invite.params.token!} /></main>;
   if (signup) return session ? <Navigate to="/" replace /> : <main><Signup /></main>;
+  if (forgot) return session ? <Navigate to="/" replace /> : <main><ForgotPassword /></main>;
+  // The reset link signs the person in; they choose a password before two-factor is asked for.
+  if (reset) return <main><ResetPassword /></main>;
   if (!session) return <Login />;
   if (access.status === 'active' && (access.mfa === 'needs_code' || access.mfa === 'needs_setup')) return <TwoFactor />;
   if (!isAdmin && !isManager && !isOrganizer) return <AccountStatusPage access={access} />;

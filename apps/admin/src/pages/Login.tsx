@@ -39,6 +39,7 @@ export function Login() {
       <Captcha ref={captcha} onToken={setToken} onError={setError} />
       {error ? <div className="banner error" role="alert">{error}</div> : null}
       <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <Link to="/forgot" className="small">Forgot your password?</Link>
       <div className="stack" style={{ gap: 4 }}>
         <span className="small" style={{ fontWeight: 600 }}>New to Anthony?</span>
         <p className="small" style={{ margin: 0 }}>
