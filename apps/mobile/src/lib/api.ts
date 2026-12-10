@@ -476,6 +476,8 @@ export interface CommunityGroup extends CommunityBase {
   kinds?: ActivityKind[];
   /** The group's own logo (path in the group-logos bucket); shown instead of its type's symbol. */
   logo_path?: string | null;
+  /** A wide 3:1 picture for the top of the group page (detail pages only). */
+  banner_path?: string | null;
   rrule: string | null;
   start_local: string | null;
   duration_min: number;
@@ -549,7 +551,7 @@ function parishFields(parish: ParishEmbed) {
   };
 }
 
-const GROUP_COLUMNS = `id, parish_id, run_by, name, kind, kinds, logo_path, description, rrule, start_local, duration_min, schedule_note, language,
+const GROUP_COLUMNS = `id, parish_id, run_by, name, kind, kinds, logo_path, banner_path, description, rrule, start_local, duration_min, schedule_note, language,
   location_name, address, city, lat, lng, timezone, contact_name, contact_email, contact_phone, website, join_url, chat_url, last_verified_at`;
 const EVENT_COLUMNS = `id, parish_id, group_id, title, kind, description, starts_on, start_local, ends_on, end_local, language,
   location_name, address, city, lat, lng, contact_name, contact_email, contact_phone, website, cost, cost_note, rsvp_url, rsvp_by, details,

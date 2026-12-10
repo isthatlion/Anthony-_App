@@ -163,7 +163,7 @@ export function GroupEdit() {
               onConfirm={async () => {
                 must(await supabase.from('parish_event').delete().eq('group_id', group.id).is('parish_id', null));
                 must(await supabase.from('parish_group').delete().eq('id', group.id));
-                await removeLogoFile(group.logo_path);
+                await removeLogoFile(group.logo_path, group.banner_path);
                 await refresh();
                 navigate(isAdmin ? '/groups' : '/');
               }}

@@ -320,6 +320,8 @@ export interface GroupRow {
   chat_url: string | null;
   /** The group's own logo in the group-logos bucket, or null for its type's symbol. */
   logo_path: string | null;
+  /** The group's banner (3:1) in the group-logos bucket, across the top of its page; null for none. */
+  banner_path: string | null;
   /** Shown in the app's Groups tab. False: only by link, its events, or its parish's page. */
   in_feed: boolean;
   city: string | null;

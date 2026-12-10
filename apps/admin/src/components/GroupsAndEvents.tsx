@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { must, pinEwkt, supabase, type ConnectionRow, type EventRow, type GroupRow } from '../lib/db';
 import { geocodeAddress } from '../lib/geocode';
 import { GroupBadge } from './GroupSymbol';
-import { GroupLogo, removeLogoFile } from './GroupLogo';
+import { GroupBanner, GroupLogo, removeLogoFile } from './GroupLogo';
 import { ConfirmButton } from './ConfirmButton';
 import { MapPicker } from './MapPicker';
 import { COMMON_LANGUAGES } from '../lib/labels';
@@ -91,7 +91,7 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
                 question={`Remove “${g.name}”? Its events stay, without the link to the group.`}
                 onConfirm={async () => {
                   must(await supabase.from('parish_group').delete().eq('id', g.id));
-                  await removeLogoFile(g.logo_path);
+                  await removeLogoFile(g.logo_path, g.banner_path);
                   await saved('Group removed.');
                 }}
               />
@@ -468,7 +468,7 @@ function Problems({ list }: { list: string[] }) {
 }
 
 // The logo saves on its own (GroupLogo), so the form never overwrites it.
-export type GroupSave = Omit<GroupRow, 'id' | 'parish_id' | 'run_by' | 'last_verified_at' | 'lat' | 'lng' | 'logo_path'>;
+export type GroupSave = Omit<GroupRow, 'id' | 'parish_id' | 'run_by' | 'last_verified_at' | 'lat' | 'lng' | 'logo_path' | 'banner_path'>;
 
 /** Add or edit a group. `independent`: an organizer's group, with its own address and map pin. */
 export function GroupForm({ initial, draft, independent = false, onSave, onCancel }: {
@@ -496,6 +496,7 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
   const [chatUrl, setChatUrl] = useState(initial?.chat_url ?? '');
   const [inFeed, setInFeed] = useState(initial?.in_feed ?? true);
   const [logoPath, setLogoPath] = useState<string | null>(initial?.logo_path ?? null);
+  const [bannerPath, setBannerPath] = useState<string | null>(initial?.banner_path ?? null);
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const months = pattern.kind === 'weekly' || pattern.kind === 'monthly' ? pattern.months : [];
@@ -540,9 +541,12 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
       <label className="field">Name <input value={name} onChange={(e) => setName(e.target.value)} placeholder={independent ? 'e.g. Theology on Tap Midtown' : 'e.g. Knights of Columbus Council 1234'} required /></label>
       <KindsPicker value={kinds} onChange={setKinds} />
       {initial ? (
-        <GroupLogo groupId={initial.id} kind={kinds[0] ?? initial.kind} path={logoPath} onChange={setLogoPath} />
+        <>
+          <GroupLogo groupId={initial.id} kind={kinds[0] ?? initial.kind} path={logoPath} onChange={setLogoPath} />
+          <GroupBanner groupId={initial.id} path={bannerPath} onChange={setBannerPath} />
+        </>
       ) : (
-        <p className="small muted" style={{ margin: 0 }}>You can add your own logo once the group is saved.</p>
+        <p className="small muted" style={{ margin: 0 }}>You can add your own logo and banner once the group is saved.</p>
       )}
       <LanguageField language={language} setLanguage={setLanguage} />
       <label className="field">What it is <span className="hint">Optional. A sentence or two for newcomers: who it’s for, what happens.</span>

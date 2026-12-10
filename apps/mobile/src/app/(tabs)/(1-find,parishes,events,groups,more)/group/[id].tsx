@@ -3,10 +3,10 @@ import { deviceLocalDate, formatDate, languageName } from '@parish/shared/displa
 import { t } from '@parish/shared/strings';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GroupMark, AboutCard, ActionRow, ChatCard, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting, kindsOf, placeText, subtitle } from '@/components/community';
 import { Banner, Button, Loading, Pill } from '@/components/ui';
-import { fetchGroup, type CommunityEvent, type CommunityGroup } from '@/lib/api';
+import { fetchGroup, groupLogoUrl, type CommunityEvent, type CommunityGroup } from '@/lib/api';
 import { addGroupToCalendar } from '@/lib/calendar';
 import { openWebsite } from '@/lib/links';
 import { useSavedCommunity } from '@/lib/savedCommunity';
@@ -67,6 +67,15 @@ export default function GroupScreen() {
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}
     >
       <Stack.Screen options={{ title: group.name }} />
+      {group.banner_path ? (
+        <Image
+          source={{ uri: groupLogoUrl(group.banner_path) }}
+          style={[styles.banner, { backgroundColor: c.surface }]}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+          accessible={false}
+        />
+      ) : null}
       <View style={{ gap: space.xs }}>
         <View style={{ marginBottom: space.xs }}>
           <GroupMark group={group} size={64} />
@@ -149,6 +158,7 @@ export default function GroupScreen() {
 }
 
 const styles = StyleSheet.create({
+  banner: { width: '100%', aspectRatio: 3, borderRadius: 16 },
   screen: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   pad: { padding: space.lg, paddingBottom: space.xxl },

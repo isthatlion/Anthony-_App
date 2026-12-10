@@ -224,3 +224,4 @@ button.big { font-size: 18px; padding: 14px 20px; justify-self: start; }
   border-radius: 999px; background: var(--accent-soft, rgba(209, 234, 246, 0.18)); color: var(--accent);
 }
 .group-logo { border-radius: 14px; background: #fff; object-fit: contain; border: 1px solid var(--border); flex: none; }
+.group-banner { width: 100%; max-width: 480px; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); }
