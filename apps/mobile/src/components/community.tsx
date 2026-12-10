@@ -32,6 +32,16 @@ function nonEnglish(lang: string | null) {
 
 type Item = CommunityGroup | CommunityEvent;
 
+/** Every type of a group (main first), or an event's one type. */
+export function kindsOf(item: Item): ActivityKind[] {
+  return 'kinds' in item && item.kinds?.length ? item.kinds : [item.kind];
+}
+
+/** "Young adults · Bible study" */
+export function kindsText(item: Item): string {
+  return kindsOf(item).map(kindLabel).join(' · ');
+}
+
 /** The parish, or for a group not run by one, its place: "Second Cup, Toronto". */
 export function hostLine(item: Item): string {
   return item.parish_name ?? [item.location_name, item.city].filter(Boolean).join(', ');
@@ -53,7 +63,7 @@ export function subtitle(item: Item): string {
 /** "Men · St. Paul's Basilica · 1.7 km" (parish and distance left out on the parish's own page). */
 function metaLine(item: Item, distance: (m: number) => string, showParish: boolean) {
   return [
-    kindLabel(item.kind),
+    kindsText(item),
     nonEnglish(item.language),
     showParish ? hostLine(item) || null : null,
     showParish && item.distance_m != null ? distance(item.distance_m) : null,
@@ -290,7 +300,7 @@ export function GroupTile({ group }: { group: CommunityGroup }) {
     <Pressable
       onPress={() => openGroup(group.id)}
       accessibilityRole="button"
-      accessibilityLabel={[group.name, kindLabel(group.kind), where].join(', ')}
+      accessibilityLabel={[group.name, kindsOf(group).map(kindLabel).join(', '), where].join(', ')}
       accessibilityHint={t.community.opensDetails}
       style={({ pressed }) => [styles.tile, { backgroundColor: c.surface, borderColor: c.border, opacity: pressed ? 0.75 : 1 }]}
     >
@@ -298,7 +308,7 @@ export function GroupTile({ group }: { group: CommunityGroup }) {
         <Ionicons name={KIND_ICONS[group.kind]} size={24} color={c.primary} />
       </View>
       <Text style={[type.body, { color: c.text, fontFamily: font.bold }]} numberOfLines={3}>{group.name}</Text>
-      <Text style={[type.small, { color: c.highlightText, fontFamily: font.bold }]} numberOfLines={1}>{kindLabel(group.kind)}</Text>
+      <Text style={[type.small, { color: c.highlightText, fontFamily: font.bold }]} numberOfLines={1}>{kindsText(group)}</Text>
       <View style={{ flex: 1 }} />
       <Text style={[type.small, { color: c.muted }]} numberOfLines={2}>{hostLine(group)}</Text>
       {group.distance_m != null ? <Text style={[type.small, { color: c.muted }]}>{distance(group.distance_m)}</Text> : null}

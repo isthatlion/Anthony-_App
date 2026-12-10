@@ -75,7 +75,7 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
             <div style={{ flex: 1 }}>
               <div>{describeMeeting({ rrule: g.rrule, startLocal: g.start_local, durationMin: g.duration_min, scheduleNote: g.schedule_note })}</div>
               <div className="small muted">
-                {kindLabel(g.kind)}
+                {kindsLabel(g)}
                 {g.location_name ? ` · ${g.location_name}` : ''}
                 {g.last_verified_at ? ` · Confirmed ${formatDate(g.last_verified_at)}` : ''}
               </div>
@@ -109,7 +109,7 @@ export function GroupsAndEvents({ parishId, onSaved }: { parishId: string; onSav
             <div key={g.id} className="service">
               <div className="when">{g.name}</div>
               <div style={{ flex: 1 }}>
-                <div className="small muted">{kindLabel(g.kind)}{g.city ? ` · ${g.city}` : ''} · Connected</div>
+                <div className="small muted">{kindsLabel(g)}{g.city ? ` · ${g.city}` : ''} · Connected</div>
               </div>
               {g.status !== 'live' && <span className="pill warn">Hidden by organizer</span>}
               <ConfirmButton
@@ -299,6 +299,60 @@ function useContact(initial: Contact | null) {
   return { fields, row, email, website };
 }
 
+/** "Young adults, Bible study": every type of a group, main first. */
+export function kindsLabel(g: { kind: ActivityKind; kinds?: ActivityKind[] | null }): string {
+  return (g.kinds?.length ? g.kinds : [g.kind]).map(kindLabel).join(', ');
+}
+
+export const MAX_KINDS = 5;
+
+/**
+ * A group's types as tappable buttons, the same list as the app's filters. Several may be on;
+ * the first one chosen is the main type (shown on the app's tile).
+ */
+export function KindsPicker({ value, onChange }: { value: ActivityKind[]; onChange: (k: ActivityKind[]) => void }) {
+  const toggle = (k: ActivityKind) =>
+    onChange(value.includes(k) ? value.filter((x) => x !== k) : value.length >= MAX_KINDS ? value : [...value, k]);
+  return (
+    <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
+      <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>
+        Type <span className="hint">Choose every one that fits (up to {MAX_KINDS}). The app lists the group under each. The first is its main type.</span>
+      </legend>
+      <div className="days">
+        {ACTIVITY_KINDS.map((k) => {
+          const on = value.includes(k);
+          return (
+            <label key={k} className={on ? 'on' : undefined}>
+              <input type="checkbox" checked={on} onChange={() => toggle(k)} disabled={!on && value.length >= MAX_KINDS} />
+              {kindLabel(k)}{on && value[0] === k && value.length > 1 ? ' · main' : ''}
+            </label>
+          );
+        })}
+      </div>
+      {value.length > 1 && (
+        <div className="row small" style={{ alignItems: 'center', gap: 6 }}>
+          Main type:
+          <select value={value[0]} onChange={(e) => onChange([e.target.value as ActivityKind, ...value.filter((x) => x !== e.target.value)])}>
+            {value.map((k) => <option key={k} value={k}>{kindLabel(k)}</option>)}
+          </select>
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+function LanguageField({ language, setLanguage }: { language: string; setLanguage: (l: string) => void }) {
+  return (
+    <label className="field">
+      Language <span className="hint">Optional</span>
+      <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+        <option value="">Not specified</option>
+        {COMMON_LANGUAGES.map((l) => <option key={l} value={l}>{languageName(l)}</option>)}
+      </select>
+    </label>
+  );
+}
+
 function KindAndLanguage({ kind, setKind, language, setLanguage }: {
   kind: ActivityKind; setKind: (k: ActivityKind) => void; language: string; setLanguage: (l: string) => void;
 }) {
@@ -414,7 +468,8 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
   independent?: boolean; onSave: (row: GroupSave) => Promise<void>; onCancel: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? draft?.name ?? '');
-  const [kind, setKind] = useState<ActivityKind>(initial?.kind ?? 'other');
+  // A new group starts with no type: the organizer must choose (nothing lands in “Other” by accident).
+  const [kinds, setKinds] = useState<ActivityKind[]>(initial?.kinds?.length ? initial.kinds : initial ? [initial.kind] : []);
   const [description, setDescription] = useState(initial?.description ?? '');
   const [pattern, setPattern] = useState<Pattern>(initial ? rruleToPattern(initial.rrule) : { kind: 'weekly', days: ['TU'], months: [] });
   const [start, setStart] = useState(initial?.start_local?.slice(0, 5) ?? '19:00');
@@ -444,6 +499,7 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
       onSubmit={async (e) => {
         e.preventDefault();
         const list = checkGroupForm({ name, pattern, startLocal: start, durationMin: duration, scheduleNote: note, contactEmail: contact.email, website: contact.website, joinUrl, chatUrl });
+        if (!kinds.length) list.unshift('Choose at least one type, so people can find the group under the right filter.');
         if (independent) {
           if (!address.trim() || !city.trim()) list.push('Enter the street address and city where the group meets.');
           else if (!pin) list.push('Press “Find on the map” so people nearby can find the group.');
@@ -454,7 +510,7 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
         try {
           const timed = pattern.kind !== 'none';
           await onSave({
-            name: name.trim(), kind, description: blank(description),
+            name: name.trim(), kind: kinds[0]!, kinds, description: blank(description),
             rrule: patternToRrule(pattern), start_local: timed ? start : null, duration_min: timed ? duration : 90,
             schedule_note: blank(note), language: language || null,
             location_name: blank(locationName), address: blank(address), ...contact.row, join_url: blank(joinUrl),
@@ -471,7 +527,8 @@ export function GroupForm({ initial, draft, independent = false, onSave, onCance
     >
       <h3>{initial ? `Edit ${initial.name}` : 'Add a group'}</h3>
       <label className="field">Name <input value={name} onChange={(e) => setName(e.target.value)} placeholder={independent ? 'e.g. Theology on Tap Midtown' : 'e.g. Knights of Columbus Council 1234'} required /></label>
-      <KindAndLanguage kind={kind} setKind={setKind} language={language} setLanguage={setLanguage} />
+      <KindsPicker value={kinds} onChange={setKinds} />
+      <LanguageField language={language} setLanguage={setLanguage} />
       <label className="field">What it is <span className="hint">Optional. A sentence or two for newcomers: who it’s for, what happens.</span>
         <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
       </label>

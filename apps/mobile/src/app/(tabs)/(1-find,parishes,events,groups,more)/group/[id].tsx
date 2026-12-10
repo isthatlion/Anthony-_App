@@ -4,7 +4,7 @@ import { t } from '@parish/shared/strings';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AboutCard, ActionRow, ChatCard, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting, placeText, subtitle } from '@/components/community';
+import { AboutCard, ActionRow, ChatCard, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting, kindsOf, placeText, subtitle } from '@/components/community';
 import { Banner, Button, Loading, Pill } from '@/components/ui';
 import { fetchGroup, type CommunityEvent, type CommunityGroup } from '@/lib/api';
 import { addGroupToCalendar } from '@/lib/calendar';
@@ -71,7 +71,7 @@ export default function GroupScreen() {
         <Text style={[type.title, { color: c.text }]} accessibilityRole="header">{group.name}</Text>
         <Text style={[type.body, { color: c.muted }]}>{subtitle(group)}</Text>
         <View style={styles.tags}>
-          <Pill label={kindLabel(group.kind)} tone="accent" />
+          {kindsOf(group).map((k) => <Pill key={k} label={kindLabel(k)} tone="accent" />)}
           {group.language ? <Pill label={languageName(group.language)} /> : null}
         </View>
       </View>

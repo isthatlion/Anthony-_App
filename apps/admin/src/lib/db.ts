@@ -299,7 +299,10 @@ export interface GroupRow {
   /** 'parish': run by the parish's managers. 'organizer': run by organizer accounts, with its own place. */
   run_by: 'parish' | 'organizer';
   name: string;
+  /** The main type (= kinds[0]); kept in step by the database. */
   kind: ActivityKind;
+  /** Every type, main first (1 to 5). The app lists the group under each. */
+  kinds: ActivityKind[];
   description: string | null;
   rrule: string | null;
   start_local: string | null;

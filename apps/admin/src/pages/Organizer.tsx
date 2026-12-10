@@ -1,8 +1,8 @@
-import { describeMeeting, kindLabel } from '@parish/shared/community';
+import { describeMeeting } from '@parish/shared/community';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmButton } from '../components/ConfirmButton';
-import { EventsSection, GroupForm } from '../components/GroupsAndEvents';
+import { EventsSection, GroupForm, kindsLabel } from '../components/GroupsAndEvents';
 import { ParishPicker, type ParishOption } from '../components/ParishPicker';
 import { useAuth } from '../lib/auth-context';
 import { must, supabase, type ConnectionRow, type GroupRow } from '../lib/db';
@@ -126,7 +126,7 @@ export function GroupEdit() {
             <div>
               <div>{meeting}</div>
               <div className="small muted">
-                {kindLabel(group.kind)} · {[group.location_name, group.address, group.city].filter(Boolean).join(', ')}
+                {kindsLabel(group)} · {[group.location_name, group.address, group.city].filter(Boolean).join(', ')}
               </div>
             </div>
             <div className="row">
@@ -342,7 +342,7 @@ export function IndependentGroups() {
             <span style={{ flex: 1 }}>
               <strong>{g.name}</strong>{g.status !== 'live' && <span className="pill warn"> Hidden</span>}<br />
               <span className="small muted">
-                {kindLabel(g.kind)} · {g.city}{g.parish_id ? ' · Connected to a parish' : ''} · Run by{' '}
+                {kindsLabel(g)} · {g.city}{g.parish_id ? ' · Connected to a parish' : ''} · Run by{' '}
                 {g.group_organizer.map((o) => o.account?.full_name || o.account?.email).filter(Boolean).join(', ') || 'no one (admins only)'}
               </span>
             </span>
