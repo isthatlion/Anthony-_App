@@ -7,6 +7,7 @@ import { ParishPicker, type ParishOption } from '../components/ParishPicker';
 import { useAuth } from '../lib/auth-context';
 import { must, supabase, type ConnectionRow, type GroupRow } from '../lib/db';
 import { newId } from '../lib/uuid';
+import { removeLogoFile } from '../components/GroupLogo';
 
 /**
  * Organizers run Catholic groups that aren't run by a parish: a young adults group that meets in
@@ -162,6 +163,7 @@ export function GroupEdit() {
               onConfirm={async () => {
                 must(await supabase.from('parish_event').delete().eq('group_id', group.id).is('parish_id', null));
                 must(await supabase.from('parish_group').delete().eq('id', group.id));
+                await removeLogoFile(group.logo_path);
                 await refresh();
                 navigate(isAdmin ? '/groups' : '/');
               }}

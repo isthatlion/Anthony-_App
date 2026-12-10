@@ -3,8 +3,8 @@ import { formatDate, languageName } from '@parish/shared/display';
 import { t } from '@parish/shared/strings';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { CommunityEvent, CommunityGroup } from '@/lib/api';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { groupLogoUrl, type CommunityEvent, type CommunityGroup } from '@/lib/api';
 import { callParish, openAddress, openDirections, openWebsite, sendEmail } from '@/lib/links';
 import { useDistance } from '@/lib/settings';
 import { font, space, type, useColors } from '@/lib/theme';
@@ -276,6 +276,30 @@ export function ActionRow({ actions }: { actions: { label: string; icon: IconNam
   );
 }
 
+/**
+ * A group's mark: its own logo (on white, rounded square, since logos are made for white), or its
+ * type's standard symbol in a round badge.
+ */
+export function GroupMark({ group, size }: { group: CommunityGroup; size: number }) {
+  const c = useColors();
+  if (group.logo_path) {
+    return (
+      <Image
+        source={{ uri: groupLogoUrl(group.logo_path) }}
+        style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: c.border }}
+        resizeMode="contain"
+        accessibilityIgnoresInvertColors
+        accessible={false}
+      />
+    );
+  }
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }} accessible={false}>
+      <GroupSymbolIcon kind={group.kind} size={Math.round(size * 0.55)} color={c.primary} />
+    </View>
+  );
+}
+
 /** A square-ish tile for the Groups grid: what kind, its name, and where. No meeting times. */
 export function GroupTile({ group }: { group: CommunityGroup }) {
   const c = useColors();
@@ -289,9 +313,7 @@ export function GroupTile({ group }: { group: CommunityGroup }) {
       accessibilityHint={t.community.opensDetails}
       style={({ pressed }) => [styles.tile, { backgroundColor: c.surface, borderColor: c.border, opacity: pressed ? 0.75 : 1 }]}
     >
-      <View style={[styles.tileIcon, { backgroundColor: c.primarySoft }]}>
-        <GroupSymbolIcon kind={group.kind} size={24} color={c.primary} />
-      </View>
+      <GroupMark group={group} size={44} />
       <Text style={[type.body, { color: c.text, fontFamily: font.bold }]} numberOfLines={3}>{group.name}</Text>
       <Text style={[type.small, { color: c.highlightText, fontFamily: font.bold }]} numberOfLines={1}>{kindsText(group)}</Text>
       <View style={{ flex: 1 }} />
@@ -375,5 +397,4 @@ const styles = StyleSheet.create({
   actionRow: { flexDirection: 'row', gap: space.sm },
   action: { flex: 1, minHeight: 60, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: space.sm },
   tile: { flex: 1, minHeight: 190, borderWidth: 1, borderRadius: 16, padding: space.md, gap: space.xs },
-  tileIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
 });

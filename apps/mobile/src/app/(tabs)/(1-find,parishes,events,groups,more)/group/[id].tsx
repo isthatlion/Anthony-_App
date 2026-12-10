@@ -4,8 +4,7 @@ import { t } from '@parish/shared/strings';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { GroupSymbolIcon } from '@/components/icons';
-import { AboutCard, ActionRow, ChatCard, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting, kindsOf, placeText, subtitle } from '@/components/community';
+import { GroupMark, AboutCard, ActionRow, ChatCard, ContactCard, EventCard, PlaceCard, WebsiteCard, groupMeeting, kindsOf, placeText, subtitle } from '@/components/community';
 import { Banner, Button, Loading, Pill } from '@/components/ui';
 import { fetchGroup, type CommunityEvent, type CommunityGroup } from '@/lib/api';
 import { addGroupToCalendar } from '@/lib/calendar';
@@ -69,8 +68,8 @@ export default function GroupScreen() {
     >
       <Stack.Screen options={{ title: group.name }} />
       <View style={{ gap: space.xs }}>
-        <View style={[styles.symbol, { backgroundColor: c.primarySoft }]} accessible={false}>
-          <GroupSymbolIcon kind={group.kind} size={32} color={c.primary} />
+        <View style={{ marginBottom: space.xs }}>
+          <GroupMark group={group} size={64} />
         </View>
         <Text style={[type.title, { color: c.text }]} accessibilityRole="header">{group.name}</Text>
         <Text style={[type.body, { color: c.muted }]}>{subtitle(group)}</Text>
@@ -150,7 +149,6 @@ export default function GroupScreen() {
 }
 
 const styles = StyleSheet.create({
-  symbol: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   screen: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   pad: { padding: space.lg, paddingBottom: space.xxl },

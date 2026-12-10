@@ -318,6 +318,8 @@ export interface GroupRow {
   join_url: string | null;
   /** Invitation link to the group's chat (WhatsApp, Telegram…). */
   chat_url: string | null;
+  /** The group's own logo in the group-logos bucket, or null for its type's symbol. */
+  logo_path: string | null;
   /** Shown in the app's Groups tab. False: only by link, its events, or its parish's page. */
   in_feed: boolean;
   city: string | null;

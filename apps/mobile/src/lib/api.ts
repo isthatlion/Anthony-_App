@@ -474,6 +474,8 @@ export interface CommunityGroup extends CommunityBase {
   run_by: 'parish' | 'organizer';
   /** Every type, main first (kind = kinds[0]). Missing from copies saved before types became a list. */
   kinds?: ActivityKind[];
+  /** The group's own logo (path in the group-logos bucket); shown instead of its type's symbol. */
+  logo_path?: string | null;
   rrule: string | null;
   start_local: string | null;
   duration_min: number;
@@ -547,7 +549,7 @@ function parishFields(parish: ParishEmbed) {
   };
 }
 
-const GROUP_COLUMNS = `id, parish_id, run_by, name, kind, kinds, description, rrule, start_local, duration_min, schedule_note, language,
+const GROUP_COLUMNS = `id, parish_id, run_by, name, kind, kinds, logo_path, description, rrule, start_local, duration_min, schedule_note, language,
   location_name, address, city, lat, lng, timezone, contact_name, contact_email, contact_phone, website, join_url, chat_url, last_verified_at`;
 const EVENT_COLUMNS = `id, parish_id, group_id, title, kind, description, starts_on, start_local, ends_on, end_local, language,
   location_name, address, city, lat, lng, contact_name, contact_email, contact_phone, website, cost, cost_note, rsvp_url, rsvp_by, details,
@@ -644,4 +646,9 @@ async function loadParishCommunity(parishId: string): Promise<{ groups: Communit
     .limit(20);
   if (e.error) throw e.error;
   return { groups, events: (e.data as unknown as EventRowRaw[]).map(toEvent) };
+}
+
+/** The public address of a group's logo. */
+export function groupLogoUrl(path: string): string {
+  return supabase.storage.from('group-logos').getPublicUrl(path).data.publicUrl;
 }
