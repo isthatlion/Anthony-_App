@@ -162,7 +162,9 @@ site_url = "http://127.0.0.1:3000"
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
 # The admin site (sign-up confirmations and invite links come back to it).
-additional_redirect_urls = ["https://127.0.0.1:3000", "http://localhost:5180/**", "http://127.0.0.1:5180/**", "https://anthony-admin.netlify.app/**"]
+# *.local lets reset/confirm links return to the admin site opened by this Mac's network name
+# (Leos-Mac-mini.local); Supabase Auth refuses IP addresses such as 192.168.x.x as link targets.
+additional_redirect_urls = ["https://127.0.0.1:3000", "http://localhost:5180/**", "http://127.0.0.1:5180/**", "http://*.local:5180/**", "https://anthony-admin.netlify.app/**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
