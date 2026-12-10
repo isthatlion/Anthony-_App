@@ -5,6 +5,7 @@ import { EMPTY_REQUEST, ParishRequestFields, requestPayload, requestProblem, typ
 import { supabase, type ParishRole } from '../lib/db';
 import { PARISH_ROLE_LABELS } from '../lib/labels';
 import { Logo } from '../components/Logo';
+import { siteUrl } from '../lib/site';
 
 const MIN_PASSWORD = 10;
 
@@ -59,7 +60,7 @@ export function Signup() {
       password,
       options: {
         captchaToken: token ?? undefined,
-        emailRedirectTo: `${window.location.origin}/`,
+        emailRedirectTo: siteUrl(),
         data: {
           anthony_signup: organizer
             ? {

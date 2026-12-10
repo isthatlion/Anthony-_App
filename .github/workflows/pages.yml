@@ -1,0 +1,50 @@
+# Publishes the web app and the admin site on GitHub Pages on every push to main.
+#   App:   https://isthatlion.github.io/Anthony-_App/
+#   Admin: https://isthatlion.github.io/Anthony-_App/admin/
+# One-time setup: repository Settings → Pages → Source: "GitHub Actions".
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # The online database. The key is the public (anon) one: it's in every page the app serves, and
+  # the database's row-level security decides what it can read or change. Never the service key.
+  SUPABASE_URL: https://moyxfmfzkjudgnsfcqua.supabase.co
+  SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1veXhmbWZ6a2p1ZGduc2ZjcXVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxOTMxMTUsImV4cCI6MjEwNzc2OTExNX0.LT04ouYbI3ZKndokFcGQeBvHz8j0TrDsRIPxnR4okLo
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/pages/build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

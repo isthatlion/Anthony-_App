@@ -4,6 +4,7 @@ import { Captcha, captchaRequired, type CaptchaHandle } from '../components/Capt
 import { Logo } from '../components/Logo';
 import { useAuth } from '../lib/auth-context';
 import { supabase } from '../lib/db';
+import { siteUrl } from '../lib/site';
 
 const MIN_PASSWORD = 10;
 
@@ -42,7 +43,7 @@ export function ForgotPassword() {
         setBusy(true);
         setError(null);
         const { error: problem } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${window.location.origin}/reset`,
+          redirectTo: siteUrl('reset'),
           captchaToken: token ?? undefined,
         });
         setBusy(false);

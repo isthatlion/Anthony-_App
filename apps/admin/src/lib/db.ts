@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { ActivityKind, EventCost } from '@parish/shared/community';
 import type { ExceptionKind, ServiceType } from '@parish/shared/types';
 import type { AccountStatus } from './auth-context';
+import { siteUrl } from './site';
 
 export type SourceType = 'bulletin' | 'website' | 'parish_dashboard' | 'user_report' | 'manual' | 'diocesan_directory';
 export type Rite = 'ROMAN' | 'BYZANTINE' | 'MARONITE' | 'CHALDEAN' | 'SYRO_MALABAR' | 'SYRO_MALANKARA' | 'ARMENIAN' | 'COPTIC' | 'OTHER';
@@ -288,7 +289,7 @@ export interface InviteRow {
 
 /** The link someone opens to accept an invite (shown to the admin once; emailed from phase 4). */
 export function inviteLink(token: string): string {
-  return `${window.location.origin}/invite/${token}`;
+  return siteUrl(`invite/${token}`);
 }
 
 /** A parish group (Knights of Columbus, Bible study…): meets regularly. */

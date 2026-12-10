@@ -6,6 +6,7 @@ import { supabase } from '../lib/db';
 import { RequestCard, RequestParishesForm, useMyRequests } from './MyRequests';
 import { TwoFactor } from './TwoFactor';
 import { ConfirmButton } from '../components/ConfirmButton';
+import { siteUrl } from '../lib/site';
 
 /** A parish manager's home: straight to the parish if there's only one, otherwise a list. */
 export function MyParishes() {
@@ -122,7 +123,7 @@ export function AccountStatusPage({ access }: { access: Access }) {
       {access.status === 'pending_email_verification' && (
         resent ? <div className="banner ok">Sent. Check your inbox (and spam folder).</div> : (
           <button className="secondary" onClick={async () => {
-            await supabase.auth.resend({ type: 'signup', email: session!.user.email!, options: { emailRedirectTo: `${window.location.origin}/` } });
+            await supabase.auth.resend({ type: 'signup', email: session!.user.email!, options: { emailRedirectTo: siteUrl() } });
             setResent(true);
           }}>Send the email again</button>
         )

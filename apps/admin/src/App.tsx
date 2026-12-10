@@ -24,6 +24,7 @@ import { GroupEdit, IndependentGroups, MyGroups } from './pages/Organizer';
 import { TwoFactor } from './pages/TwoFactor';
 import { ParishEdit } from './pages/ParishEdit';
 import { ParishList } from './pages/ParishList';
+import { BASE } from './lib/site';
 
 /** A count of things waiting for an admin, shown on the menu. Re-checked on every page change. */
 function WaitingBadge({ rpc = 'admin_waiting_count', event = QUEUE_CHANGED }: { rpc?: string; event?: string }) {
@@ -153,7 +154,7 @@ function Shell() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={BASE}>
       <AuthProvider>
         <Shell />
       </AuthProvider>

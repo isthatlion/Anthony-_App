@@ -5,7 +5,10 @@ import { Alert, Platform, Share } from 'react-native';
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://anthonyalpha.netlify.app';
 
 function linkTo(path: string) {
-  const base = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : WEB_URL;
+  // On GitHub Pages the web app lives in a sub-folder (EXPO_PUBLIC_BASE_URL, e.g. /Anthony-_App).
+  const base = Platform.OS === 'web' && typeof window !== 'undefined'
+    ? `${window.location.origin}${process.env.EXPO_PUBLIC_BASE_URL ?? ''}`
+    : WEB_URL;
   return `${base}${path}`;
 }
 

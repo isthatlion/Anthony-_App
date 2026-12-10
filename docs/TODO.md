@@ -9,10 +9,13 @@ Everything below that line was live on both websites and pushed to GitHub (`main
       Check they show on the live app's Groups tile and group page.
 - [ ] **Add real groups online.** The test groups (Theology on Tap Corktown, Don Bosco House) exist
       only on this Mac, so the live Groups tab is empty.
-- [ ] **Allow the password-reset link online.** In the hosted Supabase project
-      (`moyxfmfzkjudgnsfcqua`), Authentication → URL Configuration, add
-      `https://anthony-admin.netlify.app/reset` to the redirect URLs. Until then the live
-      "Forgot your password?" link can't come back to the admin site.
+- [ ] **Allow email links back to the admin site.** In the hosted Supabase project
+      (`moyxfmfzkjudgnsfcqua`), Authentication → URL Configuration, add these redirect URLs:
+      `https://isthatlion.github.io/Anthony-_App/admin/**` (GitHub Pages) and
+      `https://anthony-admin.netlify.app/**`. Until then password-reset, invite and sign-up
+      links can't come back to the admin site.
+- [ ] **Decide what to do with the Netlify copies** now that GitHub Pages publishes on every push
+      (see "Hosting" below). They don't update by themselves any more.
 - [ ] **Nightly refresh of upcoming times.** The online times run out around **13 Feb 2027**. Needs a
       scheduled daily job (`npm run occurrences` against the online database). Must be done before then.
 
@@ -53,6 +56,16 @@ Everything below that line was live on both websites and pushed to GitHub (`main
       copy is complete (it has been the working copy since 2026-12-09).
 - [ ] Online backups are in `/Volumes/Anthony/Claude/backups/` (the latest is
       `2026-12-10-before-group-types-logos`).
+
+## Hosting
+
+Every push to `main` on GitHub builds and publishes both sites on GitHub Pages
+(`.github/workflows/pages.yml`, build in `scripts/pages/build.sh`):
+- App: https://isthatlion.github.io/Anthony-_App/
+- Admin: https://isthatlion.github.io/Anthony-_App/admin/ (public address; sign-in and two-factor
+  protect it, but there's no Netlify-style password lock in front of it)
+
+The older Netlify sites (`npm run alpha:web` / `alpha:admin`) still work but only update when run by hand.
 
 ## Starting up again
 
