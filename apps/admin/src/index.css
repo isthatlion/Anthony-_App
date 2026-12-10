@@ -218,3 +218,8 @@ button.big { font-size: 18px; padding: 14px 20px; justify-self: start; }
 .import-fields .wide { grid-column: span 2; }
 .import-fields input, .import-fields select { padding: 6px 8px; font-size: 14px; }
 @media (max-width: 640px) { .import-fields .wide { grid-column: span 1; } }
+
+.group-badge {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  border-radius: 999px; background: var(--accent-soft, rgba(209, 234, 246, 0.18)); color: var(--accent);
+}

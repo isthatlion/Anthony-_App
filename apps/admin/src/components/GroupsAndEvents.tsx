@@ -4,6 +4,7 @@ import { DAYS, DAY_NAMES, ORDINAL_NAMES, durationBetween, endTime, patternToRrul
 import { useCallback, useEffect, useState } from 'react';
 import { must, pinEwkt, supabase, type ConnectionRow, type EventRow, type GroupRow } from '../lib/db';
 import { geocodeAddress } from '../lib/geocode';
+import { GroupBadge } from './GroupSymbol';
 import { ConfirmButton } from './ConfirmButton';
 import { MapPicker } from './MapPicker';
 import { COMMON_LANGUAGES } from '../lib/labels';
@@ -329,6 +330,12 @@ export function KindsPicker({ value, onChange }: { value: ActivityKind[]; onChan
           );
         })}
       </div>
+      {value.length > 0 && (
+        <div className="row small" style={{ alignItems: 'center', gap: 10 }}>
+          <GroupBadge kind={value[0]!} />
+          <span className="muted">The app shows this symbol for {kindLabel(value[0]!)} groups.</span>
+        </div>
+      )}
       {value.length > 1 && (
         <div className="row small" style={{ alignItems: 'center', gap: 6 }}>
           Main type:

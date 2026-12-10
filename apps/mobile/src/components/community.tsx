@@ -8,6 +8,7 @@ import type { CommunityEvent, CommunityGroup } from '@/lib/api';
 import { callParish, openAddress, openDirections, openWebsite, sendEmail } from '@/lib/links';
 import { useDistance } from '@/lib/settings';
 import { font, space, type, useColors } from '@/lib/theme';
+import { GroupSymbolIcon } from './icons';
 import { Button, Card, Chip, type IconName } from './ui';
 
 export function openGroup(id: string) {
@@ -275,22 +276,6 @@ export function ActionRow({ actions }: { actions: { label: string; icon: IconNam
   );
 }
 
-export const KIND_ICONS: Record<ActivityKind, IconName> = {
-  young_adults: 'people-outline',
-  youth: 'happy-outline',
-  bible_study: 'book-outline',
-  mens: 'man-outline',
-  womens: 'woman-outline',
-  families: 'home-outline',
-  seniors: 'leaf-outline',
-  prayer: 'flame-outline',
-  sacramental_prep: 'water-outline',
-  music: 'musical-notes-outline',
-  outreach: 'heart-outline',
-  social: 'cafe-outline',
-  other: 'ellipsis-horizontal-circle-outline',
-};
-
 /** A square-ish tile for the Groups grid: what kind, its name, and where. No meeting times. */
 export function GroupTile({ group }: { group: CommunityGroup }) {
   const c = useColors();
@@ -305,7 +290,7 @@ export function GroupTile({ group }: { group: CommunityGroup }) {
       style={({ pressed }) => [styles.tile, { backgroundColor: c.surface, borderColor: c.border, opacity: pressed ? 0.75 : 1 }]}
     >
       <View style={[styles.tileIcon, { backgroundColor: c.primarySoft }]}>
-        <Ionicons name={KIND_ICONS[group.kind]} size={24} color={c.primary} />
+        <GroupSymbolIcon kind={group.kind} size={24} color={c.primary} />
       </View>
       <Text style={[type.body, { color: c.text, fontFamily: font.bold }]} numberOfLines={3}>{group.name}</Text>
       <Text style={[type.small, { color: c.highlightText, fontFamily: font.bold }]} numberOfLines={1}>{kindsText(group)}</Text>

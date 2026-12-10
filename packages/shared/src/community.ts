@@ -9,7 +9,7 @@ import type { LocalDate, LocalTime } from './types';
 
 export const ACTIVITY_KINDS = [
   'young_adults', 'youth', 'bible_study', 'mens', 'womens', 'families', 'seniors',
-  'prayer', 'sacramental_prep', 'music', 'outreach', 'social', 'other',
+  'prayer', 'music', 'outreach', 'social', 'other',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 

@@ -1,3 +1,5 @@
+import type { ActivityKind } from '@parish/shared/community';
+import { GROUP_SYMBOLS, SYMBOL_STROKE } from '@parish/shared/group-symbols';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
 /**
@@ -51,6 +53,17 @@ export function RosaryIcon({ size = 24, color }: IconProps) {
       <Path d="M12 13.8V16.2" strokeWidth={1.1} />
       <Circle cx={12} cy={15.6} r={1.3} fill={color} stroke="none" />
       <Path d="M12 17.2V23M9.9 19.2h4.2" />
+    </Svg>
+  );
+}
+
+/** A group type's standard symbol (shared with the admin site; see packages/shared/src/group-symbols.ts). */
+export function GroupSymbolIcon({ kind, size = 24, color }: IconProps & { kind: ActivityKind }) {
+  const symbol = GROUP_SYMBOLS[kind] ?? GROUP_SYMBOLS.other;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={SYMBOL_STROKE} strokeLinecap="round" strokeLinejoin="round">
+      {symbol.paths.map((d, i) => <Path key={i} d={d} />)}
+      {symbol.filled?.map((d, i) => <Path key={`f${i}`} d={d} fill={color} stroke="none" />)}
     </Svg>
   );
 }

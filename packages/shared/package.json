@@ -32,6 +32,7 @@
     "./linked-times": "./src/linked-times.ts",
     "./bulletin-changes": "./src/bulletin-changes.ts",
     "./parish-import": "./src/parish-import.ts",
-    "./community": "./src/community.ts"
+    "./community": "./src/community.ts",
+    "./group-symbols": "./src/group-symbols.ts"
   }
 }
